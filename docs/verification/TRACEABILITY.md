@@ -1,5 +1,13 @@
 # Verification traceability
 
+## Stage 5 bounded host configuration input — 2026-11-29
+
+| Requirement | Verification | Record |
+| --- | --- | --- |
+| RFF-LIB-REQ-024 revision 1 | `short_reads_require_eof_and_activation_waits_for_explicit_work` checks three nonempty-buffer reads, observed EOF and a later work observation. `malformed_inputs_preserve_active_rollback_and_revision_lineage` checks empty/truncated/version/range/extra input and unchanged active/rollback/high-water behavior. | [Configuration-input review](CONFIGURATION_INPUT_REVIEW.md) |
+| RFF-LIB-REQ-024 revision 1 | `io_errors_preserve_the_owned_source_and_abandon_valid_prefixes` checks original non-Copy source identity after zero/one/two prefix bytes. `interrupted_read_is_returned_without_hidden_retry_or_activation` checks Interrupted/WouldBlock with no hidden retry. `overflow_stops_after_the_probe_without_draining_the_source` and `impossible_read_counts_are_rejected_before_arithmetic_or_indexing` check finite reads and defensive count validation. | [Configuration-input review](CONFIGURATION_INPUT_REVIEW.md) |
+| RFF-LIB-REQ-024 revision 1 | `validation_source_chain_and_error_precedence_are_preserved` checks exact typed sources and percent endpoints. `demonstration_stdout_records_acceptance_rejection_rollback_and_shutdown` checks deterministic stdout. Eight identical-source independent tests and valid/range/truncated/overflow actual-file runs pass as recorded. | [Configuration-input review](CONFIGURATION_INPUT_REVIEW.md) |
+
 ## Stage 5 bounded startup and cleanup consumer — 2026-11-28
 
 | Requirement | Verification | Record |

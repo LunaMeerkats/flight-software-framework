@@ -7,6 +7,14 @@ evidence changes, but scope changes must be recorded rather than implied.
 
 Status: **Active**
 
+RFF-LIB-REQ-024 and [ADR-0049](adr/0049-bounded-host-configuration-input.md)
+select a [bounded configuration-input recipe](CONFIGURATION_INPUT.md).
+The host reads one complete finite source, rejects overflow or I/O failure,
+and delegates validation/activation through existing public APIs. Subsequent
+work observations and rollback lineage stay explicit. The
+[focused review](verification/CONFIGURATION_INPUT_REVIEW.md) records actual
+verification; live multi-record input and persistent activation remain deferred.
+
 RFF-LIB-REQ-023 and [ADR-0048](adr/0048-bounded-startup-cleanup-consumer.md)
 select a [fixed startup/cleanup consumer](STARTUP_CLEANUP.md). It joins
 ordered startup, first-error retention and reverse cleanup with every stop

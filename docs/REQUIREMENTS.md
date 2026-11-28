@@ -916,3 +916,31 @@ Check exact bounded report ordering and callback observations. Build, lint,
 test and run identical source in an independent path-dependent Cargo binary;
 inspect metadata, exact bytes/SHA256 and deterministic stdout. Preserve
 existing consumers and public API contracts.
+
+### RFF-LIB-REQ-024 — Bounded host configuration input
+
+Revision 1 (2026-11-29). A runnable public-only consumer shall read one finite
+input for a mission configuration of exactly two bytes: schema version 1 and
+a percent in 0..100. It shall accumulate short reads into three inline bytes,
+including one overflow probe, and activate only after observed EOF. It shall
+reject oversized input immediately without draining the remainder; any read
+error, including Interrupted, shall abandon the candidate with its original
+I/O error retained. An impossible reported read count shall be rejected before
+indexing or length arithmetic. No read shall receive an empty buffer.
+
+Only a complete bounded candidate shall reach the existing runtime replacement
+API and retained mission validator. Input or validation rejection shall leave
+active content, rollback availability and revision lineage unchanged. A later
+explicit ordinary-work callback shall observe accepted bytes and revision;
+activation shall not itself invoke work. Rollback shall retain existing
+consume-once and monotonic acceptance-revision semantics.
+
+Acceptance: verify short reads and EOF, empty/truncated/extra/version/range
+rejection, prefix followed by I/O error, preserved non-Copy I/O source,
+overflow without draining, invalid reader counts, callback separation, rejected
+replacement with rollback intact, consume-once rollback and fresh acceptance
+revision. Run a real host file through the same loader. Check/lint/test/run
+identical source in an independent path-dependent binary; inspect metadata,
+exact bytes/SHA256 and deterministic stdout. Calls must return; bounded input
+storage and read invocations do not establish a deadline, atomic filesystem
+snapshot, authenticity, durability or a new framework wire format.

@@ -151,6 +151,10 @@ translate NASA C source.
   and reverse cleanup policy. It preserves the first start error and every
   bounded stop result while continuing cleanup after returned failures.
   Its test-enabled target and guide verify identical independent source.
+- `examples/configuration_input.rs`: public-only finite host-input loader with
+  three inline bytes, explicit EOF/overflow detection and mission validation.
+  Work observes activation on a separate turn; rollback lineage is retained.
+  Its test-enabled target and guide verify identical independent source.
 - `tests/selective_publication.rs`: public-only targeted publication and fixed
   two-subscriber retry consumer. Its guide verifies identical tests in an
   independent Cargo package. The acceptance ledger records inbox enqueue only;
@@ -344,6 +348,17 @@ actual results in [the focused review](docs/verification/STARTUP_CLEANUP_REVIEW.
 Only successful starts enter the reverse cleanup prefix. Retain every stop
 result and continue after failure. Callback success does not prove application
 resource cleanup; a failed start can retain effects and is terminal Failed.
+
+When changing configuration input or its guidance, run
+`cargo test --locked --example configuration_input` and
+`cargo run --locked --example configuration_input`. Follow the independent
+binary recipe in [the guide](docs/CONFIGURATION_INPUT.md), checking/linting/
+testing/running identical source and inspecting metadata, exact bytes/SHA256
+and stdout. Exercise the same loader with a real host file. Record actual
+results in [the focused review](docs/verification/CONFIGURATION_INPUT_REVIEW.md).
+Require observed EOF before activation; do not confuse a length limit with
+EOF. Input errors abandon the candidate; retry needs a fresh/reset source.
+Bounded read calls do not prove deadlines or an atomic filesystem snapshot.
 
 When changing selective publication or its consumer guidance, run
 `cargo test --locked --test selective_publication`, then follow the independent

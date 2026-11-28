@@ -13,6 +13,17 @@ typed result and continuing after cleanup errors. Complete startup requires
 a separate explicit shutdown. The policy adds no library group abstraction
 and does not compensate failed-start effects or prove resource cleanup.
 
+## Finite host configuration input — 2026-11-29
+
+The public-only configuration_input consumer keeps source reading and mission
+schema outside the library. A three-byte inline buffer detects overflow of a
+two-byte candidate; observed EOF precedes one runtime replacement attempt.
+Existing validation and rollback contracts govern activation between callbacks.
+Work is a later explicit host action, and application lookup observes its
+owned result. No file service, serialization dependency or core wire format
+is introduced. [ADR-0049](adr/0049-bounded-host-configuration-input.md) records
+the alternatives, finite-call policy and source-snapshot limitations.
+
 ## Host elapsed-clock integration — 2026-11-27
 
 RFF-LIB-REQ-022 and [ADR-0047](adr/0047-host-elapsed-clock.md) add HostClock

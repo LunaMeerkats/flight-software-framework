@@ -1,57 +1,58 @@
-# Bounded startup and cleanup consumer
+# Bounded host configuration input
 
 ## Objective and selection
 
-Implement RFF-LIB-REQ-023 revision 1 and ADR-0048: a fixed three-application
-public-only startup/cleanup recipe. Clean input main
-82ed58a04aba1bcc0660c3bc386902ff3e0654ac matches refreshed/live origin.
-The locked input baseline passes 332 tests and all static/documentation checks.
-Composition currently demonstrates infallible lifecycle callbacks; propagating
-the first start error leaves partial-start cleanup policy unspecified.
+Implement RFF-LIB-REQ-024 revision 1 and ADR-0049: a public-only runnable
+consumer that reads one finite configuration input, validates it and activates
+it between callbacks. Input main e656c7896817ef31c41a74a787995ba212ebbc53
+is clean and matches refreshed/live origin. Existing configuration consumers
+use hardcoded bytes; additional lifecycle orchestration and diagnostic wrappers
+do not close this host-input adoption gap.
 
 ## Acceptance and components
 
-- Start three distinct initially Registered applications in fixed order.
-  Stop starting at the first error; preserve the original typed error.
-- Stop only the successful prefix in reverse order. Continue after stop
-  errors; retain every result in at most three inline report slots.
-- Complete startup leaves all Running until a separate explicit shutdown.
-- Add one runnable test-enabled public-only example and guide. No library
-  API, dependencies, retry, recovery or dependency graph.
-- Test first/middle/last start failure, reverse order, multiple stop failures,
-  exact non-Copy error/source ownership, lifecycle rejection and stdout.
-  Verify identical source independently with metadata, bytes and SHA256.
+- One mission format: exactly two bytes, schema version 1 and percent 0..100.
+- Three inline input bytes include one overflow probe. Accumulate short reads;
+  require observed EOF before replacement, reject immediately on overflow or
+  any I/O error, including Interrupted. Validate reader counts before indexing.
+- Keep the exact I/O error or typed validation/replacement error. Rejection
+  preserves active configuration, rollback availability and revision lineage.
+- Work observes accepted configuration only on a later explicit callback.
+  Demonstrate consume-once rollback and fresh revision assignment afterward.
+- Add examples/configuration_input.rs, a test-enabled target, guide and focused
+  record. Use existing public APIs; preserve other consumers.
+- Verify empty/truncated/extra/version/range rejection, short reads, errors
+  after a valid prefix, overflow without draining, erroneous reader counts,
+  work observations, rollback lineage and deterministic stdout. Exercise a
+  real file path and identical source in an independent Cargo binary.
 
 ## Verification and stopping point
 
-Run focused tests/run and the full locked baseline. Independently check/lint/
-test/run the source as a sole-path-dependency binary. Review whole-tree widths,
-narrow expectations, Markdown links, rendered changed documents and complete
-diff with independent Codex review. Commit on main, fast-forward push, inspect
-exact hosted CI and record results. Stop after one increment. If it cannot
-pass, preserve useful research and revert only current-run implementation.
+Run the locked input and final baselines, focused example tests/run and the
+independent check/Clippy/test/run/metadata/source/stdout recipe. Review source
+form, relative links, rendered changed documents and complete diff with an
+independent Codex reviewer. Commit on main, fast-forward push, inspect exact
+hosted CI and record actual results. Stop after this one increment.
 
-## Risks
+## Risks and rollback
 
-Callbacks must return. Stop success records callback success, not independent
-proof of application resource cleanup. Failed startup may already have effects;
-the framework cannot stop/restart that terminal Failed record. Distinct
-same-owner IDs, initial states and order are fixed consumer setup invariants.
-General orchestration and compensation remain separate decisions.
+The host treats the first nonempty-buffer Ok(0) as the end of one input.
+Read implementations must return; a finite call count is no deadline. A file
+may change during or after reading. This proves observed bytes, not an atomic
+filesystem snapshot, authentication, persistent configuration or recovery.
+Errors abandon the local candidate; retry requires a newly opened/reset source.
+No dependency, new library API, wire standard or platform commitment is added.
+If verification fails, retain useful findings and revert only this run's edits.
 
 ## Local result
 
-All final locked commands pass, including 339 workspace and seven focused
-example tests. The identical independent binary passes check/Clippy/seven
-tests/run, metadata, bytes/SHA256 and exact ten-line stdout comparison.
-Root and independent Codex accept the full 14-file increment without findings.
-Whole-tree source-form/link/test-reference review and all 12 rendered-document
-content/structure reviews pass; no new waiver, policy or dependency is added.
-The focused record is docs/verification/STARTUP_CLEANUP_REVIEW.md.
-Accepted staged tree `f097cb12491567dc864833d7f15dea1936dbf184` matches
-implementation `df30c44b9201e74f56904da4d4f23cadbd2fb156`, published by
-ordinary fast-forward. Exact run 46005118740/job 140526235236 passes all
-20 steps, 339 workspace tests and separate host checks. All 222 sample
-stdout lines match input; hosted tools, runner and image match input.
-Evidence-only completion receives separate review and exact hosted inspection.
-Stop here; no implementation remains.
+Final locked format/check/Clippy, 347 workspace tests, eight focused tests,
+warnings-denied rustdoc, run and whitespace checks pass. The identical
+independent binary passes check/Clippy/eight tests/run/metadata with exact
+source bytes/SHA256 and seven-line stdout equality. Four actual-file cases
+pass their expected success or rejection in both binaries. Whole-tree source
+form/link/test-reference and 12 rendered-document content/structure checks
+pass. Root and independent Codex accept the complete 14-file source/document/
+diff and actual evidence without findings. Publication and exact hosted CI
+remain pending.
+The focused record is docs/verification/CONFIGURATION_INPUT_REVIEW.md.

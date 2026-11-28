@@ -13,6 +13,31 @@ boundary or locally designed behavior, not claiming compatibility. This
 checkpoint uses factual paraphrases rather than translated NASA implementation
 code. Any future source reuse must record provenance and licence obligations.
 
+## SRC-RUST-CONFIGURATION-INPUT — Finite host input and activation
+
+- Titles: Read — Rust standard library; existing configuration contracts
+- Organisation: The Rust Project; Rust Flight Framework
+- Source: <https://doc.rust-lang.org/std/io/trait.Read.html>
+- Local sources: [table](../../src/configuration.rs),
+  [runtime](../../src/runtime.rs),
+  [configuration decision](../adr/0017-bounded-configuration-snapshots.md),
+  [work visibility](../adr/0018-configuration-aware-work-context.md) and
+  [public consumer](../../examples/work_output.rs)
+- Version: stable 1.100.1 documentation accessed 2026-11-29; local execution
+  uses Rust 1.98.0. Local input is e656c7896817ef31c41a74a787995ba212ebbc53.
+- Informed: reads may be short or block; nonempty-buffer Ok(0) observes EOF
+  but does not prove the source cannot later grow. Errors preserve their
+  typed I/O information. read_to_end grows a Vec and retries Interrupted.
+  The existing table validates before mutation and retains one rollback slot.
+- Local treatment: adopt a fixed three-byte buffer for a two-byte mission
+  format and overflow detection under ADR-0049. Require observed EOF before
+  activation; return all I/O errors including Interrupted without hidden
+  retries. Reject impossible counts before arithmetic/indexing. Compare
+  unbounded whole-source loading, read_exact/take without overflow detection,
+  multi-record framing and a generic library loader. This local finite-input
+  policy is not a wire standard or a Rust guarantee about filesystem snapshots.
+  No upstream source code is reused.
+
 ## SRC-RFF-STARTUP-CLEANUP — Existing lifecycle composition contracts
 
 - Titles: LC1 lifecycle; static owned runtime; operation-specific stop;
