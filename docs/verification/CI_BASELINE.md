@@ -3,6 +3,38 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Configuration-input checkpoint and toolchain re-audit — 2026-11-29
+
+Implementation `b76e50a4e39113d756ac229968e7d8cbf4f91be6` passes exact
+[main push run 46148646179](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46148646179),
+job 140990126697, all 20 steps: 347 workspace tests, separate 14 adapter/five
+sample tests, warnings-denied rustdoc and both whitespace checks. All 222
+combined-sample stdout lines match input run 46005732663. Connector steps agree
+with raw metadata/logs and the exact logged checkout.
+
+Hosted Rust advances from 1.100.0 to 1.100.1, compiler
+`20ddd0171 2026-11-25`; Cargo is 1.100.1 `3acc79c0c 2026-11-05`, rustfmt
+1.11.0-stable and Clippy 0.1.100 use `20ddd01716 2026-11-25`.
+Runner 2.338.2 and image `20261123.321.1` match input. Local checks remain
+separately on Rust/Cargo 1.98.0; no local 1.100.1 execution is claimed.
+
+The required configuration and whole-tree re-audit retains stable
+max_width = 100, comment-only width 80, Clippy's denied 60-line trigger,
+unsafe prohibition, warnings-denied rustdoc and all three unchanged fulfilled
+item expectations. Hosted all-target formatting/build/Clippy checks pass on
+the new toolchain. Manual source/configuration review and the repeated audit
+cover 64 Rust files / 32,191 physical lines / 1,643 comment-only lines, with
+zero width findings. No source, waiver, lint configuration or workflow change
+is needed for the upgrade.
+
+The [focused review](CONFIGURATION_INPUT_REVIEW.md) records exact public-only
+source, eight focused/independent tests, metadata, bytes/SHA256, seven-line
+stdout and four actual-file cases in both binaries. Root and independent
+Codex accept the complete 14-file implementation. Its 12 rendered documents,
+900 relative paths, 102 fragments and 307 exact test references pass review
+outside CI. This evidence-only completion receives separate complete review
+and exact hosted inspection; final results remain in automation memory.
+
 ## Startup/cleanup consumer checkpoint — 2026-11-28
 
 Implementation `df30c44b9201e74f56904da4d4f23cadbd2fb156` passes exact

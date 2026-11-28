@@ -22,6 +22,12 @@ APIs remain provisional.
 - Local tools: Rust/Cargo 1.98.0, rustfmt 1.9.0-stable, Clippy 0.1.98.
   Input hosted tools: Rust/Cargo 1.100.0, rustfmt 1.11.0-stable,
   Clippy 0.1.100, runner 2.338.2 and image 20261123.321.1.
+- Implementation b76e50a4e39113d756ac229968e7d8cbf4f91be6 is published by
+  fast-forward. Exact run 46148646179 passes all 20 steps, 347 workspace
+  tests and separate host checks; all 222 sample lines match input.
+- Hosted Rust/Cargo advance to 1.100.1; rustfmt remains 1.11.0-stable and
+  Clippy 0.1.100. Runner/image are unchanged. Required configuration and
+  whole-tree re-audit retain the policy without source or waiver changes.
 
 ## Current architecture
 
@@ -38,7 +44,9 @@ No implementation remains. Local and independent checks pass. Root and
 independent Codex accept complete source/document/diff and actual evidence
 review, whole-tree source form and 12 rendered-document checks. The
 [focused review](verification/CONFIGURATION_INPUT_REVIEW.md) records actual
-results; publication and implementation CI are not yet established.
+results. Exact implementation CI passes. Evidence-only completion receives
+separate review and exact hosted inspection, with final results in automation
+memory. Stop here; no implementation remains.
 
 ## Highest risks and uncertainties
 
@@ -63,5 +71,6 @@ message handling before extending the message context or adding more loaders.
 ## Latest run
 
 2026-11-29. Configuration-input consumer passes 347 local workspace tests,
-eight independent tests and actual-file verification. Complete review passes;
-publication and exact hosted CI remain for this one bounded increment.
+eight independent tests and actual-file verification. Complete review,
+publication and exact implementation CI pass. Hosted 1.100.1 upgrade re-audit
+retains the source policy. Stop at this bounded increment.

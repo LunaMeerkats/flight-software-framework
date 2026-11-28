@@ -457,6 +457,13 @@ re-audit retains the same policy without source or waiver changes; exact
 revision, updated runner image, and review evidence are in the CI baseline.
 Local checks remain on 1.98.0 and do not claim local 1.99.1 execution.
 
+The 2026-11-29 hosted checkpoint passes on rustc/cargo 1.100.1,
+rustfmt 1.11.0-stable and Clippy 0.1.100. The required configuration and
+whole-tree re-audit retains the same policy, source and three fulfilled
+expectations without changes. Exact compiler, runner, revision and review
+evidence are in the [CI baseline](docs/verification/CI_BASELINE.md). Local
+checks remain on 1.98.0 and do not claim a local 1.100.1 execution.
+
 ## Engineering conventions
 
 - Use stable Rust and safe Rust. Ordinary crates should forbid unsafe code.

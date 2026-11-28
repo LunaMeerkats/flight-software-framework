@@ -88,7 +88,7 @@ successful load/work/output; it adds no cleanup-on-error policy.
 ## Source and review boundary
 
 Root source review finds the three-byte candidate invariant, guarded counts,
-original owned errors and separate callback activation coherent. The whole-tree
+original owned errors and separate callback activation coherent. The implementation
 audit covers 64 Rust files / 32,191 physical lines / 1,643 comment-only lines,
 zero width findings and three unchanged fulfilled expectations. Across 142
 Markdown files, all 900 relative paths, 102 fragments and 307 unique exact test
@@ -97,13 +97,40 @@ inspection; manual review checks the guide, ADR, requirement and evidence.
 This does not claim browser pixel QA. Root and independent Codex accept the
 complete 14-file source/document/diff review and actual local/independent/file
 evidence without findings. No previous consumer source, library code, lockfile,
-lint policy or workflow changes. Publication and exact implementation CI
-remain pending at this point.
+lint policy or workflow changes.
 
 Raw commands, hashes, metadata, file results and temporary review aids are under
 ignored target/review-2026-11-29. These aids do not adopt a new repository
 checker or CI gate. Local checks permit the initial CI-enabling push; hosted
 acceptance requires the exact published revision's completed result.
+
+## Publication and hosted toolchain re-audit
+
+Implementation `b76e50a4e39113d756ac229968e7d8cbf4f91be6` matches accepted
+staged tree `71c7f185ba3e14da1089e7b51a6fdb4b1c34366b` and reaches origin/main
+by ordinary fast-forward. Independent Codex also accepts the committed
+review-attestation/next-task wording without findings. Exact
+[push run 46148646179](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46148646179),
+job 140990126697, passes all 20 steps at the logged checkout. Raw metadata and
+logs confirm 347 workspace tests, separate 14 adapter/five sample tests,
+warnings-denied rustdoc and both whitespace checks. All 222 combined-sample
+stdout lines match input. Connector job steps agree. The CLI locates push
+runs because the connector's commit lookup filters to pull-request runs.
+
+Hosted Rust/Cargo advance from 1.100.0 to 1.100.1. The compiler is
+`20ddd0171 2026-11-25`; Cargo is `3acc79c0c 2026-11-05`; rustfmt 1.11.0-stable
+and Clippy 0.1.100 use `20ddd01716 2026-11-25`. Runner 2.338.2 and image
+`20261123.321.1` match input. Local execution remains separately on 1.98.0.
+
+Root re-inspects rustfmt.toml, clippy.toml, workspace lints and CI/rustdoc
+configuration and repeats whole-tree source-form review. Stable width 100,
+comment-only width 80, denied 60-line trigger and unsafe prohibition remain
+appropriate. All three existing item expectations are unchanged and fulfilled
+under the new hosted warnings-denied Clippy pass. No source/configuration,
+waiver or workflow adjustment is needed. Independent review checks the exact
+hosted evidence and upgrade re-audit. This evidence-only completion receives
+its own diff/rendered-document review and exact hosted inspection; final
+results remain in automation memory. Stop after this increment.
 
 ## Evidence limits
 

@@ -53,6 +53,13 @@ source bytes/SHA256 and seven-line stdout equality. Four actual-file cases
 pass their expected success or rejection in both binaries. Whole-tree source
 form/link/test-reference and 12 rendered-document content/structure checks
 pass. Root and independent Codex accept the complete 14-file source/document/
-diff and actual evidence without findings. Publication and exact hosted CI
-remain pending.
+diff and actual evidence without findings.
 The focused record is docs/verification/CONFIGURATION_INPUT_REVIEW.md.
+Accepted tree 71c7f185ba3e14da1089e7b51a6fdb4b1c34366b matches implementation
+b76e50a4e39113d756ac229968e7d8cbf4f91be6, published by fast-forward.
+Exact run 46148646179/job 140990126697 passes all 20 steps, 347 workspace
+tests and separate host checks. All 222 sample lines match input. Hosted
+Rust/Cargo advance to 1.100.1; required configuration/whole-tree re-audit
+retains the policy, source and fulfilled expectations without changes.
+This evidence-only completion receives separate review and exact hosted
+inspection, with final results in automation memory. Stop here.
