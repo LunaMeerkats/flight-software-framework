@@ -188,6 +188,26 @@ The final narrow review-attestation prose receives document/diff reinspection
 before commit. Publication and exact hosted Cargo evidence remain separate.
 
 
+## Publication and exact hosted acceptance
+
+Implementation `a191ee60fe301056a3acf0d413470eb0b650519f` matches accepted
+staged tree `3400a897f8b8c5b7a8e00be0acb5ddb39c518016` and reaches origin/main
+by ordinary fast-forward. Exact
+[push run 46535406519](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46535406519),
+job 142259900630, passes all 20 steps at the logged checkout: 365 workspace
+tests, separate 14 adapter/five sample tests, warnings-denied rustdoc and both
+whitespace checks. All 222 sample lines match quality input 3102175.
+Connector step tuples agree with raw metadata/logs. Independent Codex accepts
+the exact hosted evidence without findings.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261123.321.1 match input. Local Cargo remains
+separately on 1.98.0; eighteen Python tests and metric reports are local evidence,
+not a new CI step. The evidence-only completion receives its own document/diff
+review and exact hosted inspection; final results remain in automation memory.
+The requested tooling and focused refactor are complete; no further behavior
+is added in this run.
+
 ## Evidence limits
 
 Macros and conditional compilation are not expanded by this syntax inventory.

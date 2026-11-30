@@ -66,3 +66,12 @@ widths, links/fragments, exact Rust test references and Python source shape pass
 No implementation remains. Publish only after the narrow final attestations
 receive document/diff review, then inspect exact hosted Cargo CI. The Python
 quality checks remain separately local and do not become a claimed CI step.
+
+Implementation a191ee60fe301056a3acf0d413470eb0b650519f matches accepted
+tree 3400a897f8b8c5b7a8e00be0acb5ddb39c518016 and is published by ordinary
+fast-forward. Exact run 46535406519/job 142259900630 passes all 20 steps,
+365 workspace tests and separate host checks; all 222 sample lines match input.
+Hosted tools/runner/image match input. This evidence-only completion receives
+separate document/diff review and exact hosted inspection, with final results
+in automation memory. The user's requested tooling and focused refactor are
+complete. Stop here.

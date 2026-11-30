@@ -3,6 +3,28 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Measured quality tooling and callback refactor — 2026-12-01
+
+Implementation a191ee60fe301056a3acf0d413470eb0b650519f passes exact
+[main push run 46535406519](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46535406519),
+job 142259900630, all 20 steps: 365 workspace tests, separate 14 adapter/five
+sample tests, warnings-denied rustdoc and both whitespace checks. All 222
+sample lines match quality input 3102175. Raw metadata/logs identify the exact
+checkout and connector step tuples agree; independent Codex accepts the evidence.
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261123.321.1 match input. Local Cargo remains 1.98.0.
+
+The [focused quality review](CODE_QUALITY_REVIEW.md) records eighteen local
+Python tests, complete same-tool before/after reports, and twelve identical
+independent callback-consumer tests. The Python tool is outside this CI job;
+no dependency, workflow or toolchain change is made to the Cargo baseline.
+Complete root/independent review accepts the 21-file increment. Outside CI,
+66 Rust files/33,854 physical/1,682 comment-only lines have zero width findings
+and three unchanged fulfilled expectations; all four Python files pass shape
+review. Fourteen changed documents render correctly, and 958 relative paths,
+104 fragments and 324 exact Rust test references resolve. The final evidence-only
+head receives separate document/diff/hosted review in automation memory.
+
 ## Command-driven configuration checkpoint — 2026-12-01
 
 Implementation 904115831292fac02c77b96e1a10baf0aa58d14d passes exact
