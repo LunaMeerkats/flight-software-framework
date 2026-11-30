@@ -104,18 +104,35 @@ an owned u64 revision return compile. These are language-shape checks; the
 public consumer supplies runtime integration evidence.
 
 Whole-tree review finds 65 Rust files/32,986 physical/1,675 comment-only lines,
-zero width findings and three unchanged narrow expectations. Relative links,
-test references and changed rendered-document content/structure are inspected
-separately. Generated ApplicationMessageContext rustdoc correctly presents the
+zero width findings and three unchanged narrow expectations. Across 145 Markdown
+files, 922 relative paths, 102 fragments and 314 exact test references resolve.
+All 12 changed documents pass rendered content/structure inspection.
+Generated ApplicationMessageContext rustdoc correctly presents the
 new method, lifetime, absence/empty behavior and publication borrowing. These
-checks do not claim browser pixel QA. Root and independent Codex review the
-complete source, consumer, guide, requirements, ADR and actual evidence.
+checks do not claim browser pixel QA. Root and independent Codex accept the
+complete 17-file source, consumer, guide, requirements, ADR and actual evidence
+without findings at staged tree 68ee454b869f3cbd623627a8888737d4a4320dad.
 Raw commands, hashes, metadata, borrowing diagnostics and temporary review
 aids remain under ignored target/review-2026-11-30; no checker is adopted.
 
-Local verification permits the initial CI-enabling push. Exact publication
-and completed hosted results must be recorded separately before claiming
-hosted acceptance.
+## Publication and hosted result
+
+Implementation fd89f3d6c4fbe15da5c25b612236f35712503c5e matches the accepted
+tree and reaches origin/main by ordinary fast-forward. Exact
+[push run 46377541536](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46377541536),
+job 141708502324, passes all 20 steps at the logged checkout. Raw metadata and
+logs confirm 355 workspace tests, separate 14 adapter/five sample tests,
+warnings-denied rustdoc and both whitespace checks. All 222 combined-sample
+stdout lines match input. Connector step tuples agree with raw job metadata.
+The CLI locates the push run because the connector commit lookup is PR-only.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261123.321.1 match input. Local tools remain
+separately on 1.98.0; no new toolchain claim is inferred. Independent Codex
+reviews exact hosted evidence and the evidence-only completion separately.
+The completion commit receives exact hosted inspection; final results remain
+in automation memory. Source, dependencies, lints and workflow are unchanged
+by that documentation-only record. Stop after this one increment.
 
 ## Evidence limits
 

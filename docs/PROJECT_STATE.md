@@ -23,6 +23,10 @@ configuration. Reviewed host v0.1 remains the regression baseline. Package
 - Local Rust/Cargo 1.98.0, rustfmt 1.9.0-stable and Clippy 0.1.98 are
   unchanged. Input hosted tools are Rust/Cargo 1.100.1, rustfmt
   1.11.0-stable, Clippy 0.1.100, runner 2.338.2 and image 20261123.321.1.
+- Implementation fd89f3d6c4fbe15da5c25b612236f35712503c5e is published
+  by ordinary fast-forward. Exact run 46377541536/job 141708502324 passes
+  all 20 steps, 355 workspace tests and separate host checks. All 222 sample
+  lines match input. Hosted tools, runner and image match input.
 
 ## Current architecture
 
@@ -36,10 +40,12 @@ remain context-free; no dependency, allocation or callback family is added.
 
 ## Work in progress
 
-Implementation is complete. Local and independent checks pass. The
+No implementation remains. Local and independent checks pass. The
 [focused review](verification/MESSAGE_CONFIGURATION_REVIEW.md) records the
-consumer, source/document/diff review and exact evidence. Publication and
-exact-revision hosted inspection remain to complete this increment.
+consumer, complete root/independent source/document/diff acceptance and exact
+implementation hosted evidence. This evidence-only completion receives its
+own document/diff review and exact hosted inspection; final results remain
+in automation memory. Stop at this increment.
 
 ## Highest risks and uncertainties
 
@@ -64,4 +70,5 @@ host activation between callbacks before adding mutable context services.
 
 2026-11-30. Dispatch-time configuration and a bounded public command consumer
 pass 355 local workspace tests, seven independent consumer tests and borrowing
-probes. Initial publication and exact hosted acceptance are pending.
+probes. Complete source/document review, publication and exact implementation
+CI pass. No dependency, lint or workflow change is needed.

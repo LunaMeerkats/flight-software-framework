@@ -1,6 +1,6 @@
 # ADR-0050: Dispatch-time configuration in message callbacks
 
-- Status: Accepted and implemented; local verification passed
+- Status: Accepted and implemented
 - Date: 2026-11-30
 - Scope: RFF-LIB-REQ-025 revision 1
 
@@ -55,6 +55,8 @@ limit decisions, revision lineage, same-context publication, absence, restart
 and failure behavior. Independent-package checks establish this consumer's
 public-API use; they do not establish general adoption or API stability.
 Exact results and Codex review belong in the focused verification record.
+The [completed review](../verification/MESSAGE_CONFIGURATION_REVIEW.md)
+records local/independent checks and exact implementation hosted acceptance.
 
 ## Risks and revisit conditions
 

@@ -52,5 +52,13 @@ borrow escape fails its explicit rustc probe, while callback-scoped borrowing
 and owned-revision copies compile. Source-form review finds no width findings
 or new waivers. The focused record is
 [MESSAGE_CONFIGURATION_REVIEW.md](docs/verification/MESSAGE_CONFIGURATION_REVIEW.md).
-Complete document/diff acceptance and initial publication/hosted inspection
-complete the remaining review steps. No implementation remains.
+Root and independent Codex accept the complete 17-file staged increment at
+tree 68ee454b869f3cbd623627a8888737d4a4320dad. All 12 changed documents
+pass rendered content/structure review; 922 relative paths, 102 fragments and
+314 exact test references resolve. Implementation
+fd89f3d6c4fbe15da5c25b612236f35712503c5e matches that tree and is published
+by ordinary fast-forward. Exact run 46377541536/job 141708502324 passes all
+20 steps, 355 workspace tests and separate host checks; all 222 sample lines
+match input. Hosted tools/runner/image match input. This evidence-only
+completion receives separate review and exact hosted inspection, with final
+results in automation memory. No implementation remains. Stop here.

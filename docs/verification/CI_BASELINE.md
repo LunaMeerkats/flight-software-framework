@@ -3,6 +3,30 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Dispatch-time configuration checkpoint — 2026-11-30
+
+Implementation fd89f3d6c4fbe15da5c25b612236f35712503c5e passes exact
+[main push run 46377541536](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46377541536),
+job 141708502324, all 20 steps: 355 workspace tests, separate 14 adapter/five
+sample tests, warnings-denied rustdoc and both whitespace checks. All 222
+combined-sample stdout lines match input run 46148968742. Raw metadata/logs
+confirm the exact checkout; connector step tuples agree.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261123.321.1 match input. Local checks remain
+separately on Rust/Cargo 1.98.0. No toolchain, workflow, lint or dependency
+change is needed.
+
+The [focused review](MESSAGE_CONFIGURATION_REVIEW.md) records seven focused
+and identical independent consumer tests, exact source/metadata/hash, negative
+and corrected borrowing probes and full Codex source/diff acceptance. Outside
+CI, whole-tree review finds 65 Rust files/32,986 physical/1,675 comment-only
+lines with zero width findings and three unchanged expectations. All 12 changed
+documents pass rendered content/structure review; 922 relative paths,
+102 fragments and 314 exact test references resolve. This evidence-only
+completion receives separate complete review and exact hosted inspection;
+final results remain in automation memory.
+
 ## Configuration-input checkpoint and toolchain re-audit — 2026-11-29
 
 Implementation `b76e50a4e39113d756ac229968e7d8cbf4f91be6` passes exact
