@@ -13,6 +13,34 @@ boundary or locally designed behavior, not claiming compatibility. This
 checkpoint uses factual paraphrases rather than translated NASA implementation
 code. Any future source reuse must record provenance and licence obligations.
 
+## SRC-RFF-MESSAGE-CONFIGURATION — Current policy during dispatch
+
+- Titles: runtime-owned configuration; application message dispatch; field
+  access expressions (borrowing); validating references with lifetimes
+- Organisation: Rust Flight Framework; The Rust Project
+- Local sources: [runtime](../../src/runtime.rs),
+  [message context](../../src/application_messaging.rs),
+  [dispatch owner](../../src/messaging_runtime.rs),
+  [ADR-0018](../adr/0018-configuration-aware-work-context.md) and
+  [ADR-0012](../adr/0012-application-message-dispatch.md)
+- Public sources:
+  <https://doc.rust-lang.org/reference/expressions/field-expr.html#borrowing>;
+  <https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html>
+- Version: input f6fca8c949c411817e67ac81dbd1e98149a3b15a, inspected
+  2026-11-30; current official Rust documentation accessed the same date.
+  Local compiler execution is separately recorded as 1.98.0.
+- Informed: the retained table supplies accepted revision/bytes; exclusive
+  replacement/rollback establish between-callback safe points. Rust treats
+  separate struct fields independently for borrowing, and reference lifetimes
+  constrain use. Message configuration was explicitly deferred in ADR-0018.
+- Local treatment: reuse ApplicationConfigurationView in the message context
+  under ADR-0050, through the same private split-field invocation used by work.
+  Prefer current dispatch-time policy over an application cache requiring work
+  refresh, a broad common context or implicit admission-bound revisions.
+  A public command-limit consumer verifies the chosen semantics. Compile-fail
+  and corrected borrowing probes supplement the consumer's positive evidence.
+  No upstream source code, dependency or general service framework is reused.
+
 ## SRC-RUST-CONFIGURATION-INPUT — Finite host input and activation
 
 - Titles: Read — Rust standard library; existing configuration contracts

@@ -13,6 +13,18 @@ typed result and continuing after cleanup errors. Complete startup requires
 a separate explicit shutdown. The policy adds no library group abstraction
 and does not compensate failed-start effects or prove resource cleanup.
 
+## Dispatch-time configuration — 2026-11-30
+
+[ADR-0050](adr/0050-dispatch-time-configuration.md) gives message callbacks
+the existing optional immutable ApplicationConfigurationView. A command can
+apply the validated policy active when handled, even if it was queued before
+replacement. Ordinary work and dispatch share one private split-field borrow
+path and the existing running-record lifecycle commitment. Publication remains
+available while that view is borrowed. Exclusive configuration operations stay
+between callbacks; lifecycle callbacks remain context-free. The
+[public consumer](MESSAGE_CONFIGURATION.md) checks current policy and retained
+lineage without an application cache or another callback family.
+
 ## Finite host configuration input — 2026-11-29
 
 The public-only configuration_input consumer keeps source reading and mission
@@ -346,9 +358,10 @@ operation-specific concrete error and leave peer queues and work operable.
 
 Applications implementing `MessagingApplication` can now receive one oldest
 message through caller-selected `dispatch_one`. The message remains outside its
-inbox only during that synchronous callback. A publish-only
+inbox only during that synchronous callback. A narrow
 `ApplicationMessageContext` uses lifecycle states refreshed immediately before
-each dispatch, permits true self-publication into the freed slot, and exposes no
+each dispatch, borrows optional active configuration, permits true
+self-publication into the freed slot, and exposes no
 dequeue, nested dispatch, lifecycle operation, or raw bus access. Success keeps
 `Running`. A returned message error commits only the selected application to
 terminal `Failed`, drops the attempted in-flight record, clears its remaining
@@ -594,7 +607,7 @@ sample and separate contexts are revisable choices, not a permanent scope limit.
 
 - The provisional application surface has separate narrow contexts: ordinary
   work sees runtime-local identity and optional configuration, while message
-  dispatch sees runtime-local identity and publication.
+  dispatch sees runtime-local identity, optional configuration and publication.
   Lifecycle callbacks remain context-free. The opt-in failure-event methods
   borrow services for one ordinary work operation but provide no general
   application service-context shape. A later shared context could still cause
@@ -631,7 +644,7 @@ sample and separate contexts are revisable choices, not a permanent scope limit.
   identity order and count, but cannot recognize two valid configurations that
   mission composition accidentally swaps.
 - Message dispatch copies lifecycle states into preallocated storage before
-  every callback. Serial execution and the publish-only context keep that view
+  every callback. Serial execution and the narrow context keep that view
   stable, but concurrency would require a different availability design.
 - Callback publications are immediate and non-transactional. Peer deliveries
   remain even when the publishing callback subsequently returns an error.

@@ -1,5 +1,13 @@
 # Verification traceability
 
+## Stage 5 dispatch-time configuration — 2026-11-30
+
+| Requirement | Verification | Record |
+| --- | --- | --- |
+| RFF-LIB-REQ-025 revision 1 | `queued_command_uses_dispatch_configuration_and_publishes_a_typed_decision` checks queued-before-activation policy, borrowed view across publication, and separate reply processing under a later snapshot. `rejected_replacement_rollback_and_restart_preserve_configuration_lineage` checks rejected replacement, original rollback revision, fresh acceptance, restart and ordinary-work agreement. | [Message configuration review](MESSAGE_CONFIGURATION_REVIEW.md) |
+| RFF-LIB-REQ-025 revision 1 | `absent_configuration_and_configured_empty_bytes_are_distinct` distinguishes None from empty Some with the default representation. `saturated_peer_preserves_older_reply_and_reports_only_enqueue_acceptance` checks bounded fan-out and retained peer content. | [Message configuration review](MESSAGE_CONFIGURATION_REVIEW.md) |
+| RFF-LIB-REQ-025 revision 1 | `returned_failure_preserves_owned_error_peer_reply_and_configuration_history` and `event_reporting_uses_the_same_configured_failure_and_cleanup_path` check exact owned errors, selected clearing, peer progress and retained table history through both dispatch paths. `empty_and_nonrunning_dispatches_do_not_invoke_configuration_consumers` checks callback suppression. The accessor compile-fail probe checks borrowed-byte escape rejection; corrected borrowing compiles separately. | [Message configuration review](MESSAGE_CONFIGURATION_REVIEW.md) |
+
 ## Stage 5 bounded host configuration input — 2026-11-29
 
 | Requirement | Verification | Record |

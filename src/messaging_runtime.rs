@@ -724,6 +724,8 @@ impl<
     /// [`MessageDispatchOutcome::InboxEmpty`] without invoking application
     /// code. A dispatched message remains outside inbox capacity for the
     /// synchronous callback, whose context can publish through this same bus.
+    /// The context borrows the current accepted configuration, when configured.
+    /// Queued messages carry no implicit configuration revision.
     ///
     /// # Errors
     ///
@@ -742,18 +744,21 @@ impl<
         self.validate_dispatch_state(application_id)?;
         self.runtime.copy_states_into(&mut self.dispatch_states);
 
-        let result = self.runtime.invoke_running(application_id, |application| {
-            let Some(message) = self.message_bus.dequeue_runtime_inbox(application_id) else {
-                return Ok(MessageDispatchOutcome::InboxEmpty);
-            };
-            let mut context = ApplicationMessageContext::new(
-                application_id,
-                &mut self.message_bus,
-                &self.dispatch_states,
-            );
-            application.handle_message(&message, &mut context)?;
-            Ok(MessageDispatchOutcome::Dispatched)
-        });
+        let result = self
+            .runtime
+            .invoke_running(application_id, |application, configuration| {
+                let Some(message) = self.message_bus.dequeue_runtime_inbox(application_id) else {
+                    return Ok(MessageDispatchOutcome::InboxEmpty);
+                };
+                let mut context = ApplicationMessageContext::new(
+                    application_id,
+                    &mut self.message_bus,
+                    &self.dispatch_states,
+                    configuration,
+                );
+                application.handle_message(&message, &mut context)?;
+                Ok(MessageDispatchOutcome::Dispatched)
+            });
 
         match result {
             Ok(outcome) => Ok(outcome),

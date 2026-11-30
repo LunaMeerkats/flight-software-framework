@@ -6,6 +6,7 @@
 //! runtime-owned configuration. This module deliberately omits automatic
 //! dispatch, a general service context, factories, threads, executors, panic
 //! containment, and recovery policy.
+//! The messaging owner borrows the same view through the private callback path.
 
 use std::convert::Infallible;
 use std::error::Error;
@@ -646,8 +647,8 @@ impl<A, E, const MAX_CONFIGURATION_BYTES: usize> Runtime<A, E, MAX_CONFIGURATION
     /// Validates and activates a replacement at a caller-selected safe point.
     ///
     /// The retained table applies its byte bound, validator, revision, and
-    /// rollback rules before mutation. The next ordinary work callback observes
-    /// the accepted snapshot.
+    /// rollback rules before mutation. Subsequent work and message callbacks
+    /// observe the accepted snapshot; queued messages do not bind a revision.
     ///
     /// # Errors
     ///
@@ -748,17 +749,8 @@ impl<A: Application, E, const MAX_CONFIGURATION_BYTES: usize>
         &mut self,
         application_id: ApplicationId,
     ) -> Result<ApplicationState, RuntimeWorkError<A::WorkError>> {
-        let (records, configuration) = (&mut self.records, &self.configuration);
-        let configuration = configuration.as_ref().map(|table| {
-            let snapshot = table.active();
-            ApplicationConfigurationView {
-                revision: snapshot.revision(),
-                bytes: snapshot.bytes(),
-            }
-        });
-        let context = ApplicationWorkContext::new(application_id, configuration);
-
-        match invoke_running_record(records, application_id, |application| {
+        match self.invoke_running(application_id, |application, configuration| {
+            let context = ApplicationWorkContext::new(application_id, configuration);
             application.work(context)?;
             Ok(ApplicationState::Running)
         }) {
@@ -881,9 +873,22 @@ impl<A, E, const MAX_CONFIGURATION_BYTES: usize> Runtime<A, E, MAX_CONFIGURATION
     pub(crate) fn invoke_running<T, CallbackError>(
         &mut self,
         application_id: ApplicationId,
-        callback: impl FnOnce(&mut A) -> Result<T, CallbackError>,
+        callback: impl FnOnce(
+            &mut A,
+            Option<ApplicationConfigurationView<'_>>,
+        ) -> Result<T, CallbackError>,
     ) -> Result<T, RunningCallbackError<CallbackError>> {
-        invoke_running_record(&mut self.records, application_id, callback)
+        let (records, configuration) = (&mut self.records, &self.configuration);
+        let configuration = configuration.as_ref().map(|table| {
+            let snapshot = table.active();
+            ApplicationConfigurationView {
+                revision: snapshot.revision(),
+                bytes: snapshot.bytes(),
+            }
+        });
+        invoke_running_record(records, application_id, |application| {
+            callback(application, configuration)
+        })
     }
 
     pub(crate) fn first_non_registered(&self) -> Option<(ApplicationId, ApplicationState)> {

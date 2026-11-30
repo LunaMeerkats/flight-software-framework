@@ -39,6 +39,9 @@ callback errors, preserving selected cleanup, peer effects and exact failures.
 `docs/STOP_FAILURE_EVENTS.md` shows opt-in shutdown diagnostics through both
 runtime owners, preserving typed stop errors and exact selected cleanup.
 
+`docs/MESSAGE_CONFIGURATION.md` shows command handlers reading the validated
+configuration active at dispatch through their existing message context.
+
 The crate is not flight-qualified, safety-certified, NASA-affiliated, or
 suitable for operational spacecraft, safety-critical, or human-rated use.
 No Technology Readiness Level is demonstrated. Its APIs and behavior are

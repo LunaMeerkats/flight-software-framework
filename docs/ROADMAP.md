@@ -1,5 +1,14 @@
 # Roadmap
 
+The 2026-11-30 increment implements RFF-LIB-REQ-025 revision 1 under
+[ADR-0050](adr/0050-dispatch-time-configuration.md). The existing message
+context lends optional current configuration to a public command-limit
+consumer. Replacement/rollback remain between callbacks; queued commands use
+dispatch-time policy. The [guide](MESSAGE_CONFIGURATION.md) and
+[focused review](verification/MESSAGE_CONFIGURATION_REVIEW.md) record public
+use and exact verification. Admission-bound versions and broader service
+contexts remain separate future needs.
+
 The roadmap is evidence-driven. A later stage may be reordered when repository
 evidence changes, but scope changes must be recorded rather than implied.
 

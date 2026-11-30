@@ -944,3 +944,29 @@ identical source in an independent path-dependent binary; inspect metadata,
 exact bytes/SHA256 and deterministic stdout. Calls must return; bounded input
 storage and read invocations do not establish a deadline, atomic filesystem
 snapshot, authenticity, durability or a new framework wire format.
+
+### RFF-LIB-REQ-025 — Dispatch-time configuration visibility
+
+Revision 1 (2026-11-30). ApplicationMessageContext shall expose the existing
+optional immutable ApplicationConfigurationView for the snapshot active when
+the synchronous message callback runs. A queued delivery shall not capture
+configuration at admission. None shall mean no owned table; a configured empty
+table shall produce Some. The view shall contain the original acceptance
+revision and used bytes without exposing table mutation, validator type or
+storage bound. A view may remain borrowed across context publication.
+
+Replacement and rollback shall remain exclusive owner operations between
+callbacks. Successful or failed message handling shall not change configuration
+or its retained rollback history. Existing dispatch, failure-event, selected
+cleanup and accepted-peer-effect semantics shall remain intact. Start, stop
+and restart callbacks shall remain context-free.
+
+Acceptance: a public-only command consumer shall apply the dispatch-time limit
+and record the observed revision across queued-before-replacement input,
+rejected replacement, rollback, fresh acceptance and restart. Verify absence,
+configured empty content, view retention across publication, callback
+suppression, original returned errors, exact selected cleanup, accepted peer
+effects and opt-in failure events. Check/lint/test identical source in an
+independent Cargo package and inspect metadata, exact bytes and SHA256.
+Borrowed views shall remain callback-scoped; application-owned copies do not
+update after replacement. Revisions do not authenticate configuration origin.

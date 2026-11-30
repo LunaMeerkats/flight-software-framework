@@ -1,65 +1,56 @@
-# Bounded host configuration input
+# Dispatch-time configuration for command consumers
 
 ## Objective and selection
 
-Implement RFF-LIB-REQ-024 revision 1 and ADR-0049: a public-only runnable
-consumer that reads one finite configuration input, validates it and activates
-it between callbacks. Input main e656c7896817ef31c41a74a787995ba212ebbc53
-is clean and matches refreshed/live origin. Existing configuration consumers
-use hardcoded bytes; additional lifecycle orchestration and diagnostic wrappers
-do not close this host-input adoption gap.
+Implement RFF-LIB-REQ-025 revision 1 and ADR-0050: a command handler reads
+the active validated configuration through its existing message context.
+Input main f6fca8c949c411817e67ac81dbd1e98149a3b15a is clean and matches
+refreshed/live origin. Ordinary work can already borrow configuration, but
+message consumers otherwise need a separately refreshed application cache.
+This closes a concrete integration gap without adding another callback family.
 
 ## Acceptance and components
 
-- One mission format: exactly two bytes, schema version 1 and percent 0..100.
-- Three inline input bytes include one overflow probe. Accumulate short reads;
-  require observed EOF before replacement, reject immediately on overflow or
-  any I/O error, including Interrupted. Validate reader counts before indexing.
-- Keep the exact I/O error or typed validation/replacement error. Rejection
-  preserves active configuration, rollback availability and revision lineage.
-- Work observes accepted configuration only on a later explicit callback.
-  Demonstrate consume-once rollback and fresh revision assignment afterward.
-- Add examples/configuration_input.rs, a test-enabled target, guide and focused
-  record. Use existing public APIs; preserve other consumers.
-- Verify empty/truncated/extra/version/range rejection, short reads, errors
-  after a valid prefix, overflow without draining, erroneous reader counts,
-  work observations, rollback lineage and deterministic stdout. Exercise a
-  real file path and identical source in an independent Cargo binary.
+- Reuse ApplicationConfigurationView in ApplicationMessageContext with one
+  optional immutable view. None means unconfigured; an empty table is Some.
+- Sample the active snapshot for each synchronous dispatch, rather than at
+  message admission. Replacement/rollback remain exclusive owner operations.
+- Keep one private configuration-borrow path for work and message callbacks,
+  preserving existing lifecycle validation and terminal commitment.
+- Add a public-only command consumer and guide. Check limit decisions and
+  revision observations across replacement, rejection, rollback and restart.
+  Retain a view across mutable publication and verify selected failure cleanup,
+  accepted peer effects and the opt-in event path.
+- Preserve existing consumers, callback signatures, dependencies and lint policy.
+  Do not edit the historical ADR-0018 experiment or broaden lifecycle contexts.
 
 ## Verification and stopping point
 
-Run the locked input and final baselines, focused example tests/run and the
-independent check/Clippy/test/run/metadata/source/stdout recipe. Review source
-form, relative links, rendered changed documents and complete diff with an
-independent Codex reviewer. Commit on main, fast-forward push, inspect exact
-hosted CI and record actual results. Stop after this one increment.
+Run locked input/final format, check, Clippy, workspace tests and warnings-denied
+rustdoc, focused public consumer tests, and whitespace checks. Check/lint/test
+identical source in an independent Cargo package; inspect metadata and exact
+bytes/SHA256. Review whole-tree source widths, relative links, changed rendered
+documents and complete diff, including independent Codex review. Commit on main,
+fast-forward push and inspect exact hosted CI. Stop at this one increment.
 
 ## Risks and rollback
 
-The host treats the first nonempty-buffer Ok(0) as the end of one input.
-Read implementations must return; a finite call count is no deadline. A file
-may change during or after reading. This proves observed bytes, not an atomic
-filesystem snapshot, authentication, persistent configuration or recovery.
-Errors abandon the local candidate; retry requires a newly opened/reset source.
-No dependency, new library API, wire standard or platform commitment is added.
-If verification fails, retain useful findings and revert only this run's edits.
+Dispatch-time policy intentionally allows a queued command to encounter a newer
+configuration. Admission-time binding would need mission-owned versioning.
+Configuration does not authenticate commands or provide origin validation.
+Applications can copy observations; borrowed views cannot outlive the callback.
+Returned errors retain effects and accepted peer publications; configuration
+access adds no rollback or recovery. Callbacks must return. If checks fail,
+preserve useful findings and revert only this run's implementation edits.
 
 ## Local result
 
-Final locked format/check/Clippy, 347 workspace tests, eight focused tests,
-warnings-denied rustdoc, run and whitespace checks pass. The identical
-independent binary passes check/Clippy/eight tests/run/metadata with exact
-source bytes/SHA256 and seven-line stdout equality. Four actual-file cases
-pass their expected success or rejection in both binaries. Whole-tree source
-form/link/test-reference and 12 rendered-document content/structure checks
-pass. Root and independent Codex accept the complete 14-file source/document/
-diff and actual evidence without findings.
-The focused record is docs/verification/CONFIGURATION_INPUT_REVIEW.md.
-Accepted tree 71c7f185ba3e14da1089e7b51a6fdb4b1c34366b matches implementation
-b76e50a4e39113d756ac229968e7d8cbf4f91be6, published by fast-forward.
-Exact run 46148646179/job 140990126697 passes all 20 steps, 347 workspace
-tests and separate host checks. All 222 sample lines match input. Hosted
-Rust/Cargo advance to 1.100.1; required configuration/whole-tree re-audit
-retains the policy, source and fulfilled expectations without changes.
-This evidence-only completion receives separate review and exact hosted
-inspection, with final results in automation memory. Stop here.
+Final locked format/check/Clippy, seven focused tests, doc tests, 355 workspace
+tests, warnings-denied rustdoc and whitespace pass. Seven identical independent
+consumer tests pass; metadata, exact bytes and SHA256 match. The intended
+borrow escape fails its explicit rustc probe, while callback-scoped borrowing
+and owned-revision copies compile. Source-form review finds no width findings
+or new waivers. The focused record is
+[MESSAGE_CONFIGURATION_REVIEW.md](docs/verification/MESSAGE_CONFIGURATION_REVIEW.md).
+Complete document/diff acceptance and initial publication/hosted inspection
+complete the remaining review steps. No implementation remains.

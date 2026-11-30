@@ -1,9 +1,9 @@
 //! Application-facing bounded message handling.
 //!
-//! This module defines the callback and publish-only context used when
+//! This module defines the callback and narrow service context used when
 //! [`crate::MessagingRuntime`] dispatches one runtime-owned inbox delivery.
 //! It exposes no dequeue, nested dispatch, lifecycle mutation, or raw bus
-//! access.
+//! access. Configuration is borrowed immutably for the callback.
 
 use std::error::Error;
 use std::fmt;
@@ -12,7 +12,7 @@ use crate::lifecycle::{ApplicationId, ApplicationState, LifecycleError};
 use crate::messaging::{
     DeliveryStatus, Message, MessageBus, PublishError, PublishReport, PublishToError,
 };
-use crate::runtime::Application;
+use crate::runtime::{Application, ApplicationConfigurationView};
 
 /// Application behavior for one caller-selected queued message.
 ///
@@ -23,7 +23,7 @@ pub trait MessagingApplication<Topic, const MAX_PAYLOAD_BYTES: usize>: Applicati
     /// The concrete error returned by this application's message callback.
     type MessageError: Error + 'static;
 
-    /// Handles one message with publish-only access to the integrated bus.
+    /// Handles one message with publication and optional configuration access.
     ///
     /// The borrowed message is the sole framework-owned in-flight delivery for
     /// this serial callback. The context cannot receive another message or
@@ -42,14 +42,18 @@ pub trait MessagingApplication<Topic, const MAX_PAYLOAD_BYTES: usize>: Applicati
     ) -> Result<(), Self::MessageError>;
 }
 
-/// Publish-only framework access for one application message callback.
+/// Publication and immutable configuration for one message callback.
 ///
 /// Publication uses lifecycle states captured immediately before the serial
-/// callback. The context exposes neither the snapshot nor the underlying bus.
+/// callback. The context exposes neither that state snapshot nor the raw bus.
+/// Configuration is the active accepted snapshot at dispatch, even when the
+/// message was enqueued before its activation. No configuration mutation is
+/// available through this context.
 pub struct ApplicationMessageContext<'a, Topic, const MAX_PAYLOAD_BYTES: usize> {
     application_id: ApplicationId,
     message_bus: &'a mut MessageBus<Topic, MAX_PAYLOAD_BYTES>,
     dispatch_states: &'a [ApplicationState],
+    configuration: Option<ApplicationConfigurationView<'a>>,
 }
 
 impl<'a, Topic, const MAX_PAYLOAD_BYTES: usize>
@@ -59,11 +63,13 @@ impl<'a, Topic, const MAX_PAYLOAD_BYTES: usize>
         application_id: ApplicationId,
         message_bus: &'a mut MessageBus<Topic, MAX_PAYLOAD_BYTES>,
         dispatch_states: &'a [ApplicationState],
+        configuration: Option<ApplicationConfigurationView<'a>>,
     ) -> Self {
         Self {
             application_id,
             message_bus,
             dispatch_states,
+            configuration,
         }
     }
 
@@ -71,6 +77,30 @@ impl<'a, Topic, const MAX_PAYLOAD_BYTES: usize>
     #[must_use]
     pub const fn application_id(&self) -> ApplicationId {
         self.application_id
+    }
+
+    /// Returns the active immutable configuration view, when one is owned.
+    ///
+    /// `None` means the runtime owns no table. A configured empty table returns
+    /// `Some` with empty bytes. The view may be retained across publication
+    /// through this context; replacement and rollback require exclusive owner
+    /// access between callbacks. Copies of bytes or revisions are application
+    /// state and do not update when a later snapshot becomes active.
+    ///
+    /// Borrowed bytes cannot escape their callback lifetime:
+    ///
+    /// ```compile_fail
+    /// use rust_flight_framework::ApplicationMessageContext;
+    ///
+    /// fn escape(
+    ///     context: &ApplicationMessageContext<'_, u8, 0>,
+    /// ) -> &'static [u8] {
+    ///     context.configuration().unwrap().bytes()
+    /// }
+    /// ```
+    #[must_use]
+    pub const fn configuration(&self) -> Option<ApplicationConfigurationView<'a>> {
+        self.configuration
     }
 }
 

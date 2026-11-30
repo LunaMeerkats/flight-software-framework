@@ -51,7 +51,7 @@ translate NASA C source.
 - `src/`: the single unpublished library package; currently logical lifecycle
   records, a synchronous start/work/stop/in-place-restart owned runtime, a
   constructor-owned optional bounded configuration table with immutable
-  ordinary-work visibility,
+  work/message visibility,
   bounded message-routing core, lifecycle-aware ownership of one inbox per
   application, caller-selected one-message application dispatch, and a
   standalone bounded structured-event queue, an injected manual clock, and a
@@ -121,6 +121,10 @@ translate NASA C source.
   runtime-owned fields across lifecycle, work, dispatch and selected failure.
   Its guide verifies identical tests in an independent package; shared lookup
   exposes no mutable owner, while application-defined shared effects remain.
+- `tests/message_configuration.rs`: public-only command-limit consumer that
+  reads the validated configuration active at dispatch through the existing
+  message context. Its independent-package guide checks identical source,
+  revision lineage, publication and failure cleanup without an application cache.
 - `tests/stop_failure_events.rs`: public-only opt-in shutdown diagnostics
   through both runtime owners. Its independent-package guide checks preserved
   success/error types, exact selected cleanup, no-event paths, peer progress
@@ -296,6 +300,14 @@ source; inspect metadata and compare bytes/SHA256. Record actual results in
 [the focused review](docs/verification/STOP_FAILURE_EVENTS_REVIEW.md). Review
 owner cleanup before the injected clock call and preserve ordinary stop, work
 and message-event tests. Reporting adds no retry or recovery.
+
+When changing message configuration or its guidance, run
+`cargo test --locked --test message_configuration` and `cargo test --locked --doc`,
+then follow the independent-package recipe in [the guide](docs/MESSAGE_CONFIGURATION.md).
+Check, lint and test identical source; inspect metadata, exact bytes and SHA256.
+Record actual results in [the focused review](docs/verification/MESSAGE_CONFIGURATION_REVIEW.md).
+Review the shared work/dispatch configuration borrow and selected failure cleanup.
+Queued commands use dispatch-time policy; no admission-bound revision is implied.
 
 When changing message-dispatch failure events or their guidance, run
 `cargo test --locked --test message_dispatch_events` and follow the independent
