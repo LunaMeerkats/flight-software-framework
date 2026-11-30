@@ -1,5 +1,10 @@
 # Retry replies inside a message handler
 
+The 2026-12-01 [measured quality review](verification/CODE_QUALITY_REVIEW.md)
+separates initial publication and selective retry into named consumer methods,
+retaining the same message, ownership, cancellation and observation policy.
+All twelve existing histories and an identical independent consumer pass.
+
 A message-driven application can own its pending reply and acceptance ledger.
 Use ApplicationMessageContext::publish for initial fan-out, then publish_to for
 one rejected subscriber during a later callback. The host explicitly queues and

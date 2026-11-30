@@ -1,5 +1,12 @@
 # Verification traceability
 
+## Source-quality tooling and refactor — 2026-12-01
+
+| Requirement | Verification | Record |
+| --- | --- | --- |
+| RFF-QUALITY-REQ-001 revision 1 | Eighteen maintained Python tests in tools/tests/test_code_quality.py cover Rust syntax/function matching, real parameters, test scopes, grouping, unavailable metrics, version/error invalidation and Git merge/window/rename/shallow semantics. Exact before/after reports cover every tracked Rust file with the same analyzer hashes/history. | [Quality review](CODE_QUALITY_REVIEW.md) |
+| RFF-QUALITY-REQ-001 revision 1 | Twelve unchanged callback-publication histories plus full and identical independent-consumer checks retain enqueue/retry/cancellation/failure observations after the responsibility split. Measured handle cognitive estimate 16 to 3, new helpers at most 4; residual advisory signals remain explicit. | [Quality review](CODE_QUALITY_REVIEW.md) |
+
 ## Stage 5 command-driven configuration — 2026-12-01
 
 | Requirement | Verification | Record |

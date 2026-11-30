@@ -204,6 +204,10 @@ translate NASA C source.
   activation turn moves it into one retained typed result. Controller dispatch
   gates on either occupied slot; nonrunning requesters retain their request.
   Its test-enabled target and independent binary recipe verify identical source.
+- `tools/code_quality.py`: local quality-report entry point; `quality_rust.py`
+  owns Rust AST/Lizard measurement and `quality_git.py` owns Git provenance.
+  `tools/tests/` holds tool fixtures; hash-pinned developer wheels install only
+  under ignored `target/code-quality-python`, outside Cargo dependencies.
 - `rustfmt.toml` and `clippy.toml`: stable formatting and selected Clippy
   configuration.
 - `Cargo.toml` and `Cargo.lock`: root package/workspace configuration and
@@ -229,6 +233,21 @@ cargo test --workspace --all-features
 cargo doc --workspace --all-features --no-deps
 git diff --check
 ```
+
+When changing handwritten Rust or the quality tool, also run the pinned local
+report and tool tests from [the quality guide](docs/CODE_QUALITY.md):
+
+```text
+python -m unittest discover -s tools/tests -v
+python tools/code_quality.py --output target/code-quality --check
+```
+
+Inspect function/hotspot/expression CSV and metadata, including advisory signals.
+The local gate rejects named-function Lizard cognitive estimates above 15;
+it is a locally selected review ceiling, not canonical cognitive complexity.
+Other metrics keep their recorded limitations and do not replace source review.
+Tool upgrades require fixture/coverage and full-tree revalidation. This tool is
+outside the hosted Cargo job until separate CI adoption; do not claim CI ran it.
 
 Run the rustdoc command with `RUSTDOCFLAGS=-D warnings`. In PowerShell, set
 `$env:RUSTDOCFLAGS = "-D warnings"` before invoking Cargo. Also verify that
@@ -577,11 +596,12 @@ policy. It does not enable Clippy's pedantic, restriction, or nursery groups.
 for separate measured increments.
 
 Do not use Clippy's `cognitive_complexity` lint as evidence of cognitive or
-cyclomatic complexity. Evaluate and validate a parse-aware Rust metric in a
-separate plan if complexity measurement becomes useful. Keep naming, source
-ordering, module cohesion, and abstraction quality in review unless a narrow
-parse-aware rule proves reliable; do not enforce architecture with regular
-expressions.
+cyclomatic complexity. [ADR-0052](docs/adr/0052-measured-rust-source-quality.md)
+adopts the separately validated local quality report: explicitly named Lizard
+estimates plus Rust AST coverage, parameters and nesting. Retain its metric
+limitations and revalidate fixtures/full-tree coverage before tool upgrades.
+Keep naming, source ordering, module cohesion and abstraction quality in review;
+do not enforce architecture with regular expressions.
 
 A strict physical-line checker, dependency-policy tool, or toolchain pin
 requires its own justified baseline and review. ADR-0023 separately records

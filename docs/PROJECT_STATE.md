@@ -2,45 +2,47 @@
 
 ## Current milestone
 
-Stage 5 practical-library integration. RFF-LIB-REQ-026 revision 1 / ADR-0051
-select a public-only command-driven configuration handoff using existing APIs.
-The reviewed v0.1 host milestone remains the regression baseline.
+Stage 5 practical-library development. The user's 2026-12-01 follow-up requests
+measured quality tooling and justified refactoring. RFF-QUALITY-REQ-001 revision
+1 / ADR-0052 select a pinned local Rust report and one callback-consumer split.
+The configuration increment is complete and remains separate evidence.
 
 ## Verified baseline
 
-Clean input main 5bbb2c40271582d256f1101cf7ccd0d1f75efd9f matches refreshed
-tracking and live origin/main. Locked local format/check/Clippy, 355 workspace
-tests, warnings-denied rustdoc and whitespace pass. Local Rust/Cargo 1.98.0,
-rustfmt 1.9.0-stable and Clippy 0.1.98 remain unchanged. Final format/check/
-Clippy, 365 workspace tests, warnings-denied rustdoc and whitespace pass.
-Ten identical independent binary tests, metadata, exact bytes/SHA256 and
-16-line stdout equality pass. The [focused review](verification/CONFIGURATION_COMMANDS_REVIEW.md)
-records actual commands and evidence. Implementation 904115831292fac02c77b96e1a10baf0aa58d14d is published.
-Exact hosted run 46531515613/job 142246368210 passes all 20 steps and 365
-tests plus separate host checks. Hosted tools/runner/image match input.
+Input main 310217593f2962048e0f695554b3ad6cd71efde2 is published and passes
+exact hosted run 46532146853/job 142248572646: all 20 steps, 365 workspace
+tests and separate host checks. Local Rust/Cargo 1.98.0 remains separate from
+hosted Rust/Cargo 1.100.1. Input source/configuration checks remain unchanged.
+Final locked local format/check/Clippy, 365 workspace tests, warnings-denied
+rustdoc and whitespace pass. Twelve focused and identical independent consumer
+tests pass. All eighteen tool tests and complete before/after reports pass their
+expected outcomes in the [quality review](verification/CODE_QUALITY_REVIEW.md).
 
 ## Current architecture
 
-One unpublished package owns synchronous lifecycle/work, bounded messaging,
-manual/host time, schedules, events and optional validated configuration.
-The new consumer composes immutable callback views, shared application take
-and exclusive host replacement. It owns one pending request and one typed
-host result. Controller dispatch gates on occupied slots; activation also
-requires a Running requester. Historical consumer and library contracts remain.
+One unpublished package retains synchronous lifecycle/work, bounded messaging,
+clocks, schedules, events and validated configuration. Quality tools remain
+outside Cargo runtime dependencies. Modern Rust AST validation supplies function
+coverage/parameters/nesting; Lizard supplies explicitly named estimates. Git
+history and a narrow expression candidate guide review rather than prove health.
+The callback consumer separates initial publication and selective retry while
+retaining common observation/completion bookkeeping.
 
 ## Work in progress
 
-No configuration implementation remains. Local, independent and exact hosted
-checks plus complete root/independent source/document/diff review pass.
-The user's subsequent complexity-tooling/refactoring request is separate work.
+No implementation remains. Core tool/refactor and actual local/independent
+checks plus complete 21-file source/document/diff review are accepted by root
+and independent Codex. All fourteen rendered documents and full source/link
+reviews pass. Publication and exact hosted Cargo verification remain.
 
 ## Highest risks and uncertainties
 
-- Stopped/Failed requesters retain staged effects. Stopped can restart;
-  Failed needs explicit host disposal if abandoning its request.
-- Correlation bytes can repeat; local result taking supplies no remote
-  acknowledgement, authentication, duplicate suppression or durable activation.
-- Callbacks and validators must return. Finite slots do not impose deadlines.
+- Static estimates differ across tools; fixtures and explicit definitions are
+  necessary. Macro expansion and human comprehension remain outside the report.
+- High branch counts from `?` or cohesive test histories need source review;
+  splitting solely to meet a number can worsen maintainability.
+- Git window/rename/history choices affect attention ranking. Expression
+  candidates do not establish defects or C/C++ research transfer to Rust.
 
 ## Important unresolved decisions
 
@@ -49,12 +51,13 @@ security, major API freeze and other consequential decisions retain gates.
 
 ## Most likely next task
 
-Measure Rust function complexity and Git hotspots with validated tooling, then
-refactor justified findings under the user's subsequent direction.
+Use validated reports on future substantive changes and inspect current hotspots
+when repository evidence supplies a concrete need, preserving useful capability work.
 
 ## Latest run
 
-2026-12-01. One public-only command-to-configuration consumer passes 365 local
-workspace and ten independent tests. Complete source/document/diff review
-and exact implementation hosted verification pass. The new user-directed
-quality analysis follows independently; no further configuration behavior is added.
+2026-12-01. Configuration handoff is published and verified. The user-directed
+quality follow-up adds validated reporting and simplifies one callback consumer.
+Eighteen tool tests, 365 workspace tests and twelve independent consumer tests
+pass. Complete source/document/diff review passes without remaining findings;
+publication and exact hosted Cargo verification remain.

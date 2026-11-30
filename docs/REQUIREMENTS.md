@@ -996,3 +996,27 @@ and independent healthy-peer progress. Check/lint/test/run identical source in
 an independent Cargo binary, inspect metadata, exact bytes/SHA256 and stdout.
 No library API, mutable callback context, reliable transport, authentication,
 deduplication or automatic recovery is implied by the consumer's local handoff.
+
+## Source-quality tooling requirements
+
+### RFF-QUALITY-REQ-001 — Reproducible Rust quality review
+
+Revision 1 (2026-12-01). A repository-owned local tool shall analyze every tracked
+handwritten Rust file and export function-level size, token, parameter, branching,
+cognitive-estimate and syntactic-nesting observations with source locations.
+A Rust AST shall control named-function inventory and parameter counts; syntax
+errors, missing function coverage or unexpected tool versions shall fail clearly.
+Missing measurements shall not become zero. Tool-specific definitions and known
+limitations shall accompany the report.
+
+The report shall include file change counts over an explicit Git revision/window
+and a documented local prioritization score, without claiming CodeScene Code
+Health. A narrow parser-based confusing-expression review shall distinguish local
+Rust candidates from empirically studied C/C++ atoms. Thresholds shall be locally
+reviewed indicators; no metric alone shall justify fragmentation or a safety claim.
+
+Acceptance: pin and validate tools on representative Rust fixtures; verify output
+schema, syntax/coverage failures, real parameter counts, grouping candidates and
+Git counting. Retain before/after measurements for any selected refactor and all
+existing behavioral tests. Document exact commands, source/tool versions and
+remaining limitations. Keep runtime dependencies and public behavior unchanged.

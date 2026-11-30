@@ -1,0 +1,7 @@
+# Developer tools for Windows CPython 3.14; install with --require-hashes.
+# Use --only-binary=:all: --target target/code-quality-python.
+lizard==1.26.1 --hash=sha256:344e2bfb1b41d31207223ba844fac1f84da80053edf901b3df4ee051b152d0f5
+Pygments==2.19.2 --hash=sha256:86540386c03d588bb81d44bc3928634ff26449851e99741617ecb9037ee5ec0b
+pathspec==0.12.1 --hash=sha256:a0d503e138a4c123b27490a4f7beda6a01c6f288df0e4a8b79c7eb0dc7b4cc08
+tree-sitter==0.27.0 --hash=sha256:9fd5b516aa6a499cc7bb43eb6e69694b41b8a09636c9bf201f9227391a013559
+tree-sitter-rust==0.24.2 --hash=sha256:4529c125d928882ddfb879fdc6bc0704913261ecc078b6fa7902559e0daf200d

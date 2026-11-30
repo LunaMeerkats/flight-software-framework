@@ -13,6 +13,41 @@ boundary or locally designed behavior, not claiming compatibility. This
 checkpoint uses factual paraphrases rather than translated NASA implementation
 code. Any future source reuse must record provenance and licence obligations.
 
+## SRC-RUST-QUALITY-METRICS — Function reports and review priorities
+
+- Titles/organisations: Lizard (Terry Yin/contributors); Tree-sitter and
+  tree-sitter-rust; Mozilla rust-code-analysis; Clang cognitive-complexity check;
+  CodeScene Hotspots; Gopstein et al., Prevalence of Confusing Code in Software
+  Projects (MSR 2018)
+- Public primary sources:
+  <https://github.com/terryyin/lizard>;
+  <https://github.com/tree-sitter/py-tree-sitter>;
+  <https://github.com/tree-sitter/tree-sitter-rust>;
+  <https://mozilla.github.io/rust-code-analysis/metrics.html>;
+  <https://github.com/mozilla/rust-code-analysis/releases/tag/v0.0.25>;
+  <https://clang.llvm.org/extra/clang-tidy/checks/readability/function-cognitive-complexity.html>;
+  <https://docs.enterprise.codescene.io/versions/7.0.0/guides/technical/hotspots.html>;
+  <https://ssl.engineering.nyu.edu/papers/gopstein_atomswild_msr_2018.pdf>
+- Versions/access: Lizard 1.26.1, Tree-sitter Python 0.27.0, Rust grammar
+  0.24.2 and Mozilla binary 0.0.25 inspected 2026-12-01. Clang's current page
+  describes its C/C++ check against Sonar specification 1.2. Tool probes and
+  pinned wheel/license evidence are recorded in the focused quality review.
+- Informed: Lizard supplies function NLOC, tokens, parameters and CCN without
+  requiring a complete build; its Rust cognitive extension supplies another
+  review estimate. Tree-sitter supplies syntax structure. Mozilla supplies
+  cognitive/cyclomatic metrics but its old binary does not parse all current
+  repository syntax. CodeScene prioritizes complex frequently changed files.
+  The Gopstein study/detector addresses C/C++ patterns and uses Eclipse CDT.
+- Local treatment: adopt Lizard's explicitly named estimates after Rust probes;
+  adapt reporting with current Rust AST parameters, coverage and nesting.
+  Reject Lizard ND/NS nesting gates and old Mozilla binary adoption after
+  measured failures. Do not run C/C++ tools on Rust or claim Clang/Sonar metric
+  equivalence. Implement transparent local Git attention ranking without
+  CodeScene Code Health. Adapt one mixed-boolean grouping review candidate;
+  do not claim empirically validated Rust atoms or use candidates as defects.
+  These developer-only tools add no Cargo dependency or service. ADR-0052
+  records decisions and revisit conditions; no upstream source is translated.
+
 ## SRC-RFF-CONFIGURATION-COMMANDS — Explicit command-to-host activation
 
 - Titles: shared application inspection and owned output; dispatch-time

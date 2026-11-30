@@ -1,5 +1,13 @@
 # Roadmap
 
+The user's subsequent 2026-12-01 direction adds [measured Rust quality review](CODE_QUALITY.md)
+under RFF-QUALITY-REQ-001 / [ADR-0052](adr/0052-measured-rust-source-quality.md).
+A pinned local report combines function measurements, Rust AST coverage and Git
+activity. The first refactor separates callback publication and retry while
+retaining all existing histories. Library runtime metrics are already modest;
+continued capability work remains part of Stage 5. The
+[focused review](verification/CODE_QUALITY_REVIEW.md) records exact evidence.
+
 The 2026-12-01 increment implements RFF-LIB-REQ-026 revision 1 under
 [ADR-0051](adr/0051-command-driven-configuration-handoff.md). The
 [command-driven configuration consumer](CONFIGURATION_COMMANDS.md) stages one

@@ -83,46 +83,25 @@ impl ReplyProducer {
         input: &Message<Topic, 1>,
         context: &mut ApplicationMessageContext<'_, Topic, 1>,
     ) -> Result<(), CallbackError> {
-        let ids = self.destinations.get().ok_or(CallbackError::MissingSetup)?;
-        let mut deferred = None;
-        match input.topic() {
+        let destinations = *self.destinations.get().ok_or(CallbackError::MissingSetup)?;
+        let deferred = match input.topic() {
             Topic::NewReply => {
                 let [value] = input.payload() else {
                     return Err(CallbackError::InvalidInput);
                 };
-                if self.pending.is_some() {
-                    deferred = Some(*value);
-                } else {
-                    let message = message(Topic::Reply, *value);
-                    let report = context
-                        .publish(&message)
-                        .map_err(CallbackError::Broadcast)?;
-                    // Mission construction fixes exactly these two subscribers.
-                    let accepted = std::array::from_fn(|index| {
-                        report.outcomes().iter().any(|outcome| {
-                            outcome.application_id() == ids[index]
-                                && outcome.status() == DeliveryStatus::Delivered
-                        })
-                    });
-                    self.pending = Some(PendingReply { message, accepted });
-                }
+                self.publish_new_reply(*value, &destinations, context)?
             }
             Topic::Retry => {
-                if let Some(reply) = &mut self.pending {
-                    for (index, id) in ids.iter().enumerate() {
-                        if !reply.accepted[index] {
-                            let status = context
-                                .publish_to(*id, &reply.message)
-                                .map_err(CallbackError::Selected)?;
-                            reply.accepted[index] = status == DeliveryStatus::Delivered;
-                        }
-                    }
-                }
+                self.retry_pending_reply(&destinations, context)?;
+                None
             }
             // Accepted inbox copies belong to their destinations already.
-            Topic::Cancel => self.pending = None,
+            Topic::Cancel => {
+                self.pending = None;
+                None
+            }
             _ => return Err(CallbackError::InvalidInput),
-        }
+        };
         self.observation.set(ReplyObservation {
             pending: self.pending,
             deferred,
@@ -132,6 +111,50 @@ impl ReplyProducer {
             .is_some_and(|reply| reply.accepted == [true; 2])
         {
             self.pending = None;
+        }
+        Ok(())
+    }
+
+    fn publish_new_reply(
+        &mut self,
+        value: u8,
+        destinations: &[ApplicationId; 2],
+        context: &mut ApplicationMessageContext<'_, Topic, 1>,
+    ) -> Result<Option<u8>, CallbackError> {
+        if self.pending.is_some() {
+            return Ok(Some(value));
+        }
+        let message = message(Topic::Reply, value);
+        let report = context
+            .publish(&message)
+            .map_err(CallbackError::Broadcast)?;
+        // Mission construction fixes exactly these two subscribers.
+        let accepted = std::array::from_fn(|index| {
+            report.outcomes().iter().any(|outcome| {
+                outcome.application_id() == destinations[index]
+                    && outcome.status() == DeliveryStatus::Delivered
+            })
+        });
+        self.pending = Some(PendingReply { message, accepted });
+        Ok(None)
+    }
+
+    fn retry_pending_reply(
+        &mut self,
+        destinations: &[ApplicationId; 2],
+        context: &mut ApplicationMessageContext<'_, Topic, 1>,
+    ) -> Result<(), CallbackError> {
+        let Some(reply) = &mut self.pending else {
+            return Ok(());
+        };
+        for (index, id) in destinations.iter().enumerate() {
+            if reply.accepted[index] {
+                continue;
+            }
+            let status = context
+                .publish_to(*id, &reply.message)
+                .map_err(CallbackError::Selected)?;
+            reply.accepted[index] = status == DeliveryStatus::Delivered;
         }
         Ok(())
     }

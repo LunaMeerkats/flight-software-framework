@@ -134,3 +134,12 @@ copies; callback effects are nontransactional and repeated calls may duplicate.
 IDs remain caller-scoped. No new ordinary-work service, queue owner, thread,
 dependency, fairness, timing, delivery, adoption, stability or qualification claim.
 Separate consequential authorization gates remain unchanged.
+
+## Behavior-preserving source-quality follow-up — 2026-12-01
+
+The [measured quality review](CODE_QUALITY_REVIEW.md) factors first publication
+and selective retry out of ReplyProducer::handle. Error/observation/completion
+order and cancellation policy are retained; all twelve historical consumer
+histories, the 365-test workspace baseline and identical independent-package
+verification pass. The follow-up retains original evidence above and records
+its own exact source/hash, metrics and review separately.

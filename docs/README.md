@@ -28,6 +28,7 @@
 
 ## Explore the project
 
+- [Review complexity and hotspots](CODE_QUALITY.md) with pinned local Rust tools and source review.
 - [Project state](PROJECT_STATE.md) and [roadmap](ROADMAP.md) show the current milestone and planned work.
 - [Architecture](ARCHITECTURE.md) and [design decisions](adr/) explain how the framework is organised.
 - [Requirements](REQUIREMENTS.md) and [verification traceability](verification/TRACEABILITY.md) connect behaviour to its checks.
