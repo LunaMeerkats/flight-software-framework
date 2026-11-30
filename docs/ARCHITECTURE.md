@@ -3,6 +3,17 @@
 This document separates observed upstream responsibilities from proposed local
 design. Source details and adoption notes are in [the source register](research/SOURCES.md).
 
+## Command-driven configuration — 2026-12-01
+
+[ADR-0051](adr/0051-command-driven-configuration-handoff.md) composes existing
+public APIs in a [runnable consumer](CONFIGURATION_COMMANDS.md). A callback
+stages one application-owned request; a later host turn takes it, ends the shared
+application borrow and calls exclusive configuration replacement. One retained
+host result carries the original correlation byte and exact typed outcome.
+Controller dispatch gates on either occupied slot; healthy peers stay selectable.
+Activation defers for a nonrunning requester without losing its request. This
+adds no mutable callback context, library service or transport guarantee.
+
 ## Consumer-owned startup and cleanup — 2026-11-28
 
 RFF-LIB-REQ-023 and [ADR-0048](adr/0048-bounded-startup-cleanup-consumer.md)

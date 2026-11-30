@@ -1,5 +1,13 @@
 # Verification traceability
 
+## Stage 5 command-driven configuration — 2026-12-01
+
+| Requirement | Verification | Record |
+| --- | --- | --- |
+| RFF-LIB-REQ-026 revision 1 | `request_dispatch_and_activation_are_separate_from_current_observations` checks staging, explicit activation, copied observations and later message/work visibility. `request_and_result_gates_preserve_command_fifo_and_peer_progress` checks both gates and independent peer progress. `full_result_slot_preserves_a_request_staged_by_direct_dispatch` checks no request take while a prior result remains. | [Configuration commands review](CONFIGURATION_COMMANDS_REVIEW.md) |
+| RFF-LIB-REQ-026 revision 1 | `semantic_rejections_preserve_running_rollback_and_revision_lineage` checks schema/range rejection, Running state, consume-once rollback and fresh revision. `idle_activation_and_repeated_ids_only_allocate_explicit_acceptances` checks idle turns and repeated correlation bytes. `rejection_result_owns_the_exact_typed_source_after_mission_destruction` checks owned typed errors and source chains. | [Configuration commands review](CONFIGURATION_COMMANDS_REVIEW.md) |
+| RFF-LIB-REQ-026 revision 1 | `malformed_frames_fail_and_clear_only_the_selected_queued_tail` checks framing failure and selected cleanup. `stop_retains_request_until_restart_and_explicit_host_activation` checks lifecycle deferral. `occupied_callback_failure_retains_first_request_for_explicit_disposal` checks retained effects and terminal deferral after bypassing the host gate. `demonstration_reports_staging_activation_rejection_and_separate_observations` checks stdout. | [Configuration commands review](CONFIGURATION_COMMANDS_REVIEW.md) |
+
 ## Stage 5 dispatch-time configuration — 2026-11-30
 
 | Requirement | Verification | Record |

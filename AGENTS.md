@@ -199,6 +199,11 @@ translate NASA C source.
   FIFO slot, one rejected terminal producer event and one diagnostic output.
   Explicit retry, staging and writes preserve bounded ownership while healthy
   subscribers remain selectable; more reporting roles need a new retry bound.
+- `examples/configuration_commands.rs`: public-only command-to-configuration
+  handoff. The callback stages one application-owned request; an explicit host
+  activation turn moves it into one retained typed result. Controller dispatch
+  gates on either occupied slot; nonrunning requesters retain their request.
+  Its test-enabled target and independent binary recipe verify identical source.
 - `rustfmt.toml` and `clippy.toml`: stable formatting and selected Clippy
   configuration.
 - `Cargo.toml` and `Cargo.lock`: root package/workspace configuration and
@@ -371,6 +376,16 @@ results in [the focused review](docs/verification/CONFIGURATION_INPUT_REVIEW.md)
 Require observed EOF before activation; do not confuse a length limit with
 EOF. Input errors abandon the candidate; retry needs a fresh/reset source.
 Bounded read calls do not prove deadlines or an atomic filesystem snapshot.
+
+When changing command-driven configuration or its consumer guidance, run
+`cargo test --locked --example configuration_commands` and
+`cargo run --locked --example configuration_commands`. Follow the independent
+binary recipe in [the guide](docs/CONFIGURATION_COMMANDS.md), checking/linting/
+testing/running identical source and inspecting metadata, exact bytes/SHA256
+and stdout. Record results in [the focused review](docs/verification/CONFIGURATION_COMMANDS_REVIEW.md).
+Preserve both local gates and retain requests on lifecycle deferral. Local
+activation results do not establish command authentication, deduplication,
+remote acknowledgement or durable activation.
 
 When changing selective publication or its consumer guidance, run
 `cargo test --locked --test selective_publication`, then follow the independent

@@ -970,3 +970,29 @@ effects and opt-in failure events. Check/lint/test identical source in an
 independent Cargo package and inspect metadata, exact bytes and SHA256.
 Borrowed views shall remain callback-scoped; application-owned copies do not
 update after replacement. Revisions do not authenticate configuration origin.
+
+### RFF-LIB-REQ-026 — Command-driven configuration handoff
+
+Revision 1 (2026-12-01). A runnable public-only consumer shall stage one owned
+configuration request during a message callback and activate it only during a
+separate explicit host turn. The fixed request shall contain a caller-provided
+correlation byte and exactly two candidate bytes: schema 1 and percent 0..100.
+Framing errors shall return a typed callback failure; semantic rejection shall
+occur through the existing runtime validator without failing the requester.
+
+The application shall retain at most one non-Copy request. The host shall
+retain at most one result containing the original correlation byte and exact
+typed replacement result. Controller dispatch shall defer while either slot
+is occupied. Activation shall not take a request when the result slot is full
+or the requester is not Running. Staged requests shall survive stop and terminal
+failure; restart may resume a Stopped requester, while Failed remains terminal.
+Taking the application request and host result shall be explicit ownership moves.
+
+Acceptance: verify callback/activation/work separation, subsequent message
+visibility, request/result gates preserving queued commands, repeated idle turns,
+semantic rejection preserving active/rollback/revision lineage, exact typed
+errors and source chains, stop/restart and terminal deferral, malformed framing
+and independent healthy-peer progress. Check/lint/test/run identical source in
+an independent Cargo binary, inspect metadata, exact bytes/SHA256 and stdout.
+No library API, mutable callback context, reliable transport, authentication,
+deduplication or automatic recovery is implied by the consumer's local handoff.

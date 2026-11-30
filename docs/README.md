@@ -8,6 +8,7 @@
 - [Handle partial startup](STARTUP_CLEANUP.md) and retain every reverse cleanup result.
 - [Load bounded configuration input](CONFIGURATION_INPUT.md), validate before activation and observe later work.
 - [Apply configuration during message handling](MESSAGE_CONFIGURATION.md) using the policy active at dispatch.
+- [Request configuration from a command](CONFIGURATION_COMMANDS.md) and activate it on an explicit host turn.
 - [Run a command session](COMMAND_SESSION.md) with framed input, reply routing, host output and returned-callback diagnostics.
 - [Retry selected subscribers](SELECTIVE_PUBLICATION.md), [send replies from a callback](CALLBACK_PUBLICATION.md), or [correlate retries and cancellations](CORRELATED_COMMANDS.md).
 

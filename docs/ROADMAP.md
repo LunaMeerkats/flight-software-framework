@@ -1,13 +1,16 @@
 # Roadmap
 
-The 2026-11-30 increment implements RFF-LIB-REQ-025 revision 1 under
-[ADR-0050](adr/0050-dispatch-time-configuration.md). The existing message
-context lends optional current configuration to a public command-limit
-consumer. Replacement/rollback remain between callbacks; queued commands use
-dispatch-time policy. The [guide](MESSAGE_CONFIGURATION.md) and
-[focused review](verification/MESSAGE_CONFIGURATION_REVIEW.md) record public
-use and exact verification. Admission-bound versions and broader service
-contexts remain separate future needs.
+The 2026-12-01 increment implements RFF-LIB-REQ-026 revision 1 under
+[ADR-0051](adr/0051-command-driven-configuration-handoff.md). The
+[command-driven configuration consumer](CONFIGURATION_COMMANDS.md) stages one
+request in a callback and retains its exact activation result on a separate
+host turn. Both local slots gate controller dispatch; nonrunning requesters
+retain pending requests. The [focused review](verification/CONFIGURATION_COMMANDS_REVIEW.md)
+records verification. Mutable contexts, generic activation queues and remote
+acknowledgement remain separate needs.
+
+The previous RFF-LIB-REQ-025 [dispatch-time configuration](MESSAGE_CONFIGURATION.md)
+consumer remains the read-only callback baseline under ADR-0050.
 
 The roadmap is evidence-driven. A later stage may be reordered when repository
 evidence changes, but scope changes must be recorded rather than implied.

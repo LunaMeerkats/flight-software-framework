@@ -13,6 +13,29 @@ boundary or locally designed behavior, not claiming compatibility. This
 checkpoint uses factual paraphrases rather than translated NASA implementation
 code. Any future source reuse must record provenance and licence obligations.
 
+## SRC-RFF-CONFIGURATION-COMMANDS — Explicit command-to-host activation
+
+- Titles: shared application inspection and owned output; dispatch-time
+  configuration; exclusive configuration replacement and rollback
+- Organisation: Rust Flight Framework
+- Local sources: [runtime](../../src/runtime.rs),
+  [messaging owner](../../src/messaging_runtime.rs),
+  [owned-output decision](../adr/0044-application-owned-output-handoff.md),
+  [message-configuration decision](../adr/0050-dispatch-time-configuration.md)
+  and [configuration-input decision](../adr/0049-bounded-host-configuration-input.md)
+- Version: input 5bbb2c40271582d256f1101cf7ccd0d1f75efd9f, inspected
+  2026-12-01. These repository contracts are the design authority; no unresolved
+  external-tool or upstream behavioral question requires new external research.
+- Informed: a shared application method can transfer an owned value; message
+  callbacks borrow configuration immutably; host replacement requires exclusive
+  access between callbacks and preserves rejected-state lineage.
+- Local treatment: adopt that composition in a single public-only consumer under
+  ADR-0051. Stage one request, then retain one exact typed activation result.
+  Gate controller dispatch on both slots and activation on Running requester
+  state. Keep semantic rejection outside callback failure. Defer a mutable
+  context, general request service and extra subscriber stage because this
+  consumer does not need them. No upstream code or new dependency is reused.
+
 ## SRC-RFF-MESSAGE-CONFIGURATION — Current policy during dispatch
 
 - Titles: runtime-owned configuration; application message dispatch; field
