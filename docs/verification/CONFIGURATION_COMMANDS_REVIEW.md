@@ -111,6 +111,25 @@ under ignored target/review-2026-12-01. These aids do not adopt a repository
 checker or CI gate. Local checks permit the first CI-enabling source push;
 exact hosted acceptance is separate and recorded after publication.
 
+## Publication and hosted acceptance
+
+Implementation `904115831292fac02c77b96e1a10baf0aa58d14d` matches accepted
+staged tree `3c3e3ad6b04260d55b8c3cfbc0065cec3c98f5a1` and reaches origin/main
+by ordinary fast-forward. Exact
+[push run 46531515613](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46531515613),
+job 142246368210, passes all 20 steps at the logged checkout: 365 workspace
+tests, separate 14 adapter/five sample tests, warnings-denied rustdoc and both
+whitespace checks. All 222 combined-sample stdout lines match input. Connector
+step tuples agree with raw metadata/logs; independent Codex accepts the exact
+hosted evidence without findings.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261123.321.1 match input. Local execution remains
+separately on Rust/Cargo 1.98.0. This evidence-only completion receives its
+own document/diff review and exact hosted inspection, recorded in automation
+memory. The user's new complexity-tooling/refactoring request follows as
+separate measured work; this configuration increment adds no further behavior.
+
 ## Evidence limits
 
 The caller-provided correlation byte can repeat. This finite local policy does

@@ -15,8 +15,9 @@ rustfmt 1.9.0-stable and Clippy 0.1.98 remain unchanged. Final format/check/
 Clippy, 365 workspace tests, warnings-denied rustdoc and whitespace pass.
 Ten identical independent binary tests, metadata, exact bytes/SHA256 and
 16-line stdout equality pass. The [focused review](verification/CONFIGURATION_COMMANDS_REVIEW.md)
-records actual commands and evidence. Publication and exact hosted checks follow
-complete source/document review.
+records actual commands and evidence. Implementation 904115831292fac02c77b96e1a10baf0aa58d14d is published.
+Exact hosted run 46531515613/job 142246368210 passes all 20 steps and 365
+tests plus separate host checks. Hosted tools/runner/image match input.
 
 ## Current architecture
 
@@ -29,9 +30,9 @@ requires a Running requester. Historical consumer and library contracts remain.
 
 ## Work in progress
 
-No implementation remains. Local and independent checks plus complete root/
-independent source/document/diff review pass. Publication and exact hosted
-inspection remain; PLANS.md records the stopping point.
+No configuration implementation remains. Local, independent and exact hosted
+checks plus complete root/independent source/document/diff review pass.
+The user's subsequent complexity-tooling/refactoring request is separate work.
 
 ## Highest risks and uncertainties
 
@@ -48,12 +49,12 @@ security, major API freeze and other consequential decisions retain gates.
 
 ## Most likely next task
 
-Assess a concrete conditional-activation need when configuration changes between
-request staging and host activation, before adding admission-bound versions.
+Measure Rust function complexity and Git hotspots with validated tooling, then
+refactor justified findings under the user's subsequent direction.
 
 ## Latest run
 
 2026-12-01. One public-only command-to-configuration consumer passes 365 local
 workspace and ten independent tests. Complete source/document/diff review
-passes with no remaining findings. Publication and exact hosted verification
-remain to be completed.
+and exact implementation hosted verification pass. The new user-directed
+quality analysis follows independently; no further configuration behavior is added.

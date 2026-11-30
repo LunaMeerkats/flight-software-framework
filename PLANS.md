@@ -59,5 +59,12 @@ records exact commands, package path and limits. Root and independent Codex
 accept the complete 14-file source/document/diff and local/independent evidence.
 All 12 changed documents pass rendered content/structure review after three
 raw-generic Markdown defects are corrected. Whole-tree width, link/fragment
-and exact test-reference audits pass. Publication and exact hosted verification
-follow; no further behavior is added.
+and exact test-reference audits pass. Implementation
+904115831292fac02c77b96e1a10baf0aa58d14d matches accepted tree
+3c3e3ad6b04260d55b8c3cfbc0065cec3c98f5a1 and is published by ordinary
+fast-forward. Exact run 46531515613/job 142246368210 passes all 20 steps,
+365 workspace tests and separate host checks; all 222 sample lines match input.
+Hosted tools/runner/image match input. This evidence-only completion receives
+separate document/diff review and exact hosted inspection. No further
+configuration behavior is added. The user's subsequent quality-tool/refactoring
+request is a separate next increment.
