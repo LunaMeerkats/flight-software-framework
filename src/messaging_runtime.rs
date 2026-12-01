@@ -20,8 +20,9 @@ use crate::messaging::{
     PublishReport, PublishToError, RuntimeInboxConfig,
 };
 use crate::runtime::{
-    Application, RunningCallbackError, Runtime, RuntimeConfigurationError, RuntimeRestartError,
-    RuntimeStartError, RuntimeStopError, RuntimeWorkError,
+    Application, ApplicationConfigurationView, RunningCallbackError, Runtime,
+    RuntimeConfigurationError, RuntimeRestartError, RuntimeStartError, RuntimeStopError,
+    RuntimeWorkError,
 };
 use crate::runtime_events::{
     MessageDispatchEventError, RuntimeStopEventError, RuntimeWorkEventError,
@@ -365,6 +366,57 @@ impl<A, Topic: Copy + Eq, const MAX_PAYLOAD_BYTES: usize, E, const MAX_CONFIGURA
     /// ```
     pub fn application(&self, application_id: ApplicationId) -> Result<&A, LifecycleError> {
         self.runtime.application(application_id)
+    }
+
+    /// Borrows the active configuration without callbacks or inbox changes.
+    ///
+    /// Delegates to [`Runtime::configuration`], including absent versus empty
+    /// content, original acceptance revisions and lifecycle-independent access.
+    /// A live view borrows this owner; copied observations do not refresh.
+    ///
+    /// End inspection before exclusive owner use:
+    ///
+    /// ```
+    /// use std::convert::Infallible;
+    /// use rust_flight_framework::{
+    ///     ConfigurationTable, MessagingRuntime, Runtime, RuntimeInboxConfig,
+    /// };
+    /// let table =
+    ///     ConfigurationTable::<Infallible, 2>::new(&[1], |_| Ok(())).unwrap();
+    /// let mut runtime =
+    ///     Runtime::<(), _, 2>::with_configuration(1, table).unwrap();
+    /// runtime.register(()).unwrap();
+    /// let inboxes = [RuntimeInboxConfig::new(1, &[0_u8])];
+    /// let mut runtime =
+    ///     MessagingRuntime::<_, u8, 1, _, 2>::new(runtime, &inboxes).unwrap();
+    /// let revision = runtime.configuration().unwrap().revision();
+    /// runtime.replace_configuration(&[2]).unwrap();
+    /// assert_eq!(revision, 1);
+    /// assert_eq!(runtime.configuration().unwrap().bytes(), &[2]);
+    /// ```
+    ///
+    /// A still-live view prevents exclusive owner use:
+    ///
+    /// ```compile_fail,E0502
+    /// use std::convert::Infallible;
+    /// use rust_flight_framework::{
+    ///     ConfigurationTable, MessagingRuntime, Runtime, RuntimeInboxConfig,
+    /// };
+    /// let table =
+    ///     ConfigurationTable::<Infallible, 2>::new(&[1], |_| Ok(())).unwrap();
+    /// let mut runtime =
+    ///     Runtime::<(), _, 2>::with_configuration(1, table).unwrap();
+    /// runtime.register(()).unwrap();
+    /// let inboxes = [RuntimeInboxConfig::new(1, &[0_u8])];
+    /// let mut runtime =
+    ///     MessagingRuntime::<_, u8, 1, _, 2>::new(runtime, &inboxes).unwrap();
+    /// let view = runtime.configuration().unwrap();
+    /// runtime.rollback_configuration().unwrap();
+    /// std::hint::black_box(view.bytes());
+    /// ```
+    #[must_use]
+    pub fn configuration(&self) -> Option<ApplicationConfigurationView<'_>> {
+        self.runtime.configuration()
     }
 
     /// Validates and activates runtime configuration between callbacks.

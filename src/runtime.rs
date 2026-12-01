@@ -17,11 +17,11 @@ use crate::lifecycle::{
     ApplicationId, ApplicationState, LifecycleError, LifecycleOperation, next_state,
 };
 
-/// Immutable application-facing view of the active runtime configuration.
+/// Immutable view of the active configuration for a host or callback.
 ///
 /// The view exposes one table-local acceptance revision and only the used
 /// bytes, without exposing the table's validator error type or inline bound.
-/// Applications may copy either value; such copies are application-owned and do
+/// Callers may copy either value; such copies are caller-owned and do
 /// not change when the runtime later replaces or rolls back configuration.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ApplicationConfigurationView<'a> {
@@ -36,10 +36,18 @@ impl<'a> ApplicationConfigurationView<'a> {
         self.revision
     }
 
-    /// Borrows the accepted bytes for the callback lifetime.
+    /// Borrows the accepted bytes for the view's owner or callback lifetime.
     #[must_use]
     pub const fn bytes(self) -> &'a [u8] {
         self.bytes
+    }
+
+    fn from_table<E, const MAX_BYTES: usize>(table: &'a ConfigurationTable<E, MAX_BYTES>) -> Self {
+        let snapshot = table.active();
+        Self {
+            revision: snapshot.revision(),
+            bytes: snapshot.bytes(),
+        }
     }
 }
 
@@ -644,6 +652,50 @@ impl<A, E, const MAX_CONFIGURATION_BYTES: usize> Runtime<A, E, MAX_CONFIGURATION
         Ok(&self.record(application_id)?.application)
     }
 
+    /// Borrows active configuration without invoking a callback or validator.
+    ///
+    /// Returns `None` only when no table is owned. A configured empty table
+    /// returns `Some` with empty bytes. Inspection requires no application and
+    /// changes no lifecycle, revision or rollback history. The view exposes
+    /// only used bytes and the original table-local acceptance revision;
+    /// rollback may restore an earlier revision. Copied observations do not
+    /// refresh after later changes.
+    ///
+    /// End use of the borrowed view before any exclusive owner operation:
+    ///
+    /// ```
+    /// use std::convert::Infallible;
+    /// use rust_flight_framework::{ConfigurationTable, Runtime};
+    /// let table =
+    ///     ConfigurationTable::<Infallible, 2>::new(&[1], |_| Ok(())).unwrap();
+    /// let mut runtime =
+    ///     Runtime::<(), _, 2>::with_configuration(1, table).unwrap();
+    /// let revision = runtime.configuration().unwrap().revision();
+    /// runtime.replace_configuration(&[2]).unwrap();
+    /// assert_eq!(revision, 1);
+    /// assert_eq!(runtime.configuration().unwrap().bytes(), &[2]);
+    /// ```
+    ///
+    /// A still-live view prevents replacement:
+    ///
+    /// ```compile_fail,E0502
+    /// use std::convert::Infallible;
+    /// use rust_flight_framework::{ConfigurationTable, Runtime};
+    /// let table =
+    ///     ConfigurationTable::<Infallible, 2>::new(&[1], |_| Ok(())).unwrap();
+    /// let mut runtime =
+    ///     Runtime::<(), _, 2>::with_configuration(1, table).unwrap();
+    /// let view = runtime.configuration().unwrap();
+    /// runtime.replace_configuration(&[2]).unwrap();
+    /// std::hint::black_box(view.bytes());
+    /// ```
+    #[must_use]
+    pub fn configuration(&self) -> Option<ApplicationConfigurationView<'_>> {
+        self.configuration
+            .as_ref()
+            .map(ApplicationConfigurationView::from_table)
+    }
+
     /// Validates and activates a replacement at a caller-selected safe point.
     ///
     /// The retained table applies its byte bound, validator, revision, and
@@ -879,13 +931,9 @@ impl<A, E, const MAX_CONFIGURATION_BYTES: usize> Runtime<A, E, MAX_CONFIGURATION
         ) -> Result<T, CallbackError>,
     ) -> Result<T, RunningCallbackError<CallbackError>> {
         let (records, configuration) = (&mut self.records, &self.configuration);
-        let configuration = configuration.as_ref().map(|table| {
-            let snapshot = table.active();
-            ApplicationConfigurationView {
-                revision: snapshot.revision(),
-                bytes: snapshot.bytes(),
-            }
-        });
+        let configuration = configuration
+            .as_ref()
+            .map(ApplicationConfigurationView::from_table);
         invoke_running_record(records, application_id, |application| {
             callback(application, configuration)
         })

@@ -997,6 +997,30 @@ an independent Cargo binary, inspect metadata, exact bytes/SHA256 and stdout.
 No library API, mutable callback context, reliable transport, authentication,
 deduplication or automatic recovery is implied by the consumer's local handoff.
 
+### RFF-LIB-REQ-027 — Immutable host configuration inspection
+
+Revision 1 (2026-12-02). Runtime and MessagingRuntime shall expose the optional
+active configuration through the existing immutable ApplicationConfigurationView
+without invoking an application callback or validator. The view shall borrow
+only the used bytes and original table-local acceptance revision. None shall
+mean no table; a configured empty table shall yield Some. Inspection shall be
+available without application trait bounds and regardless of lifecycle state.
+Direct-runtime inspection shall also require no application registration.
+
+Inspection shall not change revision allocation, rollback history, lifecycle
+or inbox contents. A live view shall prevent exclusive owner operations; copied
+observations shall remain unchanged after subsequent mutation. Existing work
+and message contexts shall retain their current snapshot behavior. No mutable
+table, validator, storage bound or rollback snapshot shall be exposed.
+
+Acceptance: public-only tests shall inspect both owners across absent/empty
+configuration, accepted/rejected replacement, consume-once rollback, fresh
+acceptance, stop/restart and returned failure. Verify callback/validator counts
+and retained queued messages. Compile-fail probes and corrected counterparts
+shall check borrowing for both owners. Check/lint/test identical source in an
+independent Cargo package; inspect metadata and exact bytes/SHA256. Revisions
+remain acceptance identifiers, not origin or intervening-change guarantees.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

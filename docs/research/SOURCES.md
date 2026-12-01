@@ -13,6 +13,26 @@ boundary or locally designed behavior, not claiming compatibility. This
 checkpoint uses factual paraphrases rather than translated NASA implementation
 code. Any future source reuse must record provenance and licence obligations.
 
+## SRC-RFF-HOST-CONFIGURATION — Immutable host inspection
+
+- Titles/organisation: runtime-owned snapshots and callback views; Rust Flight
+  Framework
+- Local sources: [runtime](../../src/runtime.rs),
+  [messaging owner](../../src/messaging_runtime.rs),
+  [configuration table](../../src/configuration.rs),
+  [configuration-context decision](../adr/0018-configuration-aware-work-context.md)
+  and [message-context decision](../adr/0050-dispatch-time-configuration.md)
+- Version: input 16cc7fb63ccb701f1fdf7769cbe02d8a25f72f2c, inspected
+  2026-12-02. Existing repository ownership and snapshot contracts resolve the
+  design question; no external behavioral uncertainty requires new research.
+- Informed: moving a table into either runtime leaves host replacement and
+  rollback available, while only callbacks can observe its active snapshot.
+  The existing immutable view already supplies the needed narrow vocabulary.
+- Local treatment: adopt the same view for direct host inspection under
+  ADR-0053. Reject table exposure, owned-copy allocation and artificial
+  callbacks for this read. Defer conditional activation and generation tokens.
+  No upstream source code or dependency is reused.
+
 ## SRC-RUST-QUALITY-METRICS — Function reports and review priorities
 
 - Titles/organisations: Lizard (Terry Yin/contributors); Tree-sitter and

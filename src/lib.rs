@@ -42,6 +42,9 @@ runtime owners, preserving typed stop errors and exact selected cleanup.
 `docs/MESSAGE_CONFIGURATION.md` shows command handlers reading the validated
 configuration active at dispatch through their existing message context.
 
+`docs/HOST_CONFIGURATION.md` shows callback-free host inspection of the active
+configuration through either runtime owner, retaining its borrowing boundary.
+
 The crate is not flight-qualified, safety-certified, NASA-affiliated, or
 suitable for operational spacecraft, safety-critical, or human-rated use.
 No Technology Readiness Level is demonstrated. Its APIs and behavior are

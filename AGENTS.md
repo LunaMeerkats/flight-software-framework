@@ -125,6 +125,9 @@ translate NASA C source.
   reads the validated configuration active at dispatch through the existing
   message context. Its independent-package guide checks identical source,
   revision lineage, publication and failure cleanup without an application cache.
+- `tests/configuration_inspection.rs`: public-only host configuration consumer
+  through both runtime owners. Its independent-package guide verifies snapshot
+  lineage and callback-free inspection without exposing the table or validator.
 - `tests/stop_failure_events.rs`: public-only opt-in shutdown diagnostics
   through both runtime owners. Its independent-package guide checks preserved
   success/error types, exact selected cleanup, no-event paths, peer progress
@@ -324,6 +327,16 @@ source; inspect metadata and compare bytes/SHA256. Record actual results in
 [the focused review](docs/verification/STOP_FAILURE_EVENTS_REVIEW.md). Review
 owner cleanup before the injected clock call and preserve ordinary stop, work
 and message-event tests. Reporting adds no retry or recovery.
+
+When changing host configuration inspection or its guidance, run
+`cargo test --locked --test configuration_inspection` and
+`cargo test --locked --doc`. Follow the independent-package recipe in
+[the guide](docs/HOST_CONFIGURATION.md), checking/linting/testing identical
+source and inspecting metadata, exact bytes and SHA256. Inspect the negative
+borrowing diagnostics and compile corrected counterparts as recorded in
+[the focused review](docs/verification/HOST_CONFIGURATION_REVIEW.md).
+Inspection must not invoke callbacks or validators, consume rollback history
+or change inboxes. Acceptance revisions do not detect every intervening change.
 
 When changing message configuration or its guidance, run
 `cargo test --locked --test message_configuration` and `cargo test --locked --doc`,

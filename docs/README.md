@@ -15,6 +15,7 @@
 ## Schedule and observe work
 
 - [Inspect application-owned state](APPLICATION_INSPECTION.md) between callbacks, including retained failure diagnostics.
+- [Inspect active configuration](HOST_CONFIGURATION.md) from the host without invoking a callback.
 - [Take ownership of application output](OWNED_OUTPUT.md) through a shared application method and retain rejected sink offers.
 - [Release recurring work](PERIODIC_WORK.md) using an injected clock.
 - [Poll against host elapsed time](HOST_CLOCK.md) with a finite caller-owned loop.

@@ -1,5 +1,13 @@
 # Verification traceability
 
+## Stage 5 host configuration inspection — 2026-12-02
+
+| Requirement | Verification | Record |
+| --- | --- | --- |
+| RFF-LIB-REQ-027 revision 1 | `unconfigured_inspection_needs_no_callbacks_or_application_trait` and `configured_empty_inspection_needs_no_callbacks_or_application_trait` distinguish None/empty Some through both owners without Application bounds; the direct runtime has no registrations. Repeated reads do not call the validator. | [Host configuration review](HOST_CONFIGURATION_REVIEW.md) |
+| RFF-LIB-REQ-027 revision 1 | `direct_inspection_preserves_rejection_rollback_and_acceptance_lineage` and `messaging_inspection_preserves_rejection_rollback_and_acceptance_lineage` check used bytes, copied observations, rejection/oversize, original rollback revision, consume-once history and fresh acceptance without callbacks. | [Host configuration review](HOST_CONFIGURATION_REVIEW.md) |
+| RFF-LIB-REQ-027 revision 1 | `direct_host_and_work_views_agree_across_stop_restart_and_returned_failure` and `messaging_host_inspection_preserves_fifo_and_peer_progress_after_failure` check lifecycle/failure retention, selected cleanup, peer FIFO and current host/work/message agreement. Accessor doctests and inspected E0502 probes check both owner borrows; corrected counterparts compile. Identical independent tests pass. | [Host configuration review](HOST_CONFIGURATION_REVIEW.md) |
+
 ## Source-quality tooling and refactor — 2026-12-01
 
 | Requirement | Verification | Record |

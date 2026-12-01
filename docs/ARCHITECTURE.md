@@ -3,6 +3,15 @@
 This document separates observed upstream responsibilities from proposed local
 design. Source details and adoption notes are in [the source register](research/SOURCES.md).
 
+## Host configuration inspection — 2026-12-02
+
+[ADR-0053](adr/0053-host-configuration-inspection.md) adds a shared accessor
+through both owners, reusing ApplicationConfigurationView. The host observes
+used bytes and the original acceptance revision without invoking a callback or
+validator. Host/work/message views share one snapshot mapping. The owner borrow
+keeps replacement, rollback and other exclusive operations separate from live
+inspection. No table mutation, validator access or activation policy is exposed.
+
 ## Command-driven configuration — 2026-12-01
 
 [ADR-0051](adr/0051-command-driven-configuration-handoff.md) composes existing

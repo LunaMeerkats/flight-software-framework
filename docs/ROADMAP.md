@@ -1,5 +1,12 @@
 # Roadmap
 
+The 2026-12-02 increment implements RFF-LIB-REQ-027 revision 1 under
+[ADR-0053](adr/0053-host-configuration-inspection.md). Both runtime owners
+lend the active immutable configuration directly to the host. The
+[guide](HOST_CONFIGURATION.md) and [focused review](verification/HOST_CONFIGURATION_REVIEW.md)
+cover current bytes/revision, lineage, lifecycle-independent inspection and
+owner borrowing. Conditional activation remains a separate consumer policy.
+
 The user's subsequent 2026-12-01 direction adds [measured Rust quality review](CODE_QUALITY.md)
 under RFF-QUALITY-REQ-001 / [ADR-0052](adr/0052-measured-rust-source-quality.md).
 A pinned local report combines function measurements, Rust AST coverage and Git
