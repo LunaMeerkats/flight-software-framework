@@ -110,13 +110,32 @@ in addition to Cargo's compile-fail doctests.
 Root and independent Codex review the complete source and diff without
 unresolved findings. The full-tree audit finds 67 Rust files, 34,402 physical
 and 1,768 comment-only lines, zero width findings and three unchanged fulfilled
-expectations. All 978 relative paths, 105 fragments and 330 exact test references
-resolve across 154 Markdown files. All twelve changed Markdown documents pass
+expectations. The implementation audit resolves all 978 relative paths,
+105 fragments and 330 exact test references across 154 Markdown files.
+All twelve changed Markdown documents pass
 rendered content/structure inspection of headings, code, links and tables;
 both generated Rust accessor sections are also inspected. No pixel-level visual
 QA is claimed. Final record prose receives its
 own link/render/diff review before publication. Exact hosted evidence follows
 the ordinary main push; local checks do not establish hosted success.
+
+## Publication and exact hosted acceptance
+
+Implementation `05ac61f3d58c88ccb6a6da7543ec16115468db5c` matches accepted
+staged tree `aa225980beff5fd46cc4f9b0b6f18d60251f1cbf` and reaches origin/main
+by ordinary fast-forward. Exact
+[push run 46748817579](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46748817579),
+job 143005937675, passes all 20 steps at that logged checkout: 375 workspace
+tests, separate 14 adapter/five sample tests, warnings-denied rustdoc and both
+whitespace checks. All 222 combined-sample stdout lines match input exactly.
+Raw metadata, step conclusions, checkout and test/sample logs are inspected.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261123.321.1 match input. Local Cargo remains
+separately on 1.98.0; the Python tests/reports are local evidence rather than
+a claimed CI step. This four-document evidence-only completion receives its
+own document/diff review and exact hosted inspection. Final results remain in
+automation memory. No implementation remains.
 
 ## Limits
 

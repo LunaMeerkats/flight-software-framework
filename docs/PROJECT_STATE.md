@@ -15,6 +15,10 @@ and identical independent-consumer tests, nine doctests, eighteen quality-tool
 tests and the pinned report pass. Inspected negative borrowing probes reject
 with E0502; corrected counterparts and the standalone guide snippet compile.
 Exact evidence is in the [focused review](verification/HOST_CONFIGURATION_REVIEW.md).
+Implementation 05ac61f3d58c88ccb6a6da7543ec16115468db5c is published and
+passes exact hosted run 46748817579/job 143005937675: all 20 steps, 375
+workspace tests, separate 14 adapter/five sample tests and unchanged 222-line
+sample output. Hosted Rust/Cargo 1.100.1 remains separate from local 1.98.0.
 
 ## Current architecture
 
@@ -27,10 +31,10 @@ owner mutation. No dependency, mutable table access or activation policy is adde
 
 ## Work in progress
 
-Implementation and local/independent checks are complete. Root and independent
-Codex source/diff review find no unresolved issues. Final record prose receives
-link/render/diff review before the authorized main push. Exact hosted CI remains
-separate until publication; final publication results will be recorded.
+No implementation remains. Local/independent checks and root/independent Codex
+source/diff review pass without findings. Exact implementation hosted CI also
+passes. This evidence-only completion receives separate document/diff review
+and hosted inspection; final results remain in automation memory.
 
 ## Highest risks and uncertainties
 
@@ -57,5 +61,6 @@ existing unconditional activation policy unless a new requirement justifies it.
 
 2026-12-02. Immutable host configuration access is implemented with six new
 public-consumer tests and positive/negative borrowing evidence. Full local and
-independent verification passes. Publication/hosted results are recorded after
-inspection; no operational, compatibility or general adoption claim is made.
+independent verification passes. The implementation is published with all 20
+exact hosted steps passing. No operational, compatibility or adoption claim
+is made. Stop after this inspection increment.

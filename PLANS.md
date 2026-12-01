@@ -38,5 +38,11 @@ borrowing probes produce E0502; corrected counterparts and the guide snippet
 compile. Root and independent Codex accept source/diff review without findings.
 The [focused record](docs/verification/HOST_CONFIGURATION_REVIEW.md) records
 exact commands, independent package/hash, advisory review and limitations.
-Final documentation review, publication and exact hosted inspection follow;
-no other behavior is added.
+All twelve rendered documents and final record prose pass content/structure
+and complete-diff review. Implementation 05ac61f3d58c88ccb6a6da7543ec16115468db5c
+matches accepted tree aa225980beff5fd46cc4f9b0b6f18d60251f1cbf and reaches
+origin/main by ordinary fast-forward. Exact hosted run 46748817579/job
+143005937675 passes all 20 steps, 375 workspace tests and separate host
+checks; all 222 sample lines match input. Hosted tools/runner/image match input.
+This evidence-only completion receives document/diff and exact hosted review;
+final results remain in automation memory. Stop here with no other behavior.

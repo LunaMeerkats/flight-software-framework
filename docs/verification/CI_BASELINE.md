@@ -3,6 +3,24 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Immutable host configuration inspection — 2026-12-02
+
+Implementation 05ac61f3d58c88ccb6a6da7543ec16115468db5c passes exact
+[main push run 46748817579](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46748817579),
+job 143005937675: all 20 steps, 375 workspace tests, separate 14 adapter/five
+sample tests, warnings-denied rustdoc and both whitespace checks. The logged
+checkout matches the published source and all 222 sample lines match input.
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261123.321.1 match input. Local Cargo remains 1.98.0.
+
+The [focused review](HOST_CONFIGURATION_REVIEW.md) records six identical
+independent-consumer tests, two inspected E0502 probes and corrected counterparts,
+the standalone guide snippet, whole-tree source/link review and all twelve
+rendered documents. Eighteen quality-tool tests and the 67-file report pass
+locally; this adds no Python CI step, dependency, waiver or workflow change.
+The evidence-only completion receives separate review and exact hosted inspection;
+its final results remain in automation memory.
+
 ## Measured quality tooling and callback refactor — 2026-12-01
 
 Implementation a191ee60fe301056a3acf0d413470eb0b650519f passes exact
