@@ -17,6 +17,10 @@ Local Rust/Cargo 1.98.0 is separate from hosted 1.100.1.
 The final local baseline passes all 384 workspace tests, nine focused and
 identical independent-consumer tests, eighteen tool tests and the pinned report.
 Source-width, relative links and rendered-document content/structure pass.
+Implementation 21a813127c3aaf4cfb2fb925f18d9de5ed9ac2ae is published and
+passes exact hosted run 46951632562/job 143714264557: all 20 steps, 384
+workspace tests, separate 14 adapter/five sample tests and unchanged 222-line
+sample output. Hosted tools, runner and image match input.
 
 ## Current architecture
 
@@ -28,11 +32,12 @@ host replacement. No library API, dependency or mutable context is required.
 
 ## Work in progress
 
-No implementation remains. Local and independent-package checks pass; root and
-independent Codex source review finds no actionable defect. Final evidence prose
-and the complete staged tree receive review before ordinary main publication
-and exact hosted inspection. The [focused review](verification/CONDITIONAL_CONFIGURATION_REVIEW.md)
-records actual commands, source/hash, bounded histories and limitations.
+No implementation remains. Local, independent-package and exact implementation
+hosted checks pass; root and independent Codex accept the complete source/diff.
+This evidence-only completion receives separate document/diff and exact hosted
+inspection; final results remain in automation memory. The
+[focused review](verification/CONDITIONAL_CONFIGURATION_REVIEW.md) records
+actual commands, source/hash, bounded histories and limitations.
 
 ## Highest risks and uncertainties
 
@@ -59,6 +64,7 @@ a demonstrated policy that this serial composition cannot express.
 ## Latest run
 
 2026-12-03. Nine snapshot-dependent consumer histories and identical independent
-tests pass with the full local baseline. Root and independent Codex source
-review find no actionable defect. Source publication and exact hosted evidence
-remain to complete before stopping this increment.
+tests pass with the full local baseline. Root and independent Codex accept the
+complete source/diff. The published implementation passes all 20 exact hosted
+steps. Stop after this conditional consumer increment; no operational or
+general adoption claim is made.

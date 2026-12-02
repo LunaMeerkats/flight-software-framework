@@ -8,8 +8,11 @@ Mismatch becomes a retained typed conflict; rollback to the expected revision
 deliberately permits activation. Existing APIs express the policy. The
 [focused review](verification/CONDITIONAL_CONFIGURATION_REVIEW.md) records nine
 focused and identical independent-consumer tests, the 384-test locked local
-baseline and source review passing. Exact hosted acceptance follows publication.
-Stronger history tokens remain a separate need.
+baseline and complete root/independent source review passing. Implementation
+21a813127c3aaf4cfb2fb925f18d9de5ed9ac2ae passes exact hosted run
+46951632562, all 20 steps and configured host checks; all 222 sample lines match
+input. Later evidence prose receives separate exact checks. Stronger history
+tokens remain a separate need.
 
 The 2026-12-02 increment implements RFF-LIB-REQ-027 revision 1 under
 [ADR-0053](adr/0053-host-configuration-inspection.md). Both runtime owners

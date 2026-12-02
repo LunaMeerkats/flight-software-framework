@@ -111,11 +111,28 @@ conditional guide's rendered policy table and ownership text are inspected.
 This is structural/content review, not pixel-level visual QA. Final evidence
 prose receives the same link/render/diff review before publication.
 
-## Publication and limitations
+## Publication and exact hosted acceptance
 
-Local and independent-package acceptance permit the ordinary main source push;
-exact hosted acceptance is recorded after publication. No hosted result for
-this new increment is claimed before that inspection.
+Root and independent Codex accept the complete implementation tree
+`d5441c3ae7e97fe5817fbc8b656424593365ee8a` without actionable findings.
+Commit `21a813127c3aaf4cfb2fb925f18d9de5ed9ac2ae` contains that exact tree
+and reaches origin/main by ordinary fast-forward. Exact
+[push run 46951632562](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/46951632562),
+job 143714264557, passes all 20 steps at the logged implementation checkout:
+384 workspace tests, separate 14 adapter/five sample tests, warnings-denied
+rustdoc and both whitespace checks. All 222 sample stdout lines match the input
+run. Raw metadata, checkout, steps and test/sample logs are inspected; connector
+job conclusions agree with the raw log record.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261123.321.1 match input. Local Rust/Cargo remains
+1.98.0. The Python tests and report are local evidence, not part of hosted CI.
+This evidence-only completion changes Markdown only; its complete diff,
+links/rendered content and committed whitespace receive separate review before
+ordinary publication. Its exact hosted result is recorded in automation memory
+after inspection and is not inferred from the implementation run.
+
+## Limitations
 
 This proves the fixed serial public consumer, not general adoption, API
 stability, origin authentication, every-change detection or durable activation.

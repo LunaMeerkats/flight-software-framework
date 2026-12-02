@@ -42,5 +42,11 @@ Source-width, links and rendered content/structure checks pass; no waivers are
 added. Root and independent Codex source review finds no actionable defect.
 The [focused review](docs/verification/CONDITIONAL_CONFIGURATION_REVIEW.md) records
 exact commands, source hash, package path, advisory review and boundaries.
-Final evidence prose and the complete staged tree receive separate review
-before ordinary main publication and exact hosted inspection. Stop afterward.
+Root and independent Codex accept complete tree
+d5441c3ae7e97fe5817fbc8b656424593365ee8a without findings. Implementation
+21a813127c3aaf4cfb2fb925f18d9de5ed9ac2ae is published by ordinary
+fast-forward and passes exact hosted run 46951632562/job 143714264557:
+all 20 steps, 384 workspace tests, separate host checks and all 222 sample
+lines equal input. Hosted tools/runner/image match input. This Markdown-only
+evidence completion receives separate document/diff review and exact hosted
+inspection, with final results in automation memory. Stop here.
