@@ -57,7 +57,9 @@ the rollback slot. Later acceptance allocates above the retained revision
 high-water mark. Consequently, a replacement followed by rollback can return
 to an earlier revision: equality with a saved revision does not prove that no
 intervening change occurred. Revisions also do not authenticate origin. This
-accessor supplies an observation, not conditional activation or a transaction.
+accessor supplies an observation. The [conditional request consumer](CONDITIONAL_CONFIGURATION.md)
+uses it for an explicit serial host policy with deliberate rollback equality.
+It does not add a library transaction or all-change detector.
 
 ## Verify identical source independently
 

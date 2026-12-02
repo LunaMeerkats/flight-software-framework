@@ -13,6 +13,29 @@ boundary or locally designed behavior, not claiming compatibility. This
 checkpoint uses factual paraphrases rather than translated NASA implementation
 code. Any future source reuse must record provenance and licence obligations.
 
+## SRC-RFF-CONDITIONAL-CONFIGURATION — Snapshot-dependent activation
+
+- Titles/organisation: bounded configuration revisions and rollback; command
+  handoff; immutable host views; Rust Flight Framework
+- Local sources: [table](../../src/configuration.rs),
+  [runtime](../../src/runtime.rs), [messaging owner](../../src/messaging_runtime.rs),
+  [ADR-0005](../adr/0005-configuration-revisions-and-rollback.md),
+  [ADR-0051](../adr/0051-command-driven-configuration-handoff.md) and
+  [ADR-0053](../adr/0053-host-configuration-inspection.md)
+- Version: input 2a901778a75ede69071543a0ea3335b75b07ad97, inspected
+  2026-12-03. These repository contracts govern local snapshot and ownership
+  semantics; no external behavioral uncertainty requires new research.
+- Informed: acceptance revisions distinguish identical-byte replacements;
+  rollback restores an earlier revision; rejected replacement leaves lineage
+  intact. Serial host inspection can precede exclusive replacement without
+  another callback or mutable service context.
+- Local treatment: adopt an independently authored public-only consumer under
+  ADR-0054, capturing expectation at dispatch and reporting typed conflicts on
+  mismatch. Preserve unconditional activation. Reject content comparison for
+  acceptance identity and defer stronger mutation-history tokens or a library
+  conditional API until an actual need exceeds this composition. No external
+  source code, dependency or cFS behavior is reused.
+
 ## SRC-RFF-HOST-CONFIGURATION — Immutable host inspection
 
 - Titles/organisation: runtime-owned snapshots and callback views; Rust Flight

@@ -1,5 +1,16 @@
 # Roadmap
 
+The 2026-12-03 increment selects RFF-LIB-REQ-028 revision 1 under
+[ADR-0054](adr/0054-conditional-configuration-consumer.md). A separate
+[conditional configuration consumer](CONDITIONAL_CONFIGURATION.md) checks the
+snapshot observed during dispatch before a later serial host activation.
+Mismatch becomes a retained typed conflict; rollback to the expected revision
+deliberately permits activation. Existing APIs express the policy. The
+[focused review](verification/CONDITIONAL_CONFIGURATION_REVIEW.md) records nine
+focused and identical independent-consumer tests, the 384-test locked local
+baseline and source review passing. Exact hosted acceptance follows publication.
+Stronger history tokens remain a separate need.
+
 The 2026-12-02 increment implements RFF-LIB-REQ-027 revision 1 under
 [ADR-0053](adr/0053-host-configuration-inspection.md). Both runtime owners
 lend the active immutable configuration directly to the host. The

@@ -1021,6 +1021,37 @@ shall check borrowing for both owners. Check/lint/test identical source in an
 independent Cargo package; inspect metadata and exact bytes/SHA256. Revisions
 remain acceptance identifiers, not origin or intervening-change guarantees.
 
+### RFF-LIB-REQ-028 — Conditional configuration request consumer
+
+Revision 1 (2026-12-03). A separate public-only serial consumer shall capture
+the active acceptance revision during command dispatch in one owned non-Copy
+controller request with a correlation byte and fixed two-byte candidate.
+One explicit host activation turn shall compare that revision with the active
+host view and immediately perform ordinary replacement only on equality.
+The host shall retain at most one typed result. Mismatch shall move the request
+into a conflict result retaining correlation and expected/current revisions,
+without invoking validation, replacing content or consuming a revision.
+Matching replacement shall retain the exact existing typed success/error.
+
+Both occupied request and result slots shall gate controller dispatch. A full
+result slot or nonrunning requester shall prevent taking a pending request.
+Stop/restart shall preserve the expectation and recheck it on resumed activation;
+terminal failure shall defer retained requests. Healthy peer work shall remain
+selectable. A consumed conflict shall require a fresh command rather than
+silently retrying with a new expectation.
+
+Acceptance: verify unchanged success, changed-revision conflict, equal-byte
+replacement conflict, rejected replacement without conflict, and replacement
+followed by rollback to the expected revision deliberately allowing activation.
+Verify next acceptance follows the retained high-water mark, rollback history
+survives conflict, validation is skipped on mismatch, dispatch-time rather than
+enqueue-time capture, exact typed rejection, gates, lifecycle and peer progress.
+Check/lint/test identical source in an independent Cargo package; inspect
+metadata, exact bytes and SHA256. Preserve the unconditional consumer and all
+library behavior. Revision equality means the accepted snapshot is active now;
+it does not detect every intervening change, authenticate origin or establish
+transactionality, durable activation or remote acknowledgement.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

@@ -1,48 +1,46 @@
-# Immutable host configuration inspection
+# Conditional configuration request consumer
 
 ## Objective and context
 
-Expose the active snapshot directly to the host after its table moves into
-either runtime owner. Current callbacks already receive the required immutable
-view, but host status and serial policy otherwise need an artificial callback
-or duplicate state. ADR-0053 compares the alternatives. RFF-LIB-REQ-027 revision
-1 defines this additive behavior before implementation.
+Demonstrate a serial host rejecting a staged configuration request when its
+dispatch-time accepted snapshot is no longer active. This closes the concrete
+gap between command staging (ADR-0051) and host inspection (ADR-0053) using
+existing public APIs. RFF-LIB-REQ-028 revision 1 precedes implementation.
 
 ## Acceptance and components
 
-- Add configuration accessors to Runtime and MessagingRuntime, reusing the
-  existing view type and snapshot mapping without mutable table exposure.
-- Verify absence/empty content, lineage through rejection/rollback/replacement,
-  callback-free inspection, lifecycle/failure retention and untouched queues.
-- Add positive and negative borrowing evidence for both owners. Verify identical
-  public-only integration source in an independent path-dependent package.
-- Run locked Cargo baseline, warnings-denied rustdoc, eighteen quality-tool
-  tests and the pinned report. Inspect function/hotspot/expression metadata,
-  Rust widths, Markdown links/rendering and the complete diff.
-- Record exact evidence, independent Codex review and limitations, commit on
-  main, fast-forward push, then inspect exact hosted CI.
+- Add a separate public-only integration consumer with one owned request and
+  one retained typed result; preserve the unconditional example and library.
+- Capture the expected revision during dispatch. Compare current revision and
+  replace on one exclusive serial host turn. On mismatch, consume the request
+  into an explicit conflict without validation, replacement or revision use.
+- Check equal-byte replacement, rejected replacement, rollback restoration,
+  dispatch-time capture, exact validation errors, lifecycle deferral, local
+  gates and healthy peer progress. Rollback equality deliberately permits
+  activation; the guard does not detect every intervening change.
+- Check/lint/test identical source in an independent Cargo package; inspect
+  metadata, byte equality and SHA256. Add guide, decision and traceability.
+- Run locked baseline, warnings-denied rustdoc, quality-tool tests/report,
+  source-width and Markdown link/render inspection, and complete diff review.
+- Commit on main after root/independent Codex review; ordinary fast-forward
+  push and inspect exact hosted CI. Stop after this increment.
 
-## Risks and stopping point
+## Risks and safe stopping point
 
-Preserve existing callback borrows while avoiding duplicate snapshot mapping.
-Rollback restores an acceptance revision and cannot expose every intervening
-change. Do not add conditional activation, history tokens or a renamed view.
-Stop after this one documented, tested and reviewed inspection capability.
+Acceptance revisions are table-local; the host owns one unchanged runtime.
+The comparison is mission policy, not a transaction or history token. No
+concurrent host, new wire format, dependency or library mutation service is
+introduced. If verification cannot complete, retain only truthful research and
+revert this run's incomplete implementation where safe.
 
 ## Result
 
-Both owner accessors and one shared private view constructor are implemented.
-Six focused and identical independent-consumer tests, nine doctests, all 375
-workspace tests, eighteen tool tests and the pinned report pass. Negative
-borrowing probes produce E0502; corrected counterparts and the guide snippet
-compile. Root and independent Codex accept source/diff review without findings.
-The [focused record](docs/verification/HOST_CONFIGURATION_REVIEW.md) records
-exact commands, independent package/hash, advisory review and limitations.
-All twelve rendered documents and final record prose pass content/structure
-and complete-diff review. Implementation 05ac61f3d58c88ccb6a6da7543ec16115468db5c
-matches accepted tree aa225980beff5fd46cc4f9b0b6f18d60251f1cbf and reaches
-origin/main by ordinary fast-forward. Exact hosted run 46748817579/job
-143005937675 passes all 20 steps, 375 workspace tests and separate host
-checks; all 222 sample lines match input. Hosted tools/runner/image match input.
-This evidence-only completion receives document/diff and exact hosted review;
-final results remain in automation memory. Stop here with no other behavior.
+The separate consumer implements the recorded policy without library changes.
+Nine focused and identical independent-package tests, all 384 workspace tests,
+warnings-denied checks/docs, eighteen tool tests and the pinned report pass.
+Source-width, links and rendered content/structure checks pass; no waivers are
+added. Root and independent Codex source review finds no actionable defect.
+The [focused review](docs/verification/CONDITIONAL_CONFIGURATION_REVIEW.md) records
+exact commands, source hash, package path, advisory review and boundaries.
+Final evidence prose and the complete staged tree receive separate review
+before ordinary main publication and exact hosted inspection. Stop afterward.

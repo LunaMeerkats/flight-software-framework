@@ -128,6 +128,11 @@ translate NASA C source.
 - `tests/configuration_inspection.rs`: public-only host configuration consumer
   through both runtime owners. Its independent-package guide verifies snapshot
   lineage and callback-free inspection without exposing the table or validator.
+- `tests/conditional_configuration.rs`: public-only serial request consumer
+  that captures a dispatch-time acceptance revision and compares it immediately
+  before explicit host replacement. Its independent-package guide verifies
+  typed conflicts and deliberate acceptance after rollback to the expected
+  snapshot. It preserves the unconditional configuration-command example.
 - `tests/stop_failure_events.rs`: public-only opt-in shutdown diagnostics
   through both runtime owners. Its independent-package guide checks preserved
   success/error types, exact selected cleanup, no-event paths, peer progress
@@ -345,6 +350,15 @@ Check, lint and test identical source; inspect metadata, exact bytes and SHA256.
 Record actual results in [the focused review](docs/verification/MESSAGE_CONFIGURATION_REVIEW.md).
 Review the shared work/dispatch configuration borrow and selected failure cleanup.
 Queued commands use dispatch-time policy; no admission-bound revision is implied.
+
+When changing conditional configuration or its consumer guidance, run
+`cargo test --locked --test conditional_configuration` and follow the
+independent-package recipe in [the guide](docs/CONDITIONAL_CONFIGURATION.md).
+Check, lint and test identical source; inspect metadata, exact bytes and SHA256.
+Record actual results in [the focused review](docs/verification/CONDITIONAL_CONFIGURATION_REVIEW.md).
+The serial host compares and replaces in one exclusive turn. Revision equality
+means the expected accepted snapshot is active now; rollback equality is
+deliberately accepted and does not prove absence of intervening changes.
 
 When changing message-dispatch failure events or their guidance, run
 `cargo test --locked --test message_dispatch_events` and follow the independent

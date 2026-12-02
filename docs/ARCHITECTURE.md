@@ -3,6 +3,17 @@
 This document separates observed upstream responsibilities from proposed local
 design. Source details and adoption notes are in [the source register](research/SOURCES.md).
 
+## Conditional configuration consumer — 2026-12-03
+
+[ADR-0054](adr/0054-conditional-configuration-consumer.md) composes dispatch-time
+observation, one owned request and host configuration inspection in a separate
+[public-only consumer](CONDITIONAL_CONFIGURATION.md). Its serial host compares
+the saved acceptance revision immediately before ordinary replacement. A
+mismatch becomes a retained typed conflict without validation or table mutation.
+Rollback to the expected revision deliberately permits activation. This policy
+needs no new library API or mutation-history token; the original unconditional
+command consumer retains its behavior.
+
 ## Host configuration inspection — 2026-12-02
 
 [ADR-0053](adr/0053-host-configuration-inspection.md) adds a shared accessor

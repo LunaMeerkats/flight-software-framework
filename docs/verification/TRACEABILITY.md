@@ -1,5 +1,13 @@
 # Verification traceability
 
+## Stage 5 conditional configuration consumer — 2026-12-03
+
+| Requirement | Verification | Record |
+| --- | --- | --- |
+| RFF-LIB-REQ-028 revision 1 | `expectation_is_captured_at_dispatch_and_activation_is_a_separate_turn` checks queued-before-replacement dispatch capture and separate activation. `conflict_skips_validation_and_preserves_rollback_and_revision_allocation` checks correlation, expected/current revisions, skipped validation, retained rollback and fresh revision. | [Conditional configuration review](CONDITIONAL_CONFIGURATION_REVIEW.md) |
+| RFF-LIB-REQ-028 revision 1 | `equal_content_replacement_conflicts_but_rejected_replacement_does_not` checks acceptance identity rather than byte equality. `rollback_to_expected_snapshot_allows_activation_above_retained_high_water` checks deliberate rollback equality, consume-once history and fresh revision. `matching_semantic_rejection_retains_exact_owned_typed_error_and_source` checks the matched validator error and source chain. | [Conditional configuration review](CONDITIONAL_CONFIGURATION_REVIEW.md) |
+| RFF-LIB-REQ-028 revision 1 | `request_and_result_gates_preserve_controller_fifo_and_peer_progress` and `full_result_slot_retains_request_staged_by_direct_dispatch` check both bounded gates and peer work. `stop_restart_preserves_and_rechecks_the_original_expectation` checks lifecycle retention and resumed conflict. `terminal_callback_failure_retains_request_and_clears_only_selected_tail` checks terminal deferral, selected cleanup and peer progress. Execution results and identical independent-source evidence are recorded as completed in the focused review. | [Conditional configuration review](CONDITIONAL_CONFIGURATION_REVIEW.md) |
+
 ## Stage 5 host configuration inspection — 2026-12-02
 
 | Requirement | Verification | Record |
