@@ -1,5 +1,31 @@
 # Research sources and provenance
 
+## SRC-RFF-FINITE-INSPECTION — Existing scheduling and host output contracts
+
+- Titles: Finite caller-driven scheduled work; messaging-owned scheduled work;
+  host-owned periodic releases; backpressure-aware host coordination
+- Organisation: Rust Flight Framework, Daniel Smith; Codex implementation
+- Sources: [ADR-0015](../adr/0015-caller-driven-scheduled-work.md),
+  [ADR-0021](../adr/0021-messaging-owned-scheduled-work.md),
+  [ADR-0030](../adr/0030-host-owned-periodic-releases.md),
+  [ADR-0033](../adr/0033-backpressure-aware-host-coordination.md),
+  [finite schedule](../../src/scheduling.rs),
+  [periodic cursor](../../src/scheduling/periodic.rs),
+  [messaging owner](../../src/messaging_runtime.rs) and
+  [output consumer](../../examples/work_output.rs)
+- Version: input `8b30ad48712c4a804cbb9a3b765e8e13c4b63b6b`, inspected
+  2026-12-05. These repository contracts govern the local extension; no new
+  external language, upstream or tooling assumption is needed.
+- Informed: finite execution consumes a due item before owner invocation,
+  including lifecycle rejection and returned work failure. Waiting reads time
+  without consuming. PeriodicWork already exposes a copied next item. Bounded
+  output hosts defer work before consumption when downstream storage is full.
+- Local treatment: adopt a copied finite next-item observer under ADR-0056.
+  Preserve configured equal-time order, existing owner errors and cleanup.
+  Compare duplicated agenda/cursor state, execution as a probe, a remaining
+  slice and a broader finite release API. Defer release/cancellation/selection
+  policy until a separate concrete need. No external source code is reused.
+
 ## SRC-RFF-START-FAILURE — Existing startup and reporting contracts
 
 - Titles: LC1 owned lifecycle; lifecycle-aware messaging; returned-stop events;

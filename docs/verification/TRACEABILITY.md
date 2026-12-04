@@ -1,5 +1,13 @@
 # Verification traceability
 
+## Stage 5 finite schedule inspection — 2026-12-05
+
+| Requirement | Verification | Record |
+| --- | --- | --- |
+| RFF-LIB-REQ-030 revision 1 | `empty_and_repeated_observations_do_not_read_time_or_invoke_work` checks empty/repeated inspection without lifecycle validation or effects. `waiting_and_equal_time_execution_preserve_order_and_copied_observations` checks future waiting, configured order, final exhaustion and copied ownership after schedule drop. | [Finite schedule review](FINITE_SCHEDULE_REVIEW.md) |
+| RFF-LIB-REQ-030 revision 1 | `direct_rejection_and_returned_failure_advance_the_observed_head`, `messaging_rejection_consumes_only_its_item_and_keeps_peer_queues` and `messaging_failure_advances_inspection_after_exact_selected_cleanup` check both owners' exact errors, final consumption, selected clearing and retained peer FIFO/work. Existing messaging schedule tests retain waiting/order/complete coverage. | [Finite schedule review](FINITE_SCHEDULE_REVIEW.md) |
+| RFF-LIB-REQ-030 revision 1 | `finite_output_gate_preserves_due_head_until_the_selected_slot_is_drained` uses inspected identity to defer three due turns without clock reads or consumption, then resumes after explicit bounded-output draining. Independent-source and full-check results are recorded in the focused review. Source review verifies the observer's allocation-free immutable lookup. | [Finite schedule review](FINITE_SCHEDULE_REVIEW.md) |
+
 ## Stage 5 returned-start failure events — 2026-12-04
 
 | Requirement | Verification | Record |

@@ -463,6 +463,13 @@ an error includes the exact lifecycle or application work error. Identical
 manual scenarios reproduce work order, lifecycle outcomes, and clock-captured
 event timestamps, verifying RFF-REQ-004 at this finite boundary.
 
+Under [ADR-0056](adr/0056-finite-schedule-inspection.md),
+`WorkSchedule::next_scheduled_work` copies the next unattempted item without
+time observation or consumption. A serial host can inspect the release time
+and gate selected output before execution. Deferral keeps the head and all
+later items; the observation neither reserves work nor checks due time,
+lifecycle or identity origin. Empty/exhausted agendas return None.
+
 `MessagingRuntime::run_next_scheduled_work` uses the same private schedule
 decision, then delegates to `MessagingRuntime::work`. A returned work error
 commits terminal failure and clears only the selected inbox. The existing

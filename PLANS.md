@@ -1,52 +1,42 @@
-# Returned-start failure diagnostics
+# Inspect finite scheduled work before host execution
 
 ## Objective and context
 
-Add opt-in structured reporting of a returned startup failure through both
-runtime owners. A serial host needs the primary startup diagnostic alongside
-separate cleanup results after partial startup. ADR-0046 explicitly deferred
-start reporting until such a consumer need; RFF-LIB-REQ-029 revision 1 now
-defines this bounded extension before implementation.
+Expose the next finite schedule item so a serial host can plan a wait or gate
+selected application output before an operation consumes due work.
+RFF-LIB-REQ-030 revision 1 precedes implementation. PeriodicWork already
+exposes this observation; WorkSchedule currently requires duplicating its
+agenda/cursor or calling the clock-reading execution operation.
 
 ## Acceptance and components
 
-- Add RuntimeStartEventError and start_with_failure_event on both owners;
-  delegate ordinary start once before reporting. Preserve exact success/error
-  and messaging cleanup count. Reuse FailureEventAttempt construction.
-- Success and lifecycle rejection read no clock and emit nothing. Returned
-  failure commits Failed and selected cleanup before one clock/event attempt.
-- Add public-only start_failure_events tests, including a partial-start host,
-  original non-Copy errors, no-event paths, saturation/retry and peer progress.
-  Keep ordinary start, restart and existing consumer sources unchanged.
-- Add ADR-0055, source record, guide and traceability. Check/lint/test identical
-  source independently; inspect workspace/dependency metadata and bytes/SHA256.
-- Run locked baseline, warnings-denied rustdoc, eighteen tool tests and pinned
-  quality report; inspect CSVs, source widths, links, rendered docs and diff.
-- Obtain root and independent Codex review; commit on main, push by ordinary
-  fast-forward and inspect exact hosted CI. Stop after this increment.
+- Add WorkSchedule::next_scheduled_work returning a copied Option. Share its
+  lookup with the private execution path; preserve consumption policy.
+- Add public-only schedule_inspection tests: repeated observation, copied
+  values, waiting/equal-time/exhausted state, bounded output deferral and both
+  owners' error consumption/selected cleanup and peer progress.
+- Record ADR-0056, repository-source assessment, guide and traceability. Verify
+  identical independent tests, metadata, exact bytes and SHA256.
+- Run locked format/check/Clippy/test/warnings-denied rustdoc, eighteen Python
+  tool tests and pinned report. Inspect CSVs, widths, links, rendered documents
+  and complete diff. Obtain independent Codex review.
+- Commit on main, ordinary fast-forward push and inspect exact hosted CI.
 
 ## Risks and safe stopping point
 
-Registered endpoints normally have empty unavailable inboxes. Reporting does
-not undo effects from a failed start; it adds no compensation, automatic retry,
-recovery or reliable delivery. Separate reporting roles need explicit host
-retention bounds. Restart events, generic orchestration, dependencies and
-workflow changes are outside this increment. If checks cannot finish, retain
-truthful research and remove only this run's incomplete implementation safely.
+The copy supplies no reservation or lifecycle/due-time check. Deferring the
+agenda also defers later items; independent peer progress can use separate
+agendas or direct work. Copies can become stale. Poll/release APIs, skip/cancel,
+wait primitives, retry, priorities and dependencies are outside this increment.
+If checks fail, remove only this run's incomplete implementation while retaining
+useful truthful decisions.
 
 ## Result
 
-Both owners implement opt-in start reporting with exact errors and no changes
-to ordinary start/restart. Nine focused and identical independent-consumer tests,
-393 workspace tests, warnings-denied checks/docs, eighteen tool tests and the
-pinned report pass. Source-width, links and rendered content/structure review
-pass; no waivers are added. Root and independent Codex accept the source/diff
-without findings. The [focused review](docs/verification/START_FAILURE_EVENTS_REVIEW.md)
-records exact commands, source hash, independent package and advisory review.
-Accepted tree `4ed20ad51a7616b25d438ba8655fb27a53d123fd` is published as
-`e38ef745ec7622e18848c398deeec3d32a7242f7` by ordinary fast-forward.
-Exact hosted run 47282747934/job 144872053809 passes all 20 steps, 393
-workspace tests, separate host checks and all 222 sample lines equal input.
-Hosted tools/runner/image match input. This Markdown-only completion receives
-separate document/diff review and exact hosted inspection; final results remain
-in automation memory. Stop here.
+The observer and shared private lookup preserve both owners' execution policy.
+Six focused and identical independent tests, the complete guide fragment,
+399 workspace tests, warnings-denied Clippy/rustdoc, eighteen Python tests and
+the pinned quality report pass. Root and independent source review find no
+actionable defect. Width/link/rendered-document and complete final review are
+recorded in the [focused review](docs/verification/FINITE_SCHEDULE_REVIEW.md).
+Publication and exact hosted verification follow successful local acceptance.

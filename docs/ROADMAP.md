@@ -1,5 +1,13 @@
 # Roadmap
 
+The 2026-12-05 increment selects RFF-LIB-REQ-030 revision 1 under
+[ADR-0056](adr/0056-finite-schedule-inspection.md). A copied next-item view lets
+a finite host inspect the release time and gate the selected application's
+output before execution consumes work. The [guide](FINITE_SCHEDULE.md) and
+[focused review](verification/FINITE_SCHEDULE_REVIEW.md) record the consumer,
+unchanged owner execution policy and actual verification. Separate finite
+release/poll APIs remain deferred pending a concrete composition need.
+
 The 2026-12-04 increment selects RFF-LIB-REQ-029 revision 1 under
 [ADR-0055](adr/0055-returned-start-failure-events.md): opt-in returned-start
 events through both owners. A partial-start host retains its primary diagnostic

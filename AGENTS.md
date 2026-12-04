@@ -150,6 +150,9 @@ translate NASA C source.
 - `tests/periodic_work.rs`: public-only repeated-work consumer and release-policy
   evidence. Its guide verifies identical tests in an independent Cargo package;
   host delegation preserves each existing owner's lifecycle and cleanup boundary.
+- `tests/schedule_inspection.rs`: public-only finite agenda observations and
+  bounded output deferral before execution. Its guide verifies identical tests
+  independently, preserving both owners' consumption and cleanup contracts.
 - `examples/periodic_peer.rs`: public-only direct-runtime example with three
   caller-selected periodic cursors and a shared capacity-one event queue.
   The host disables failed cursors and continues healthy peer work. Two
@@ -390,6 +393,15 @@ actual results in [the focused review](docs/verification/OWNED_OUTPUT_REVIEW.md)
 The application method performs transfer; shared lookup supplies its borrow.
 Definite typed rejection must return the entire record. Sink acceptance
 does not establish physical or durable delivery.
+
+When changing finite schedule inspection or its consumer guidance, run
+`cargo test --locked --test schedule_inspection`, then follow the independent
+package recipe in [the guide](docs/FINITE_SCHEDULE.md). Check, lint and test
+identical source; inspect metadata, exact bytes and SHA256. Record the actual
+package path/results in [the focused review](docs/verification/FINITE_SCHEDULE_REVIEW.md).
+Inspection neither consumes work nor checks due time or lifecycle. Deferring
+the head also defers later items in that agenda; retain existing final
+consumption and owner-specific cleanup when execution is selected.
 
 When changing periodic releases or their consumer guidance, run
 `cargo test --locked --test periodic_work`, then follow the independent-package

@@ -222,6 +222,22 @@ impl WorkSchedule {
     pub fn is_complete(&self) -> bool {
         self.remaining() == 0
     }
+
+    /// Returns a copy of the next unattempted item, or `None` when complete.
+    ///
+    /// Inspection reads no clock, invokes no callback and consumes no item.
+    /// Hosts can inspect the release time or gate the selected application's
+    /// output before choosing whether to execute. Equal-time items retain
+    /// configuration order. A copied observation does not change when later
+    /// execution advances the schedule and does not reserve that item.
+    ///
+    /// This does not check whether work is due or its application is running,
+    /// or validate application and clock origins. Deferring execution retains
+    /// the entire agenda, including later items behind the observed head.
+    #[must_use]
+    pub fn next_scheduled_work(&self) -> Option<ScheduledWork> {
+        self.scheduled_work.get(self.next_index).copied()
+    }
 }
 
 impl<A: Application, E, const MAX_CONFIGURATION_BYTES: usize>
@@ -280,7 +296,7 @@ impl WorkSchedule {
         clock: &C,
         work: impl FnOnce(ScheduledWork, FrameworkInstant) -> Result<ApplicationState, E>,
     ) -> Result<ScheduledWorkOutcome, E> {
-        let Some(scheduled_work) = self.scheduled_work.get(self.next_index).copied() else {
+        let Some(scheduled_work) = self.next_scheduled_work() else {
             return Ok(ScheduledWorkOutcome::Complete);
         };
 

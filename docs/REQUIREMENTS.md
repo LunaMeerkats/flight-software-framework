@@ -1078,6 +1078,25 @@ cleanup results. Check/lint/test identical source in an independent Cargo
 package; inspect metadata, exact bytes and SHA256. Preserve existing lifecycle,
 stop/work/message reporting and startup-cleanup tests.
 
+### RFF-LIB-REQ-030 — Finite schedule inspection
+
+Revision 1 (2026-12-05). WorkSchedule shall expose its next unattempted
+ScheduledWork as a copied Option without reading a clock, invoking callbacks,
+allocating, consuming an item or changing runtime state. Empty and exhausted
+agendas shall return None. Repeated inspection shall preserve remaining count
+and configured equal-time order. A copied item shall remain unchanged after
+later execution advances the agenda.
+
+Acceptance: a public-only serial host shall use the selected application to
+defer execution while a bounded output slot is occupied, preserving the item
+and zero clock reads until explicit draining. Verify release-time inspection,
+waiting, equal-time advancement and exhaustion through both runtime owners.
+Lifecycle rejection and returned work failure shall retain existing final
+consumption, exact errors and messaging selected cleanup/peer retention.
+Check/lint/test identical source in an independent Cargo package; inspect
+metadata, exact bytes and SHA256. Inspection supplies no reservation, readiness,
+due-time decision, origin validation, skipping or automatic execution policy.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review
