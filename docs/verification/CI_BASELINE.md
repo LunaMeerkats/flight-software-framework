@@ -3,6 +3,30 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Finite schedule inspection — 2026-12-05
+
+Implementation 496fcaf89dd58681788276e1cdd948dd61efc806 passes exact
+[main push run 47341425107](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/47341425107),
+job 145069983599: all 20 steps, 399 workspace tests, separate 14 adapter/five
+sample tests, warnings-denied rustdoc and both whitespace checks. The logged
+checkout matches; all 222 sample stdout lines equal input. Connector job steps
+and full logs agree with raw metadata/log inspection. A CLI watcher connection
+failure required direct observation of the same successful run, not a rerun.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100 and runner
+2.338.2 match input. Actual image 20261123.321.1 differs from input
+20261129.326.1. Stable installation updates the image's 1.100.0 before running
+the recorded baseline. Local tools remain Rust/Cargo 1.98.0/Python 3.14.5.
+
+The [focused review](FINITE_SCHEDULE_REVIEW.md) records six identical independent
+tests, complete guide fragment, metadata, exact bytes/SHA256 and complete
+source/diff acceptance. Width/link/rendered-content checks and the 70-file
+quality report pass locally, with eighteen tool tests and no new waivers.
+Formatting/60-line Clippy/unsafe-code/warnings-denied policies are unchanged;
+the Python tool remains outside hosted CI. This source-preserving completion
+receives separate document/diff and exact hosted review; final results remain
+in automation memory.
+
 ## Returned-start failure events — 2026-12-04
 
 Implementation e38ef745ec7622e18848c398deeec3d32a7242f7 passes exact

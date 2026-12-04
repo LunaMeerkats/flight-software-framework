@@ -102,8 +102,27 @@ under ignored target/review-2026-12-05; this record retains durable results.
 
 ## Publication
 
-Not yet committed or pushed. Exact implementation hosted results will be
-recorded after successful local verification and publication.
+Accepted implementation tree `352bb5f30d67d94a1a20b7b3a57f7ec6e8f3fd9f`
+is committed as `496fcaf89dd58681788276e1cdd948dd61efc806` and published
+by ordinary fast-forward to origin/main. The staged and committed complete
+patches match byte-for-byte. Exact [push run 47341425107](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/47341425107),
+job 145069983599, passes all 20 steps at that logged checkout: 399 workspace
+tests, separate 14 adapter/five sample tests, warnings-denied rustdoc and both
+whitespace checks. All 222 sample stdout lines equal the input. Connector job
+steps/full logs agree with raw metadata/log inspection. The CLI watcher lost
+its network connection during testing; direct inspection confirmed success
+without rerunning CI. This was an observation failure, not a hosted test failure.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100 and runner
+2.338.2 match input. Actual Windows image 20261123.321.1 differs from input
+20261129.326.1; runner-pool variation is recorded without assuming equality.
+The job updates its installed 1.100.0 to 1.100.1 before the recorded baseline.
+Local tools remain 1.98.0. Configuration retains the same formatting/60-line
+Clippy/unsafe-code/warnings-denied policy; Python tooling remains local only.
+
+This source-preserving evidence completion receives separate document/diff
+review and exact hosted inspection. Final revision, result and clean remote
+agreement remain in automation memory; no unobserved revision inherits a pass.
 
 ## Limits and next work
 

@@ -39,4 +39,10 @@ Six focused and identical independent tests, the complete guide fragment,
 the pinned quality report pass. Root and independent source review find no
 actionable defect. Width/link/rendered-document and complete final review are
 recorded in the [focused review](docs/verification/FINITE_SCHEDULE_REVIEW.md).
-Publication and exact hosted verification follow successful local acceptance.
+Accepted tree `352bb5f30d67d94a1a20b7b3a57f7ec6e8f3fd9f` is published as
+`496fcaf89dd58681788276e1cdd948dd61efc806`. Exact hosted run 47341425107 /
+job 145069983599 passes all 20 steps, 399 workspace tests, separate host checks
+and all 222 sample lines equal input. Hosted tools/runner match input; the
+different actual Windows image is recorded in the focused review. This
+source-preserving completion receives separate document/diff and exact hosted
+review; final results remain in automation memory. Stop after this increment.

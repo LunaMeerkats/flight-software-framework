@@ -17,7 +17,11 @@ Python 3.14.5 remain separate from hosted Rust/Cargo 1.100.1.
 The final local baseline passes 399 workspace tests, six focused and identical
 independent tests, the complete guide fragment, eighteen tool tests and the
 pinned quality report. Source/diff review finds no actionable defect.
-Publication and exact implementation hosted verification are pending.
+Implementation 496fcaf89dd58681788276e1cdd948dd61efc806 is published and
+passes exact hosted run 47341425107/job 145069983599: all 20 steps, 399
+workspace tests, separate 14 adapter/five sample tests and unchanged 222-line
+sample. Hosted tools/runner match input; actual image 20261123.321.1 differs
+from input 20261129.326.1 and is recorded without an equality claim.
 
 ## Current architecture
 
@@ -29,10 +33,12 @@ consumption and selected inbox cleanup remain unchanged.
 
 ## Work in progress
 
-No implementation remains. Finish document/complete-diff review, commit the
-verified increment, ordinary fast-forward push and exact hosted inspection.
+No implementation remains. Root and independent Codex accept complete source/
+diff without findings; exact implementation hosted inspection passes. This
+source-preserving completion receives separate document/diff and exact hosted
+review, with final results retained in automation memory.
 The [focused review](verification/FINITE_SCHEDULE_REVIEW.md) records actual
-commands, independent source/metadata and remaining evidence.
+commands, independent source/metadata and actual evidence.
 
 ## Highest risks and uncertainties
 
@@ -56,5 +62,5 @@ release APIs or more lifecycle wrappers. Do not extend solely for symmetry.
 ## Latest run
 
 2026-12-05. Finite schedule observation and bounded output gating pass local
-and independent verification. Complete publication evidence before stopping
-at this increment; no operational or adoption claim follows.
+and independent verification. The published implementation passes all 20 exact
+hosted steps. Stop after this increment; no operational or adoption claim follows.
