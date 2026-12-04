@@ -25,7 +25,7 @@ use crate::runtime::{
     RuntimeWorkError,
 };
 use crate::runtime_events::{
-    MessageDispatchEventError, RuntimeStopEventError, RuntimeWorkEventError,
+    MessageDispatchEventError, RuntimeStartEventError, RuntimeStopEventError, RuntimeWorkEventError,
 };
 use crate::scheduling::{ScheduledWorkError, ScheduledWorkOutcome, WorkSchedule};
 
@@ -561,6 +561,52 @@ impl<
                 Err(MessagingOperationError::without_clearing(error))
             }
         }
+    }
+
+    /// Starts with selected inbox cleanup and opt-in failure reporting.
+    ///
+    /// Delegates exactly once to [`Self::start`]. A returned application error
+    /// commits terminal [`ApplicationState::Failed`] and clears the selected
+    /// inbox before reading `clock` once and attempting one bounded Error
+    /// event. Event fields follow [`Runtime::start_with_failure_event`]. The
+    /// clear count is normally zero because registered endpoints are empty
+    /// and unavailable.
+    ///
+    /// Success retains the ordinary [`ApplicationState`], reads no clock and
+    /// emits nothing. Lifecycle rejection preserves inboxes, reads no clock
+    /// and emits nothing. Saturation preserves older events and returns the
+    /// exact rejected event for explicit retry. No compensation, recovery or
+    /// rollback is added; callbacks and clocks must return.
+    ///
+    /// # Errors
+    ///
+    /// Preserves the exact start error, discarded-delivery count and optional
+    /// event attempt inside [`MessagingOperationError`]. Only a returned
+    /// application error carries a [`crate::FailureEventAttempt`].
+    pub fn start_with_failure_event<EventId, C>(
+        &mut self,
+        application_id: ApplicationId,
+        failure_event_identifier: EventId,
+        clock: &C,
+        event_queue: &mut EventQueue<EventId>,
+    ) -> Result<
+        ApplicationState,
+        MessagingOperationError<RuntimeStartEventError<A::StartError, EventId>>,
+    >
+    where
+        EventId: Copy,
+        C: Clock + ?Sized,
+    {
+        self.start(application_id)
+            .map_err(|error| MessagingOperationError {
+                operation_error: RuntimeStartEventError::from_start_error(
+                    error.operation_error,
+                    failure_event_identifier,
+                    clock,
+                    event_queue,
+                ),
+                discarded_deliveries: error.discarded_deliveries,
+            })
     }
 
     /// Runs one work callback while preserving lifecycle-derived availability.

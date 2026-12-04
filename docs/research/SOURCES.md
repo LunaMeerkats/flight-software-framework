@@ -1,5 +1,33 @@
 # Research sources and provenance
 
+## SRC-RFF-START-FAILURE — Existing startup and reporting contracts
+
+- Titles: LC1 owned lifecycle; lifecycle-aware messaging; returned-stop events;
+  bounded startup and reverse cleanup; runtime event composition
+- Organisation: Rust Flight Framework, Daniel Smith; Codex implementation
+- Sources: [ADR-0003](../adr/0003-stop-gated-lifecycle-and-runtime-local-identity.md),
+  [ADR-0006](../adr/0006-static-application-ownership-for-initial-runtime.md),
+  [ADR-0011](../adr/0011-runtime-owned-message-availability.md),
+  [ADR-0046](../adr/0046-returned-stop-failure-events.md),
+  [ADR-0048](../adr/0048-bounded-startup-cleanup-consumer.md),
+  [runtime](../../src/runtime.rs), [messaging owner](../../src/messaging_runtime.rs),
+  [event composition](../../src/runtime_events.rs) and
+  [startup consumer](../../examples/startup_cleanup.rs)
+- Version: input `62f9d61e7e6f69fac849d4d27bbd6caa80853f3a`, inspected
+  2026-12-04. Repository contracts govern this extension; no new external
+  language, upstream or tool assumption is needed.
+- Informed: failed starts are terminal and can retain application effects.
+  Registered messaging endpoints are unavailable and normally empty. Existing
+  owner start completes selected cleanup before returning its exact error.
+  Partial-start cleanup preserves the first start error and separate stop
+  results; stop/work/message event reporting already defines injected time,
+  Error severity, bounded admission and explicit rejected-record retry.
+- Local treatment: adopt that opt-in reporting policy for start under
+  ADR-0055, preserving the ordinary operation and startup consumer. Compare
+  explicit host construction, always-on reporting, start/restart together and
+  a generic lifecycle wrapper. Defer restart reporting without a concrete
+  consumer. No external source code or design is reused.
+
 Access date for this initial register: **2026-08-05**.
 
 Access date for the source-quality policy checkpoint: **2026-08-23**.

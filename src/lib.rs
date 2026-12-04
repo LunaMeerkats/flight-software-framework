@@ -92,7 +92,8 @@ pub use runtime::{
     RuntimeWorkError,
 };
 pub use runtime_events::{
-    FailureEventAttempt, MessageDispatchEventError, RuntimeStopEventError, RuntimeWorkEventError,
+    FailureEventAttempt, MessageDispatchEventError, RuntimeStartEventError, RuntimeStopEventError,
+    RuntimeWorkEventError,
 };
 pub use scheduling::{
     PeriodicWork, PeriodicWorkCreateError, PeriodicWorkOutcome, ScheduledWork, ScheduledWorkError,

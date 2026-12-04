@@ -133,6 +133,9 @@ translate NASA C source.
   before explicit host replacement. Its independent-package guide verifies
   typed conflicts and deliberate acceptance after rollback to the expected
   snapshot. It preserves the unconditional configuration-command example.
+- `tests/start_failure_events.rs`: public-only opt-in startup diagnostics and
+  partial-start cleanup composition. Its guide verifies identical source in an
+  independent package; the original startup/cleanup example remains unchanged.
 - `tests/stop_failure_events.rs`: public-only opt-in shutdown diagnostics
   through both runtime owners. Its independent-package guide checks preserved
   success/error types, exact selected cleanup, no-event paths, peer progress
@@ -324,6 +327,16 @@ the negative borrowing diagnostics and compile corrected counterparts as
 recorded in the [focused review](docs/verification/APPLICATION_INSPECTION_REVIEW.md).
 Shared inspection does not prevent application-defined interior mutation or
 provide mutable access, output draining, origin validation or recovery.
+
+When changing start failure events or their guidance, run
+`cargo test --locked --test start_failure_events` and the independent-package
+recipe in [the guide](docs/START_FAILURE_EVENTS.md). Check, lint and test
+identical source; inspect metadata, exact bytes and SHA256. Record results in
+[the focused review](docs/verification/START_FAILURE_EVENTS_REVIEW.md). Review
+owner commitment and selected cleanup before the clock call. Preserve ordinary
+start/restart and existing reporting/startup-cleanup tests. A start event adds
+no compensation, automatic cleanup or recovery; registered inboxes are normally
+empty. Additional reporting roles need explicit host retention bounds.
 
 When changing stop failure events or their guidance, run
 `cargo test --locked --test stop_failure_events` and the independent-package

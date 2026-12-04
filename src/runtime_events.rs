@@ -1,7 +1,7 @@
 //! Runtime integration for cooperative application failure events.
 //!
-//! This module composes synchronous work, stop and message errors with the
-//! injected-clock and bounded-event boundaries. Reporting does not attach a
+//! This module composes synchronous start, work, stop and message errors with
+//! the injected-clock and bounded-event boundaries. Reporting does not attach a
 //! clock or event queue permanently to either runtime owner.
 
 use std::error::Error;
@@ -13,7 +13,7 @@ use crate::events::{
     Event, EventEmitOutcome, EventQueue, EventSeverity, EventSource, EventTimestamp,
 };
 use crate::lifecycle::{ApplicationId, ApplicationState};
-use crate::runtime::{Application, Runtime, RuntimeStopError, RuntimeWorkError};
+use crate::runtime::{Application, Runtime, RuntimeStartError, RuntimeStopError, RuntimeWorkError};
 
 /// One runtime-generated failure event and its bounded queue outcome.
 ///
@@ -43,6 +43,18 @@ impl<EventId: Copy> FailureEventAttempt<EventId> {
     pub fn into_parts(self) -> (Event<EventId>, EventEmitOutcome) {
         (self.event, self.outcome)
     }
+}
+
+/// Start failure with an optional cooperative failure-event attempt.
+///
+/// Only [`RuntimeStartError::Application`] carries an attempt. Lifecycle
+/// rejection reads no clock and has no attempt. When returned through a
+/// [`crate::MessagingOperationError`], the enclosing wrapper retains the
+/// selected inbox's exact discarded-delivery count.
+#[derive(Debug, Eq, PartialEq)]
+pub struct RuntimeStartEventError<E, EventId: Copy> {
+    start_error: RuntimeStartError<E>,
+    failure_event_attempt: Option<FailureEventAttempt<EventId>>,
 }
 
 /// Failure from work that also reports cooperative application errors as
@@ -79,6 +91,57 @@ pub struct RuntimeStopEventError<E, EventId: Copy> {
 pub struct MessageDispatchEventError<E, EventId: Copy> {
     dispatch_error: MessageDispatchError<E>,
     failure_event_attempt: Option<FailureEventAttempt<EventId>>,
+}
+
+impl<E, EventId: Copy> RuntimeStartEventError<E, EventId> {
+    /// Borrows the complete error returned by the ordinary runtime start path.
+    #[must_use]
+    pub const fn start_error(&self) -> &RuntimeStartError<E> {
+        &self.start_error
+    }
+
+    /// Borrows the exact application failure-event attempt, when one occurred.
+    #[must_use]
+    pub const fn failure_event_attempt(&self) -> Option<&FailureEventAttempt<EventId>> {
+        self.failure_event_attempt.as_ref()
+    }
+
+    /// Returns the complete start error without event-attempt context.
+    #[must_use]
+    pub fn into_start_error(self) -> RuntimeStartError<E> {
+        self.start_error
+    }
+
+    /// Returns the complete start error and optional event attempt.
+    #[must_use]
+    pub fn into_parts(self) -> (RuntimeStartError<E>, Option<FailureEventAttempt<EventId>>) {
+        (self.start_error, self.failure_event_attempt)
+    }
+}
+
+impl<E: fmt::Display, EventId: Copy> fmt::Display for RuntimeStartEventError<E, EventId> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(&self.start_error, formatter)?;
+        if let Some(attempt) = self.failure_event_attempt
+            && let EventEmitOutcome::QueueFull { capacity } = attempt.outcome()
+        {
+            write!(
+                formatter,
+                "; failure event was rejected at queue capacity {capacity}"
+            )?;
+        }
+        Ok(())
+    }
+}
+
+impl<E, EventId> Error for RuntimeStartEventError<E, EventId>
+where
+    E: Error + 'static,
+    EventId: Copy + fmt::Debug,
+{
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        Some(&self.start_error)
+    }
 }
 
 impl<E, EventId: Copy> MessageDispatchEventError<E, EventId> {
@@ -242,6 +305,45 @@ where
 impl<A: Application, E, const MAX_CONFIGURATION_BYTES: usize>
     Runtime<A, E, MAX_CONFIGURATION_BYTES>
 {
+    /// Starts one application and reports a returned application error once.
+    ///
+    /// Delegates exactly once to [`Runtime::start`]. Success and lifecycle
+    /// rejection read no clock and emit nothing. After a returned application
+    /// error commits the selected record to [`ApplicationState::Failed`], this
+    /// captures one clock reading and attempts one application-sourced
+    /// [`EventSeverity::Error`] event with the caller's identifier.
+    ///
+    /// Queue saturation preserves older events and returns the rejected event
+    /// with its original timestamp. Retry is explicit caller policy. The
+    /// caller retains ownership of the clock and event queue. The callback and
+    /// clock must return; reporting adds no compensation, recovery or rollback
+    /// of application effects retained after a failed start.
+    ///
+    /// # Errors
+    ///
+    /// Preserves every [`RuntimeStartError`] inside [`RuntimeStartEventError`].
+    /// Only a returned application error carries a [`FailureEventAttempt`].
+    pub fn start_with_failure_event<EventId, C>(
+        &mut self,
+        application_id: ApplicationId,
+        failure_event_identifier: EventId,
+        clock: &C,
+        event_queue: &mut EventQueue<EventId>,
+    ) -> Result<ApplicationState, RuntimeStartEventError<A::StartError, EventId>>
+    where
+        EventId: Copy,
+        C: Clock + ?Sized,
+    {
+        self.start(application_id).map_err(|start_error| {
+            RuntimeStartEventError::from_start_error(
+                start_error,
+                failure_event_identifier,
+                clock,
+                event_queue,
+            )
+        })
+    }
+
     /// Invokes one work callback and reports a returned application error once.
     ///
     /// This delegates lifecycle and callback behavior to [`Runtime::work`]. On
@@ -317,6 +419,32 @@ impl<A: Application, E, const MAX_CONFIGURATION_BYTES: usize>
                 event_queue,
             )
         })
+    }
+}
+
+impl<E, EventId: Copy> RuntimeStartEventError<E, EventId> {
+    // Each owner finishes lifecycle commitment and inbox cleanup first.
+    pub(crate) fn from_start_error<C: Clock + ?Sized>(
+        start_error: RuntimeStartError<E>,
+        failure_event_identifier: EventId,
+        clock: &C,
+        event_queue: &mut EventQueue<EventId>,
+    ) -> Self {
+        let failure_event_attempt = match &start_error {
+            RuntimeStartError::Lifecycle(_) => None,
+            RuntimeStartError::Application { application_id, .. } => {
+                Some(FailureEventAttempt::record(
+                    *application_id,
+                    failure_event_identifier,
+                    clock,
+                    event_queue,
+                ))
+            }
+        };
+        Self {
+            start_error,
+            failure_event_attempt,
+        }
     }
 }
 

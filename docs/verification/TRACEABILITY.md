@@ -1,5 +1,13 @@
 # Verification traceability
 
+## Stage 5 returned-start failure events — 2026-12-04
+
+| Requirement | Verification | Record |
+| --- | --- | --- |
+| RFF-LIB-REQ-029 revision 1 | `successful_start_preserves_both_owner_results_without_reading_time`, `direct_start_rejects_every_nonregistered_state_without_reporting`, `messaging_start_rejection_preserves_selected_and_peer_queues` and `unknown_start_identity_preserves_both_owners_without_reporting` check preserved success/lifecycle results, callback suppression, no time/event and retained queues. | [Start failure review](START_FAILURE_EVENTS_REVIEW.md) |
+| RFF-LIB-REQ-029 revision 1 | `direct_start_failure_retains_owned_error_source_and_callback_effects` and `messaging_start_failure_preserves_healthy_peer_fifo_and_exact_clear_count` check non-Copy errors, source/ownership accessors, exact fields/time, terminal state, retained effects and healthy peer progress. Source review checks owner commitment/cleanup before reading time. | [Start failure review](START_FAILURE_EVENTS_REVIEW.md) |
+| RFF-LIB-REQ-029 revision 1 | `saturated_direct_start_event_keeps_original_record_for_explicit_retry` and `saturated_messaging_start_event_keeps_error_and_never_restarts_failed_record` check original timestamps, older FIFO records and later rejection without duplicate reporting. `partial_start_retains_primary_diagnostic_and_every_reverse_cleanup_failure` composes one primary and two separate cleanup reports with explicit bounds. Identical independent-source results are recorded in the focused review as completed. | [Start failure review](START_FAILURE_EVENTS_REVIEW.md) |
+
 ## Stage 5 conditional configuration consumer — 2026-12-03
 
 | Requirement | Verification | Record |

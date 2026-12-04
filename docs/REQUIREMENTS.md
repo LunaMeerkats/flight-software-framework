@@ -1052,6 +1052,32 @@ library behavior. Revision equality means the accepted snapshot is active now;
 it does not detect every intervening change, authenticate origin or establish
 transactionality, durable activation or remote acknowledgement.
 
+### RFF-LIB-REQ-029 — Returned-start failure events
+
+Revision 1 (2026-12-04). Runtime and MessagingRuntime shall offer opt-in
+start operations delegating exactly once through their existing start path.
+Success shall preserve ApplicationState. A returned application error shall
+commit terminal Failed and finish owner-specific selected inbox cleanup before
+one injected clock read and one application-sourced Error event using the
+caller-supplied identifier. Preserve the exact RuntimeStartError, Error::source,
+optional exact FailureEventAttempt and messaging discarded-delivery count.
+Success and lifecycle rejection shall read no clock and attempt no event;
+rejection shall preserve inboxes. Saturation shall preserve older events,
+the original start error and the rejected record/timestamp for explicit retry.
+Reporting shall add no implicit retry, compensation, rollback or recovery.
+Later rejected starts shall emit nothing. Peer queues and work shall retain
+ordinary-start behavior; ordinary start and restart shall remain unchanged.
+
+Acceptance: public-only tests shall check both owners' success and non-Copy
+application error, source/ownership accessors, Running/Stopped/Failed/unknown
+rejections, exact event fields and single clock read, peer FIFO/work and full
+queue with explicit original-record retry. Review cleanup-before-clock ordering
+in source. A partial-start consumer shall retain the primary structured start
+failure while separately reverse-cleaning its successful prefix and preserving
+cleanup results. Check/lint/test identical source in an independent Cargo
+package; inspect metadata, exact bytes and SHA256. Preserve existing lifecycle,
+stop/work/message reporting and startup-cleanup tests.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

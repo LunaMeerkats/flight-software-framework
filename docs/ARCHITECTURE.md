@@ -3,6 +3,22 @@
 This document separates observed upstream responsibilities from proposed local
 design. Source details and adoption notes are in [the source register](research/SOURCES.md).
 
+## Returned-start failure events — 2026-12-04
+
+RFF-LIB-REQ-029 / [ADR-0055](adr/0055-returned-start-failure-events.md)
+add opt-in start diagnostics to both existing runtime owners. Each delegates
+ordinary start exactly once and completes terminal commitment and selected
+inbox cleanup before reading the injected clock and attempting one Error event.
+RuntimeStartEventError retains the original RuntimeStartError and optional
+FailureEventAttempt; messaging preserves its outer discarded-delivery count.
+Success and lifecycle rejection neither read time nor report. Registered
+endpoints normally have no queued deliveries. Partial-start host policy can
+retain this primary diagnostic while separately reverse-cleaning successful
+starts. Reporting provides no compensation or automatic cleanup. The existing
+startup example, ordinary start and restart retain their contracts.
+See the [guide](START_FAILURE_EVENTS.md) and
+[focused review](verification/START_FAILURE_EVENTS_REVIEW.md).
+
 ## Conditional configuration consumer — 2026-12-03
 
 [ADR-0054](adr/0054-conditional-configuration-consumer.md) composes dispatch-time

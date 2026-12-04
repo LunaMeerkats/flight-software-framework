@@ -1,5 +1,14 @@
 # Roadmap
 
+The 2026-12-04 increment selects RFF-LIB-REQ-029 revision 1 under
+[ADR-0055](adr/0055-returned-start-failure-events.md): opt-in returned-start
+events through both owners. A partial-start host retains its primary diagnostic
+while separate reverse cleanup preserves every stop result. The
+[guide](START_FAILURE_EVENTS.md) and
+[focused review](verification/START_FAILURE_EVENTS_REVIEW.md) record the
+consumer and actual verification. Restart reporting remains deferred until a
+concrete consumer establishes its need.
+
 The 2026-12-03 increment selects RFF-LIB-REQ-028 revision 1 under
 [ADR-0054](adr/0054-conditional-configuration-consumer.md). A separate
 [conditional configuration consumer](CONDITIONAL_CONFIGURATION.md) checks the
@@ -76,8 +85,8 @@ select opt-in returned-stop failure events through both runtime owners.
 The [shutdown guide](STOP_FAILURE_EVENTS.md) connects typed stop errors,
 selected cleanup and bounded event admission. The
 [focused review](verification/STOP_FAILURE_EVENTS_REVIEW.md) records actual
-public-only and independent-consumer verification. Start/restart reporting
-is deferred until a concrete consumer needs it.
+public-only and independent-consumer verification. Start reporting is added
+under ADR-0055; restart reporting remains deferred until a concrete need.
 
 RFF-LIB-REQ-014 revision 7 integrates the message-failure operation into
 the runnable command session. The
