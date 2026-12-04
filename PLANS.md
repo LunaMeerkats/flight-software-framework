@@ -43,4 +43,10 @@ pinned report pass. Source-width, links and rendered content/structure review
 pass; no waivers are added. Root and independent Codex accept the source/diff
 without findings. The [focused review](docs/verification/START_FAILURE_EVENTS_REVIEW.md)
 records exact commands, source hash, independent package and advisory review.
-Publication and exact hosted evidence are the remaining steps for this increment.
+Accepted tree `4ed20ad51a7616b25d438ba8655fb27a53d123fd` is published as
+`e38ef745ec7622e18848c398deeec3d32a7242f7` by ordinary fast-forward.
+Exact hosted run 47282747934/job 144872053809 passes all 20 steps, 393
+workspace tests, separate host checks and all 222 sample lines equal input.
+Hosted tools/runner/image match input. This Markdown-only completion receives
+separate document/diff review and exact hosted inspection; final results remain
+in automation memory. Stop here.

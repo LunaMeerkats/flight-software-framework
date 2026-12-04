@@ -18,6 +18,10 @@ Local Rust/Cargo 1.98.0 and Python 3.14.5 remain separate from hosted 1.100.1.
 The final local baseline passes 393 workspace tests, nine focused and identical
 independent tests, eighteen tool tests and the pinned quality report. Width,
 relative links and rendered content/structure checks pass.
+Implementation e38ef745ec7622e18848c398deeec3d32a7242f7 is published and
+passes exact hosted run 47282747934/job 144872053809: all 20 steps, 393
+workspace tests, separate 14 adapter/five sample tests and unchanged 222-line
+sample. Hosted tools/runner/image match input.
 
 ## Current architecture
 
@@ -29,10 +33,12 @@ owned by the caller. Ordinary start/restart and existing consumers are unchanged
 
 ## Work in progress
 
-No implementation remains. Root and independent Codex source review accepts
-the increment without findings. Publication and exact hosted checks remain;
-the [focused review](verification/START_FAILURE_EVENTS_REVIEW.md) retains
-actual commands, independent source evidence and limitations.
+No implementation remains. Root and independent Codex accept complete source/
+diff and exact implementation hosted evidence without findings. This evidence-
+only completion receives separate document/diff and exact hosted inspection;
+final results remain in automation memory. The
+[focused review](verification/START_FAILURE_EVENTS_REVIEW.md) retains actual
+commands, independent source evidence and limitations.
 
 ## Highest risks and uncertainties
 
@@ -58,4 +64,5 @@ restart reporting or generic orchestration solely for API symmetry.
 
 2026-12-04. Both owners' startup diagnostics and bounded partial-start cleanup
 composition pass local and independent verification. Source/diff review finds
-no actionable defect. Publication and exact hosted checks are next.
+no actionable defect. The published implementation passes all 20 exact hosted
+steps. Stop after this startup increment; no operational or adoption claim.

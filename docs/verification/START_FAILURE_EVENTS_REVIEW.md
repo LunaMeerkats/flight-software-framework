@@ -105,8 +105,27 @@ report and extracting the cohesive cleanup assertions; no suppression was added.
 
 ## Publication
 
-Local and independent verification pass; exact publication evidence follows
-after the authorized source push. Raw evidence is under ignored
+Implementation `e38ef745ec7622e18848c398deeec3d32a7242f7` matches accepted
+staged tree `4ed20ad51a7616b25d438ba8655fb27a53d123fd` and reaches
+origin/main by ordinary fast-forward. Exact
+[push run 47282747934](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/47282747934),
+job 144872053809, passes all 20 steps at that logged checkout: 393 workspace
+tests, separate 14 adapter/five sample tests, warnings-denied rustdoc and both
+whitespace checks. All 222 sample stdout lines equal input. Connector job/step
+summaries and independently parsed full logs agree with the raw CLI evidence.
+Connector logs independently confirm Cargo; the input CLI aggregate omits
+that version line while the implementation aggregate includes it.
+Hosted compiler/Cargo, formatter, Clippy, runner and image all match input;
+local tools remain separate. Root and independent Codex accept the exact
+hosted evidence without findings or reruns.
+
+This Markdown-only completion preserves source/configuration and receives
+separate document/diff review and exact hosted inspection. Its final result
+is retained in automation memory. Stop after this coherent increment.
+The four record documents pass rendered content/structure inspection; all
+1,034 relative paths, 107 fragments and 348 exact test references resolve.
+The complete record diff contains no Rust, tool, dependency or workflow change.
+Raw evidence is under ignored
 `target/review-2026-12-04/`. Reporting adds no compensation, automatic cleanup,
 recovery, durability, origin validation or guaranteed delivery. Registered
 messaging endpoints are normally empty. Controlled consumer evidence does not

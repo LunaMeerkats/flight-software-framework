@@ -3,6 +3,25 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Returned-start failure events — 2026-12-04
+
+Implementation e38ef745ec7622e18848c398deeec3d32a7242f7 passes exact
+[main push run 47282747934](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/47282747934),
+job 144872053809: all 20 steps, 393 workspace tests, separate 14 adapter/five
+sample tests, warnings-denied rustdoc and both whitespace checks. Logged
+checkout and 222 sample stdout lines match the expected revision/input.
+Connector job/step and full-log inspection agree with archived raw evidence.
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100,
+runner 2.338.2 and image 20261129.326.1 match input. Local tools remain 1.98.0.
+
+The [focused review](START_FAILURE_EVENTS_REVIEW.md) records nine identical
+independent-consumer histories, exact bytes/SHA256 and metadata, width/link/
+rendered review and root/independent Codex acceptance. Eighteen tool tests
+and the 69-file report pass locally; no Python CI, dependency, waiver or workflow
+change is made. This source-preserving evidence completion receives separate
+document/diff review and exact hosted inspection; final results are retained
+in automation memory.
+
 ## Immutable host configuration inspection — 2026-12-02
 
 Implementation 05ac61f3d58c88ccb6a6da7543ec16115468db5c passes exact
