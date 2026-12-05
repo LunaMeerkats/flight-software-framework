@@ -112,9 +112,25 @@ Architecture prose also corrects the existing event-admission name to Enqueued.
 
 ## Publication and limits
 
-Publication and exact new-head hosted evidence are pending local acceptance.
-No new revision inherits the input run's pass. Ignored target/review-2026-12-06
-holds raw evidence; this record will retain the durable results.
+Root and independent Codex accept implementation tree
+`2d7a8c80ff80c58758a3e9153db545dcf91f4b17` without findings, including final
+evidence/document prose. It is committed as
+`c145afd72b4a0d3dbce8862a328be9430f87ea44` and published by ordinary
+fast-forward to origin/main. Accepted and committed complete patches match
+byte-for-byte. Exact [push run 47583501432](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/47583501432),
+job 145873113396, passes all twenty steps at that logged checkout: 407 workspace
+tests, separate fourteen adapter/five sample tests, warnings-denied rustdoc and
+both whitespace checks. All 222 sample stdout lines equal input. Connector job
+steps/full logs agree with raw metadata/log inspection.
+
+Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0-stable, Clippy 0.1.100 and runner
+2.338.2 match input. Actual image 20261129.326.1 differs from input
+20261123.321.1; no image equality is implied. Local tools remain 1.98.0.
+Formatting/60-line Clippy/unsafe-code/warnings-denied policies are unchanged;
+Python tooling remains local only. This source-preserving evidence completion
+receives separate document/diff and exact hosted review; final results remain
+in automation memory. No unobserved head inherits a pass. Ignored
+target/review-2026-12-06 holds raw evidence; this record retains durable results.
 
 Release is final even when no operation follows. Hosts own any retention,
 disposal and retry policy; one rejected-event slot covers this consumer's one

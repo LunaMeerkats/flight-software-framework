@@ -17,6 +17,11 @@ separate adapter/sample checks and the 222-line sample.
 Final local checks pass 407 Cargo tests, eight focused and identical independent
 tests, the complete guide fragment, eighteen tool tests and pinned quality.
 Local Rust/Cargo 1.98.0/Python 3.14.5 remain separate from hosted 1.100.1.
+Implementation c145afd72b4a0d3dbce8862a328be9430f87ea44 is published and
+passes exact hosted run 47583501432/job 145873113396: all twenty steps, 407
+workspace tests, separate fourteen adapter/five sample tests and unchanged
+222-line stdout. Hosted tools/runner match input; actual image 20261129.326.1
+differs from input 20261123.321.1 and is recorded without an equality claim.
 
 ## Current architecture
 
@@ -28,9 +33,10 @@ beside its exact result. Event time remains a later post-cleanup observation.
 
 ## Work in progress
 
-No implementation remains. Root and independent Codex source/test/design
-review find no actionable defect. Final local/document checks pass; exact
-publication evidence is in progress.
+No implementation remains. Root and independent Codex accept the complete
+implementation and evidence without findings. Exact implementation hosted
+inspection passes. This source-preserving completion receives separate document/
+diff and exact hosted review; final results remain in automation memory.
 The [focused review](verification/FINITE_WORK_RELEASE_REVIEW.md) records actual
 commands, independent source/metadata and evidence boundaries.
 
@@ -55,5 +61,6 @@ wrappers or schedule machinery. Select a demonstrated gap rather than symmetry.
 ## Latest run
 
 2026-12-06. Finite release and both owners' reporting composition pass the full
-local baseline, independent histories and guide fragment. Exact publication
-evidence remains pending; no unobserved head inherits a pass.
+local baseline, independent histories and guide fragment. Published implementation
+passes all twenty exact hosted steps. Stop after this increment; release alone
+establishes no execution, delivery or adoption claim.

@@ -44,5 +44,13 @@ eighteen tool tests, pinned report and whitespace. Eight focused and identical
 independent tests plus the complete guide fragment pass. Root and independent
 source/test review find no actionable defect. Width/link/rendered-document and
 CSV review pass as recorded in the
-[focused review](docs/verification/FINITE_WORK_RELEASE_REVIEW.md). Final
-evidence/document review and exact publication evidence remain in progress.
+[focused review](docs/verification/FINITE_WORK_RELEASE_REVIEW.md).
+Accepted implementation tree `2d7a8c80ff80c58758a3e9153db545dcf91f4b17`
+is published as `c145afd72b4a0d3dbce8862a328be9430f87ea44` by ordinary
+fast-forward. Exact hosted run 47583501432/job 145873113396 passes all twenty
+steps, 407 workspace tests, separate host checks and all 222 sample lines equal
+input. Tools/runner match input; actual image 20261129.326.1 differs from input
+20261123.321.1. Root and independent Codex accept the implementation and its
+evidence prose without findings. This source-preserving completion receives
+separate document/diff and exact hosted review; final results remain in
+automation memory. Stop after this one coherent increment.
