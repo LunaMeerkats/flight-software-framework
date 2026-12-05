@@ -1,5 +1,14 @@
 # Verification traceability
 
+## Stage 5 finite work release — 2026-12-06
+
+| Requirement | Evidence | Review |
+| --- | --- | --- |
+| RFF-LIB-REQ-031 revision 1 | `empty_and_exhausted_poll_skip_time_and_release_invokes_no_work` and `polling_waits_then_releases_inclusive_and_overdue_items_in_equal_time_order` check clock counts, no callback/lifecycle effects, one-item final release and configured order. | [Finite release review](FINITE_WORK_RELEASE_REVIEW.md) |
+| RFF-LIB-REQ-031 revision 1 | `direct_poll_and_execution_share_one_cursor_after_success_and_rejection` and `messaging_poll_and_execution_share_cursor_and_preserve_selected_cleanup` alternate public release and existing execution, preserving exact owner outcomes and selected cleanup. | [Finite release review](FINITE_WORK_RELEASE_REVIEW.md) |
+| RFF-LIB-REQ-031 revision 1 | `direct_release_does_not_reserve_lifecycle_or_restore_rejected_work` and `messaging_lifecycle_rejection_after_release_preserves_peer_and_emits_nothing` check later rejection, final consumption and no reporting-clock/event effects. | [Finite release review](FINITE_WORK_RELEASE_REVIEW.md) |
+| RFF-LIB-REQ-031 revision 1 | `direct_released_work_retains_owned_failure_and_later_event_timestamp` and `messaging_released_failure_retains_saturated_event_for_explicit_original_retry` compose existing reporting with exact non-Copy errors, separate timestamps, selected clearing, peer FIFO/work and one retained rejected event. Source review checks allocation-free cursor advancement; independent-source and full-check results are recorded in the review. | [Finite release review](FINITE_WORK_RELEASE_REVIEW.md) |
+
 ## Stage 5 finite schedule inspection — 2026-12-05
 
 | Requirement | Verification | Record |

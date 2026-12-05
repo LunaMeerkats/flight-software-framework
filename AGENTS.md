@@ -153,6 +153,9 @@ translate NASA C source.
 - `tests/schedule_inspection.rs`: public-only finite agenda observations and
   bounded output deferral before execution. Its guide verifies identical tests
   independently, preserving both owners' consumption and cleanup contracts.
+- `tests/schedule_release.rs`: public-only finite release and diagnostic
+  composition. Its guide verifies identical independent source, final release,
+  selected cleanup, bounded rejected-event retention and healthy-peer progress.
 - `examples/periodic_peer.rs`: public-only direct-runtime example with three
   caller-selected periodic cursors and a shared capacity-one event queue.
   The host disables failed cursors and continues healthy peer work. Two
@@ -402,6 +405,15 @@ package path/results in [the focused review](docs/verification/FINITE_SCHEDULE_R
 Inspection neither consumes work nor checks due time or lifecycle. Deferring
 the head also defers later items in that agenda; retain existing final
 consumption and owner-specific cleanup when execution is selected.
+
+When changing finite work release or its consumer guidance, run
+`cargo test --locked --test schedule_release`, then follow the independent
+package recipe in [the release guide](docs/FINITE_WORK_RELEASE.md). Check, lint
+and test identical source; inspect metadata, exact bytes and SHA256. Record
+actual results in [the focused review](docs/verification/FINITE_WORK_RELEASE_REVIEW.md).
+Release consumes before any host operation. Preserve both existing scheduled
+execution paths, final consumption and owner-specific cleanup. Event timestamps
+come from a separate failure-reporting observation; release proves no execution.
 
 When changing periodic releases or their consumer guidance, run
 `cargo test --locked --test periodic_work`, then follow the independent-package

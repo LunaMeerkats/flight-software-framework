@@ -19,6 +19,7 @@
 - [Inspect active configuration](HOST_CONFIGURATION.md) from the host without invoking a callback.
 - [Take ownership of application output](OWNED_OUTPUT.md) through a shared application method and retain rejected sink offers.
 - [Inspect finite scheduled work](FINITE_SCHEDULE.md) before choosing a wait or deferring occupied output.
+- [Release finite work](FINITE_WORK_RELEASE.md) and select existing work diagnostics on an explicit host turn.
 - [Release recurring work](PERIODIC_WORK.md) using an injected clock.
 - [Poll against host elapsed time](HOST_CLOCK.md) with a finite caller-owned loop.
 - [Continue periodic peer work](PERIODIC_PEER.md), retry two queue-rejected failures and optionally prioritize their admission.

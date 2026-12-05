@@ -1,5 +1,30 @@
 # Research sources and provenance
 
+## SRC-RFF-FINITE-RELEASE — Existing schedule and work-reporting contracts
+
+- Titles: Finite scheduled work; messaging-owned scheduled work; host-owned
+  periodic releases; returned-work failure events; finite schedule inspection
+- Organisation: Rust Flight Framework, Daniel Smith; Codex implementation
+- Sources: [ADR-0015](../adr/0015-caller-driven-scheduled-work.md),
+  [ADR-0021](../adr/0021-messaging-owned-scheduled-work.md),
+  [ADR-0030](../adr/0030-host-owned-periodic-releases.md),
+  [ADR-0056](../adr/0056-finite-schedule-inspection.md),
+  [finite schedule](../../src/scheduling.rs),
+  [periodic cursor](../../src/scheduling/periodic.rs) and
+  [work-event operations](../../src/runtime_events.rs)
+- Version: input `c828be19b446c2add1b5193690d7dcded354a09c`, inspected
+  2026-12-06. These repository contracts govern the local extension; no new
+  external language, upstream or tooling assumption is needed.
+- Informed: both finite execution methods select ordinary work internally.
+  Hosts can already build events from scheduled errors, but selecting the
+  existing work_with_failure_event operation requires an independent release
+  decision. PeriodicWork supplies that separation for recurring work. Reporting
+  timestamps occur after owner commitment and cleanup, separately from release.
+- Local treatment: adopt one-item finite polling under ADR-0057 and share its
+  decision with existing execution. Preserve exact owner errors and cleanup.
+  Compare host-built events, dedicated scheduled-event wrappers, a public
+  executor callback and mirrored agenda accounting. No external code is reused.
+
 ## SRC-RFF-FINITE-INSPECTION — Existing scheduling and host output contracts
 
 - Titles: Finite caller-driven scheduled work; messaging-owned scheduled work;

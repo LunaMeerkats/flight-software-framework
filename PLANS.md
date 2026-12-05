@@ -1,48 +1,48 @@
-# Inspect finite scheduled work before host execution
+# Release finite work for explicit host composition
 
 ## Objective and context
 
-Expose the next finite schedule item so a serial host can plan a wait or gate
-selected application output before an operation consumes due work.
-RFF-LIB-REQ-030 revision 1 precedes implementation. PeriodicWork already
-exposes this observation; WorkSchedule currently requires duplicating its
-agenda/cursor or calling the clock-reading execution operation.
+Allow a finite serial host to select the existing work_with_failure_event
+operation without mirroring the schedule cursor or implementing event policy
+again. RFF-LIB-REQ-031 revision 1 precedes implementation. The existing finite
+execution methods hardcode ordinary work; PeriodicWork already separates release
+from execution. Compare host-built events and dedicated scheduled-event wrappers
+in ADR-0057 before selecting the smaller reusable release boundary.
 
 ## Acceptance and components
 
-- Add WorkSchedule::next_scheduled_work returning a copied Option. Share its
-  lookup with the private execution path; preserve consumption policy.
-- Add public-only schedule_inspection tests: repeated observation, copied
-  values, waiting/equal-time/exhausted state, bounded output deferral and both
-  owners' error consumption/selected cleanup and peer progress.
-- Record ADR-0056, repository-source assessment, guide and traceability. Verify
-  identical independent tests, metadata, exact bytes and SHA256.
-- Run locked format/check/Clippy/test/warnings-denied rustdoc, eighteen Python
-  tool tests and pinned report. Inspect CSVs, widths, links, rendered documents
-  and complete diff. Obtain independent Codex review.
-- Commit on main, ordinary fast-forward push and inspect exact hosted CI.
+- Add WorkSchedule::poll and WorkSchedulePollOutcome with Complete, Waiting and
+  Released. Reuse it in private run_next; preserve both owner contracts.
+- Add public-only schedule_release tests for timing, final release, mixed calls,
+  lifecycle rejection and both owners' diagnostic composition, event saturation,
+  original-record retry and healthy peers.
+- Record ADR-0057, repository-source assessment, guide and traceability. Check,
+  lint and test identical independent source; inspect metadata, bytes and SHA256.
+- Run the locked Cargo baseline, warnings-denied rustdoc, eighteen Python tests
+  and pinned report. Inspect CSVs, widths, links, rendered documents and diff;
+  obtain independent Codex review before committing and ordinary main push.
+- Inspect exact published-head hosted CI. Record actual results and limits.
 
 ## Risks and safe stopping point
 
-The copy supplies no reservation or lifecycle/due-time check. Deferring the
-agenda also defers later items; independent peer progress can use separate
-agendas or direct work. Copies can become stale. Poll/release APIs, skip/cancel,
-wait primitives, retry, priorities and dependencies are outside this increment.
-If checks fail, remove only this run's incomplete implementation while retaining
-useful truthful decisions.
+Release consumes before host action. Retaining many released items can defeat
+an intended host resource bound; this consumer executes one item per turn and
+retains at most one rejected event. Event time is a separate post-failure clock
+observation, not the release time. Origins remain caller-scoped. No retry,
+dynamic agendas, concurrency or execution guarantee is introduced. If verification
+fails, remove only this run's incomplete implementation and preserve useful
+truthful decisions. Stop after this one coherent increment.
 
 ## Result
 
-The observer and shared private lookup preserve both owners' execution policy.
-Six focused and identical independent tests, the complete guide fragment,
-399 workspace tests, warnings-denied Clippy/rustdoc, eighteen Python tests and
-the pinned quality report pass. Root and independent source review find no
-actionable defect. Width/link/rendered-document and complete final review are
-recorded in the [focused review](docs/verification/FINITE_SCHEDULE_REVIEW.md).
-Accepted tree `352bb5f30d67d94a1a20b7b3a57f7ec6e8f3fd9f` is published as
-`496fcaf89dd58681788276e1cdd948dd61efc806`. Exact hosted run 47341425107 /
-job 145069983599 passes all 20 steps, 399 workspace tests, separate host checks
-and all 222 sample lines equal input. Hosted tools/runner match input; the
-different actual Windows image is recorded in the focused review. This
-source-preserving completion receives separate document/diff and exact hosted
-review; final results remain in automation memory. Stop after this increment.
+Input main c828be19b446c2add1b5193690d7dcded354a09c is clean and matches
+fetched/live origin. Locked Cargo baseline (399 tests), eighteen tool tests,
+pinned report and whitespace pass on local Rust/Cargo 1.98.0/Python 3.14.5.
+Exact input hosted run 47343705775/job 145077798592 passes all twenty steps.
+The final locked baseline passes 407 Cargo tests, warnings-denied Clippy/rustdoc,
+eighteen tool tests, pinned report and whitespace. Eight focused and identical
+independent tests plus the complete guide fragment pass. Root and independent
+source/test review find no actionable defect. Width/link/rendered-document and
+CSV review pass as recorded in the
+[focused review](docs/verification/FINITE_WORK_RELEASE_REVIEW.md). Final
+evidence/document review and exact publication evidence remain in progress.

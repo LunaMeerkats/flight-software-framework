@@ -1097,6 +1097,33 @@ Check/lint/test identical source in an independent Cargo package; inspect
 metadata, exact bytes and SHA256. Inspection supplies no reservation, readiness,
 due-time decision, origin validation, skipping or automatic execution policy.
 
+### RFF-LIB-REQ-031 — Finite work release for host composition
+
+Revision 1 (2026-12-06). WorkSchedule shall offer a public poll operation
+returning Complete, Waiting or Released without invoking application work.
+Complete shall read no clock. A pending item shall read the injected clock
+exactly once; a future item shall remain unchanged. At or after its scheduled
+instant, exactly one item shall be consumed before returning its copied
+ScheduledWork and observed instant. Equal-time items shall retain configured
+order. Polling shall allocate no additional storage and perform no lifecycle,
+runtime-origin or clock-origin validation.
+
+Release shall be final regardless of subsequent host execution, rejection,
+failure or disposal. Hosts shall choose the work operation and any bounded
+retention/retry policy. Both existing run_next_scheduled_work operations shall
+share this timing/consumption decision and retain their exact success, error
+and owner-specific cleanup contracts.
+
+Acceptance: public-only tests shall verify empty/exhausted clock suppression,
+waiting, inclusive/overdue release, equal-time order, release without execution,
+mixed polling/execution and later lifecycle rejection. Direct and messaging
+hosts shall compose released items with existing work_with_failure_event,
+retaining exact owned errors, release and event timestamps, selected inbox
+cleanup, healthy-peer FIFO/work, event saturation and explicit original-record
+retry. Check/lint/test identical source in an independent Cargo package;
+inspect metadata, exact bytes and SHA256. Release does not prove invocation,
+completion, delivery, fairness, timing guarantees or automatic recovery.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

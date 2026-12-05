@@ -1,11 +1,11 @@
 //! Caller-driven one-shot scheduling and recurring work releases.
 //!
 //! A [`WorkSchedule`] is an immutable, one-shot agenda ordered by elapsed
-//! framework instants. Each runtime call observes an injected clock and
-//! attempts at most one due item. [`PeriodicWork`] releases one recurring item
-//! for explicit host execution and re-arms from observed time. Neither path
-//! adds automatic draining, wall-clock access, concurrency or an execution-time
-//! guarantee.
+//! framework instants. Polling releases at most one due item for explicit host
+//! execution; runtime calls select ordinary work through the same decision.
+//! [`PeriodicWork`] releases one recurring item for explicit host execution and
+//! re-arms from observed time. Neither path adds automatic draining, wall-clock
+//! access, concurrency or an execution-time guarantee.
 
 mod periodic;
 
@@ -94,10 +94,34 @@ impl fmt::Display for WorkScheduleCreateError {
 
 impl Error for WorkScheduleCreateError {}
 
+/// The release decision made by one [`WorkSchedule::poll`] call.
+///
+/// Release consumes one item without invoking work. It does not establish that
+/// the host will invoke or complete an application operation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WorkSchedulePollOutcome {
+    /// Every configured item has been consumed, or the agenda was empty.
+    Complete,
+    /// The next item is not yet due and remains in the agenda.
+    Waiting {
+        /// Next item retained by the schedule.
+        next: ScheduledWork,
+        /// Single clock reading used for this decision.
+        observed_at: FrameworkInstant,
+    },
+    /// One due or overdue item was consumed before returning to the host.
+    Released {
+        /// Item released exactly once by this call.
+        scheduled_work: ScheduledWork,
+        /// Single clock reading used for this decision.
+        observed_at: FrameworkInstant,
+    },
+}
+
 /// One caller-visible result when no scheduled work error was returned.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ScheduledWorkOutcome {
-    /// Every configured one-shot item has already been attempted.
+    /// Every configured one-shot item has already been consumed.
     Complete,
     /// The next item is not yet due, so no state or schedule changed.
     Waiting {
@@ -175,7 +199,7 @@ impl<E: Error + 'static> Error for ScheduledWorkError<E> {
 ///
 /// Construction copies items in caller order and requires nondecreasing
 /// scheduled instants. Equal-time items therefore retain configuration order.
-/// Dispatch advances only a private cursor; the agenda has no operation that
+/// Release advances only a private cursor; the agenda has no operation that
 /// adds work or grows storage.
 #[derive(Debug)]
 pub struct WorkSchedule {
@@ -211,25 +235,25 @@ impl WorkSchedule {
         })
     }
 
-    /// Returns the number of configured items not yet attempted.
+    /// Returns the number of configured items not yet consumed.
     #[must_use]
     pub fn remaining(&self) -> usize {
         self.scheduled_work.len() - self.next_index
     }
 
-    /// Returns whether every configured item has been attempted.
+    /// Returns whether every configured item has been consumed.
     #[must_use]
     pub fn is_complete(&self) -> bool {
         self.remaining() == 0
     }
 
-    /// Returns a copy of the next unattempted item, or `None` when complete.
+    /// Returns a copy of the next unconsumed item, or `None` when complete.
     ///
     /// Inspection reads no clock, invokes no callback and consumes no item.
     /// Hosts can inspect the release time or gate the selected application's
     /// output before choosing whether to execute. Equal-time items retain
     /// configuration order. A copied observation does not change when later
-    /// execution advances the schedule and does not reserve that item.
+    /// polling or execution advances the schedule and does not reserve it.
     ///
     /// This does not check whether work is due or its application is running,
     /// or validate application and clock origins. Deferring execution retains
@@ -237,6 +261,40 @@ impl WorkSchedule {
     #[must_use]
     pub fn next_scheduled_work(&self) -> Option<ScheduledWork> {
         self.scheduled_work.get(self.next_index).copied()
+    }
+
+    /// Releases at most one due item after one injected clock reading.
+    ///
+    /// An empty or exhausted agenda returns
+    /// [`WorkSchedulePollOutcome::Complete`] without reading the clock. A
+    /// future item returns [`WorkSchedulePollOutcome::Waiting`] unchanged.
+    /// At or after the next scheduled instant, exactly one item is consumed
+    /// before returning [`WorkSchedulePollOutcome::Released`]. Equal-time
+    /// items retain configuration order; polling adds no storage allocation.
+    ///
+    /// No runtime is borrowed, lifecycle checked or callback invoked. The host
+    /// chooses the subsequent operation, disposal and bounded retention policy.
+    /// Release is final even if work is never invoked, is rejected or fails.
+    /// Later items need separate polls; no automatic draining or retry occurs.
+    /// Application IDs and clock origins remain caller-scoped.
+    pub fn poll<C: Clock + ?Sized>(&mut self, clock: &C) -> WorkSchedulePollOutcome {
+        let Some(scheduled_work) = self.next_scheduled_work() else {
+            return WorkSchedulePollOutcome::Complete;
+        };
+
+        let observed_at = clock.now();
+        if observed_at < scheduled_work.scheduled_at() {
+            return WorkSchedulePollOutcome::Waiting {
+                next: scheduled_work,
+                observed_at,
+            };
+        }
+
+        self.next_index += 1;
+        WorkSchedulePollOutcome::Released {
+            scheduled_work,
+            observed_at,
+        }
     }
 }
 
@@ -296,24 +354,20 @@ impl WorkSchedule {
         clock: &C,
         work: impl FnOnce(ScheduledWork, FrameworkInstant) -> Result<ApplicationState, E>,
     ) -> Result<ScheduledWorkOutcome, E> {
-        let Some(scheduled_work) = self.next_scheduled_work() else {
-            return Ok(ScheduledWorkOutcome::Complete);
-        };
-
-        let observed_at = clock.now();
-        if observed_at < scheduled_work.scheduled_at() {
-            return Ok(ScheduledWorkOutcome::Waiting {
-                next: scheduled_work,
+        match self.poll(clock) {
+            WorkSchedulePollOutcome::Complete => Ok(ScheduledWorkOutcome::Complete),
+            WorkSchedulePollOutcome::Waiting { next, observed_at } => {
+                Ok(ScheduledWorkOutcome::Waiting { next, observed_at })
+            }
+            WorkSchedulePollOutcome::Released {
+                scheduled_work,
                 observed_at,
-            });
+            } => work(scheduled_work, observed_at).map(|state| ScheduledWorkOutcome::Completed {
+                scheduled_work,
+                observed_at,
+                state,
+            }),
         }
-
-        self.next_index += 1;
-        work(scheduled_work, observed_at).map(|state| ScheduledWorkOutcome::Completed {
-            scheduled_work,
-            observed_at,
-            state,
-        })
     }
 }
 

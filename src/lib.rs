@@ -97,5 +97,5 @@ pub use runtime_events::{
 };
 pub use scheduling::{
     PeriodicWork, PeriodicWorkCreateError, PeriodicWorkOutcome, ScheduledWork, ScheduledWorkError,
-    ScheduledWorkOutcome, WorkSchedule, WorkScheduleCreateError,
+    ScheduledWorkOutcome, WorkSchedule, WorkScheduleCreateError, WorkSchedulePollOutcome,
 };

@@ -436,7 +436,7 @@ After a returned application error commits only the selected record to
 application-sourced error event with a mission-supplied identifier, and calls
 the existing bounded queue once. `RuntimeWorkEventError` retains the complete
 work error and an optional `FailureEventAttempt` containing the exact event and
-`Recorded` or `QueueFull` result. Saturation preserves older records and returns
+`Enqueued` or `QueueFull` result. Saturation preserves older records and returns
 the rejected event for explicit caller handling; it neither retries nor
 prevents later peer work once the operation returns. The runtime borrows rather
 than permanently owns the clock and queue.
@@ -464,11 +464,21 @@ manual scenarios reproduce work order, lifecycle outcomes, and clock-captured
 event timestamps, verifying RFF-REQ-004 at this finite boundary.
 
 Under [ADR-0056](adr/0056-finite-schedule-inspection.md),
-`WorkSchedule::next_scheduled_work` copies the next unattempted item without
+`WorkSchedule::next_scheduled_work` copies the next unconsumed item without
 time observation or consumption. A serial host can inspect the release time
 and gate selected output before execution. Deferral keeps the head and all
 later items; the observation neither reserves work nor checks due time,
 lifecycle or identity origin. Empty/exhausted agendas return None.
+
+Under [ADR-0057](adr/0057-finite-work-release.md), WorkSchedule::poll releases
+one due item without invoking an owner. Complete reads no clock; a pending item
+reads once, waits without mutation before its instant and consumes exactly one
+item when due. Both existing execution methods share this decision. The host
+can select work_with_failure_event explicitly, retaining release context beside
+the exact reporting result. Release time and the later post-cleanup event time
+remain separate observations. Release is final even without later invocation;
+bounded retention and retry remain explicit host policy. The
+[finite release guide](FINITE_WORK_RELEASE.md) records this composition.
 
 `MessagingRuntime::run_next_scheduled_work` uses the same private schedule
 decision, then delegates to `MessagingRuntime::work`. A returned work error
@@ -478,7 +488,9 @@ alongside the consumed item, observed instant, and exact work error. Success
 does not dispatch queued messages; lifecycle rejection clears no inbox. All
 attempted items are consumed once, so a due peer remains reachable on the next
 caller request. Configuration follows the same ordinary-work visibility and
-retention rules. No mutable owner access or scheduled event behavior is added.
+retention rules. This execution method adds no mutable owner access or automatic
+event reporting; explicit release can be composed with the existing reporting
+operation instead.
 
 This combined routing, lifecycle-availability, and application-dispatch
 evidence verifies RFF-REQ-003. The positional configuration limitation remains:
@@ -685,12 +697,14 @@ sample and separate contexts are revisable choices, not a permanent scope limit.
   represents framework observation rather than an application-internal fault
   instant, and leaves a caller-owned copy outside the queue's record bound.
   Messaging owners finish selected-inbox clearing before that observation.
-  Ordinary operations and one-shot scheduled work do not emit these events.
+  Ordinary operations and one-shot scheduled execution do not emit these events.
+  A host may explicitly select a reporting operation after a finite release.
 - The finite WorkSchedule cannot detect an identity from another same-shaped
   runtime or an instant from another clock origin. It retains consumed items until
-  drop, has no recurrence or reconfiguration policy, and schedules ordinary work
-  only. Each owner retains its own work behavior; the messaging owner preserves
-  exact selected-inbox clearing.
+  drop and has no recurrence or reconfiguration policy. Its execution methods
+  select ordinary work; polling releases an item for explicit host composition.
+  Each owner retains its own work behavior; the messaging owner preserves exact
+  selected-inbox clearing.
 - Direct standalone routing-core construction can still be paired with a
   same-shaped foreign identity issuer or incomplete runtime topology; lifecycle
   guarantees apply only to `MessagingRuntime`.
