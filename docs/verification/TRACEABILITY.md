@@ -1,5 +1,16 @@
 # Verification traceability
 
+## Command outcome guidance — 2026-12-08
+
+The [command outcome guide](../COMMAND_OUTCOMES.md) supports existing
+RFF-LIB-REQ-001 typed-error guidance without changing any behavioral requirement.
+Public callback/outcome rustdoc and entry guides distinguish expected negative
+decisions from terminal callback errors. Existing quickstart and composition
+tests retain their strict fault policies; configuration-aware decisions and
+command-session result/gate/retry histories provide the other supported policies.
+The [focused review](COMMAND_OUTCOMES_REVIEW.md) maps each claim to actual source
+and existing test names, records checks and bounds the resulting evidence.
+
 ## Consumer resource guidance — 2026-12-07
 
 The [resource guide](../RESOURCE_BOUNDS.md) supplements existing RFF-LIB-REQ-001

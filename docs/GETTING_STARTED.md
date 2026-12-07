@@ -108,6 +108,11 @@ input and clears remaining selected inbox deliveries. Draining the output does
 not recover a failed application; restart is supported from `Stopped`, not
 `Failed`. Panics, hangs and allocator exhaustion are outside this boundary.
 
+For ordinary negative command responses, choose an application result and return
+`Ok(())` after handling it. The [command outcome guide](COMMAND_OUTCOMES.md) links
+existing consumers that reject requests while remaining running, and explains
+enqueue, successful dispatch, local results and explicit retry ownership.
+
 Use the [development commands](../README.md#development),
 [requirements](REQUIREMENTS.md#stage-5-integration-requirements--revision-1-2026-10-20)
 and [quickstart verification](verification/QUICKSTART_REVIEW.md) for exact

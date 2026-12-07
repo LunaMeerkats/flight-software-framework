@@ -3,6 +3,17 @@
 Date: **2026-10-20**
 Status: **Complete: local consumer/review and exact published checkpoint CI passed**
 
+## Command outcome guidance follow-up — 2026-12-08
+
+The entry guide now links [command outcome policy](../COMMAND_OUTCOMES.md).
+Its original strict validation behavior and source are unchanged. Four focused
+tests and the seven-line run pass. The fresh identical independent binary at
+C:/Users/drrsm/AppData/Local/Temp/rff-quickstart-outcomes-9f9e9fbd8804427c9341b0eda8033fd6
+passes locked offline check/Clippy/four tests/run/metadata. Exact source bytes,
+SHA256 and stdout agree; its independent workspace and sole path dependency are
+recorded with [actual commands and results](COMMAND_OUTCOMES_REVIEW.md#commands-and-results).
+This follow-up clarifies policy choice without changing the original evidence.
+
 ## Resource guidance follow-up — 2026-12-07
 
 The getting-started guide links the cross-service

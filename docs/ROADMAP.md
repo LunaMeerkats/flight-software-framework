@@ -1,5 +1,15 @@
 # Roadmap
 
+The 2026-12-08 documentation increment connects existing command outcome and
+error policies in a [consumer guide](COMMAND_OUTCOMES.md), under existing
+RFF-LIB-REQ-001 / ADR-0025. Enqueue, successful callback, mission decision and
+writer acceptance have separate meanings. Entry guides and public dispatch
+rustdoc point out that expected negative decisions can return successful
+callbacks, while returned callback errors retain terminal cleanup semantics.
+Existing consumers supply the evidence; no new error API or duplicate consumer
+is needed. The [focused review](verification/COMMAND_OUTCOMES_REVIEW.md) records
+actual verification and limits.
+
 The 2026-12-07 documentation increment consolidates existing resource and setup
 ownership contracts in a [consumer reference](RESOURCE_BOUNDS.md), supporting
 RFF-LIB-REQ-001 under ADR-0025. It inventories reserved queues, per-call reports,

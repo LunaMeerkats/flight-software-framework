@@ -1,5 +1,28 @@
 # Research sources and provenance
 
+## SRC-RFF-COMMAND-OUTCOMES — Command decisions and callback failure
+
+- Sources: [message callback contract](../../src/application_messaging.rs),
+  [dispatch ownership](../../src/messaging_runtime.rs),
+  [strict quickstart](../../examples/quickstart.rs),
+  [configuration-aware decisions](../../tests/message_configuration.rs),
+  [bounded command results](../../examples/command_session.rs) and
+  [configuration activation results](../../examples/configuration_commands.rs).
+- Version: repository input cf7ee373b67484319238ec1908da1c9623d04e4a,
+  inspected 2026-12-08 Australia/Sydney. These are current project contracts and
+  consumer policies, not external standards or independent adoption evidence.
+- Question: how does a consumer distinguish expected command rejection,
+  successful dispatch, inbox acceptance, terminal failure and retained feedback?
+- Local treatment: consolidate existing behavior in the command outcome guide
+  under RFF-LIB-REQ-001 / ADR-0025 and clarify public callback/outcome rustdoc.
+  Select source-linked existing consumers over another duplicate consumer or a
+  new recoverable-error API. No implementation or requirement semantics change.
+- Language source: [The Rust Programming Language, Recoverable Errors with Result](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html#propagating-errors),
+  official Rust project living documentation, accessed 2026-12-08. Adopt its
+  description of error propagation with `?`; the framework's terminal callback
+  policy is repository-defined. The book title does not establish that an RFF
+  application remains running after returning an error. No source code reused.
+
 ## SRC-RFF-RESOURCE-GUIDE — Consumer storage and setup ownership
 
 - Titles: Existing runtime, messaging, event, configuration and schedule contracts;

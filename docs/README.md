@@ -5,6 +5,7 @@
 ## Build an application
 
 - [Plan resources and setup recovery](RESOURCE_BOUNDS.md) across queues, reports, configuration, schedules and host-owned slots.
+- [Choose command outcomes and error policy](COMMAND_OUTCOMES.md) before treating a negative response as terminal callback failure.
 - [Compose independent applications](COMPOSING_APPLICATIONS.md) with typed errors and bounded messaging.
 - [Handle partial startup](STARTUP_CLEANUP.md) and retain every reverse cleanup result.
 - [Load bounded configuration input](CONFIGURATION_INPUT.md), validate before activation and observe later work.

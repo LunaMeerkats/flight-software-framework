@@ -81,6 +81,10 @@ slot value. Neither policy retries automatically or reverses earlier effects.
 Restart is available from `Stopped`, not `Failed`. Panics, hangs and allocator
 exhaustion remain outside cooperative containment.
 
+Choose that strict policy deliberately. The [command outcome guide](COMMAND_OUTCOMES.md)
+shows existing consumers that return successful callbacks with negative local
+decisions, and separates command acceptance from dispatch and publication.
+
 Setup failures end the one-shot demo. Registration/attachment wrappers are
 consumed locally for diagnostics; integrating hosts can recover their owned
 values as explained in the quickstart guide. Every successful publication still

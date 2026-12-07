@@ -3,6 +3,17 @@
 Date: **2026-10-21**
 Status: **Complete: consumer/review and exact published checkpoint CI passed**
 
+## Command outcome guidance follow-up — 2026-12-08
+
+The guide links [command outcome policy](../COMMAND_OUTCOMES.md), preserving its
+deliberately strict relay/output error behavior and original source. Four focused
+tests and the three-line run pass. The fresh identical independent binary at
+C:/Users/drrsm/AppData/Local/Temp/rff-composition-outcomes-cd8aa2626ccd4cce93566d61b3bde73d
+passes locked offline check/Clippy/four tests/run/metadata. Exact bytes/SHA256 and
+stdout agree, with one independent binary member and the sole framework path
+dependency. The [focused review](COMMAND_OUTCOMES_REVIEW.md#commands-and-results)
+records actual commands and observations separately from historical evidence.
+
 ## Resource inventory follow-up — 2026-12-07
 
 The [resource reference](../RESOURCE_BOUNDS.md#count-an-existing-composition)

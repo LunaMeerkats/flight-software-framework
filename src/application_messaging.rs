@@ -29,6 +29,11 @@ pub trait MessagingApplication<Topic, const MAX_PAYLOAD_BYTES: usize>: Applicati
     /// this serial callback. The context cannot receive another message or
     /// change lifecycle state.
     ///
+    /// An expected command rejection may be recorded as an application-defined
+    /// result or reply followed by `Ok(())`. A successful callback does not
+    /// imply command acceptance or successful reply publication. Returning an
+    /// error instead selects the terminal application-failure policy below.
+    ///
     /// # Errors
     ///
     /// Returns an application-defined error when cooperative message handling
@@ -165,7 +170,10 @@ impl<Topic: Copy + Eq, const MAX_PAYLOAD_BYTES: usize>
 pub enum MessageDispatchOutcome {
     /// The running application's inbox was empty; no callback ran.
     InboxEmpty,
-    /// Exactly one oldest message was presented and the callback succeeded.
+    /// Exactly one oldest message was presented and the callback returned `Ok`.
+    ///
+    /// The application may have recorded a negative command decision. This
+    /// outcome establishes neither command acceptance nor reply delivery.
     Dispatched,
 }
 
