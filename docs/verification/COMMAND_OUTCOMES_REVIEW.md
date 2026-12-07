@@ -147,3 +147,27 @@ not prove that all commands are validated before effects, that a negative reply
 is retained, or that every composition needs the same rejection policy. Hosts
 still choose finite storage, dispatch gates and retry/disposal decisions. No API
 stability, release readiness, operational suitability or qualification follows.
+
+## Published checkpoint
+
+Root and independent Codex complete source/document/diff review accept staged
+tree 8d487118e34691a967b49b835a3a59422ba3031b without outstanding findings.
+Independent review covers all thirteen changed files, raw check evidence,
+consumer source/output/metadata and the refreshed twelve rendered documents.
+The accepted binary patch equals the committed patch exactly. Implementation
+170388cb810781b473d8127e80734234723fbff2 is published by ordinary fast-forward
+push to origin/main; the working tree is clean at that checkpoint.
+
+Exact [push run 47829981743](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/47829981743),
+job 146666025363, passes all twenty configured steps. The logged checkout matches
+the implementation; 407 workspace tests, separate fourteen adapter/five sample
+tests, warnings-denied rustdoc, the executable and both whitespace checks pass.
+All 222 host-sample lines equal input. Raw metadata/log inspection and connector
+job/full-log inspection agree on the revision, counts and sample. Hosted tools,
+runner and image match input exactly; eighteen Python tests remain local only.
+Actual raw evidence and accepted/committed patches are in target/review-2026-12-08.
+
+This completion changes four evidence documents only. It receives separate
+document/diff acceptance and exact published-head hosted inspection; final tree,
+commit and hosted results remain in automation memory after those checks. No
+implementation or consumer-policy change remains. Stop after this increment.

@@ -19,9 +19,12 @@ tests, independent check/Clippy/run/metadata and exact source/stdout equality.
 Local Rust/Cargo 1.98.0/Python 3.14.5 remain separate from hosted 1.100.1.
 The pinned quality gate passes with unchanged body metrics, advisory signals and
 hotspots. Only dispatch rustdoc changes; source widths and existing expectations
-pass. Twelve changed documents pass rendered-content/structure inspection; all
-relative links, fragments and traceability references resolve. Publication and
-exact hosted evidence remain separate from these local results.
+pass. Twelve implementation documents pass rendered-content/structure inspection;
+all relative links, fragments and traceability references resolve. Published
+implementation 170388cb810781b473d8127e80734234723fbff2 passes exact
+CI 47829981743/job 146666025363: all twenty steps, 407 workspace tests, separate
+fourteen adapter/five sample tests and 222 sample lines equal input. Raw and
+connector inspections agree; hosted tools/runner/image match input.
 
 ## Current architecture
 
@@ -33,11 +36,13 @@ feedback gates without a new framework error classification or retry service.
 
 ## Work in progress
 
-The [command outcome guide](COMMAND_OUTCOMES.md), entry links and public dispatch
-rustdoc clarify existing policies. The [focused review](verification/COMMAND_OUTCOMES_REVIEW.md)
-records sources, actual commands and existing regression mappings. Local checks
-and root complete-diff review pass. Final independent acceptance and exact hosted
-inspection are recorded with publication before this increment is complete.
+No implementation remains. The [command outcome guide](COMMAND_OUTCOMES.md),
+entry links and public dispatch rustdoc clarify existing policies. The
+[focused review](verification/COMMAND_OUTCOMES_REVIEW.md) records sources, checks,
+regression mappings and root/independent Codex acceptance of tree
+8d487118e34691a967b49b835a3a59422ba3031b. Its implementation has exact hosted
+verification. This evidence completion receives separate document/diff and exact
+hosted inspection; final results remain in automation memory.
 
 ## Highest risks and uncertainties
 
@@ -62,6 +67,6 @@ before extending a runnable consumer or adding APIs; retain its finite bounds.
 
 2026-12-08. Selected command outcome/error-policy discoverability after source
 assessments found existing APIs sufficient and no command-consumer correctness
-defect. Preserved executable source and existing contracts; local and identical
-independent-consumer checks pass. Complete acceptance and publication are recorded
-separately. Stop after this one coherent guidance increment.
+defect. Preserved executable source and existing contracts; local, identical
+independent-consumer and exact implementation CI checks pass. Complete source/
+document/diff review accepts the bounded guidance. Stop after this one increment.
