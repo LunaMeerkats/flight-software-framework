@@ -1,5 +1,13 @@
 # Roadmap
 
+The 2026-12-07 documentation increment consolidates existing resource and setup
+ownership contracts in a [consumer reference](RESOURCE_BOUNDS.md), supporting
+RFF-LIB-REQ-001 under ADR-0025. It inventories reserved queues, per-call reports,
+inline values and host-owned retry/output state. The
+[focused review](verification/RESOURCE_BOUNDS_REVIEW.md) records evidence and
+limits. APIs, requirements and executable behavior remain unchanged; choose
+later capability work from concrete consumer friction.
+
 The 2026-12-06 increment selects RFF-LIB-REQ-031 revision 1 under
 [ADR-0057](adr/0057-finite-work-release.md). A finite host can release one due
 item and select the existing work_with_failure_event operation without mirroring

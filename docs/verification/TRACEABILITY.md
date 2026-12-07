@@ -1,5 +1,15 @@
 # Verification traceability
 
+## Consumer resource guidance — 2026-12-07
+
+The [resource guide](../RESOURCE_BOUNDS.md) supplements existing RFF-LIB-REQ-001
+resource/setup guidance without changing behavioral requirements. Source review
+covers reserved records/queues, inline payload/configuration, retained agendas,
+per-call reports and recovery wrappers. Existing regression tests retain their
+original domains. The [focused review](RESOURCE_BOUNDS_REVIEW.md) maps the claims
+to those tests, records actual checks and distinguishes capacity overflow and
+source inspection from allocator instrumentation or whole-process budgets.
+
 ## Stage 5 finite work release — 2026-12-06
 
 | Requirement | Evidence | Review |

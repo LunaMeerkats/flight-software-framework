@@ -1,56 +1,53 @@
-# Release finite work for explicit host composition
+# Explain consumer resource and setup ownership
 
 ## Objective and context
 
-Allow a finite serial host to select the existing work_with_failure_event
-operation without mirroring the schedule cursor or implementing event policy
-again. RFF-LIB-REQ-031 revision 1 precedes implementation. The existing finite
-execution methods hardcode ordinary work; PeriodicWork already separates release
-from execution. Compare host-built events and dedicated scheduled-event wrappers
-in ADR-0057 before selecting the smaller reusable release boundary.
+Provide one source-linked resource reference for a host that combines runtime,
+messaging, configuration, schedules and diagnostics. The quickstart explains its
+own small bounds, but cross-service retention and allocation rules are scattered.
+This completes existing RFF-LIB-REQ-001 resource guidance under ADR-0025 without
+changing behavior, requirements, APIs or the recorded regression evidence.
+
+Compare expanding the introductory quickstart, a separate resource reference and
+new allocation-control APIs. Select the separate reference: it supports larger
+compositions without burdening the first example. No demonstrated consumer needs
+a new buffer API, allocator abstraction or architectural decision.
 
 ## Acceptance and components
 
-- Add WorkSchedule::poll and WorkSchedulePollOutcome with Complete, Waiting and
-  Released. Reuse it in private run_next; preserve both owner contracts.
-- Add public-only schedule_release tests for timing, final release, mixed calls,
-  lifecycle rejection and both owners' diagnostic composition, event saturation,
-  original-record retry and healthy peers.
-- Record ADR-0057, repository-source assessment, guide and traceability. Check,
-  lint and test identical independent source; inspect metadata, bytes and SHA256.
-- Run the locked Cargo baseline, warnings-denied rustdoc, eighteen Python tests
-  and pinned report. Inspect CSVs, widths, links, rendered documents and diff;
-  obtain independent Codex review before committing and ordinary main push.
-- Inspect exact published-head hosted CI. Record actual results and limits.
+- Explain configured logical limits, setup reservation and operating storage for
+  each owner. Separate inline storage, retained allocation and caller-owned data.
+- Explain setup error ownership, broadcast report reservation before enqueue,
+  targeted publication, in-flight dispatch and host retry/output bounds.
+- Use existing source and tests; distinguish reviewed code from measured memory,
+  actual allocator failure and callback resource behavior. Recheck official Rust
+  reservation documentation and record its version and local treatment.
+- Link the guide from the documentation index and quickstart. Update source
+  provenance, traceability, roadmap, project state and a focused review.
+- Complete the locked Cargo baseline, warnings-denied rustdoc, Python tool tests
+  and pinned quality review. Check links, rendered documents and complete diff.
+  Obtain independent Codex review, commit and ordinary-push main, then inspect
+  exact published-revision hosted CI.
 
 ## Risks and safe stopping point
 
-Release consumes before host action. Retaining many released items can defeat
-an intended host resource bound; this consumer executes one item per turn and
-retains at most one rejected event. Event time is a separate post-failure clock
-observation, not the release time. Origins remain caller-scoped. No retry,
-dynamic agendas, concurrency or execution guarantee is introduced. If verification
-fails, remove only this run's incomplete implementation and preserve useful
-truthful decisions. Stop after this one coherent increment.
+Logical counts are not byte, stack, whole-process or duration budgets. User code
+includes callbacks, topic equality, validators, error values and writers. No
+allocation instrumentation or new executable example is justified by this edit.
+Keep prior tests and runnable recipes unchanged. If a claim cannot be established,
+remove or narrow it. Stop after this one reviewed documentation increment.
 
 ## Result
 
-Input main c828be19b446c2add1b5193690d7dcded354a09c is clean and matches
-fetched/live origin. Locked Cargo baseline (399 tests), eighteen tool tests,
-pinned report and whitespace pass on local Rust/Cargo 1.98.0/Python 3.14.5.
-Exact input hosted run 47343705775/job 145077798592 passes all twenty steps.
-The final locked baseline passes 407 Cargo tests, warnings-denied Clippy/rustdoc,
-eighteen tool tests, pinned report and whitespace. Eight focused and identical
-independent tests plus the complete guide fragment pass. Root and independent
-source/test review find no actionable defect. Width/link/rendered-document and
-CSV review pass as recorded in the
-[focused review](docs/verification/FINITE_WORK_RELEASE_REVIEW.md).
-Accepted implementation tree `2d7a8c80ff80c58758a3e9153db545dcf91f4b17`
-is published as `c145afd72b4a0d3dbce8862a328be9430f87ea44` by ordinary
-fast-forward. Exact hosted run 47583501432/job 145873113396 passes all twenty
-steps, 407 workspace tests, separate host checks and all 222 sample lines equal
-input. Tools/runner match input; actual image 20261129.326.1 differs from input
-20261123.321.1. Root and independent Codex accept the implementation and its
-evidence prose without findings. This source-preserving completion receives
-separate document/diff and exact hosted review; final results remain in
-automation memory. Stop after this one coherent increment.
+Input main fc3465c1f72e0c8edea5ebe461ca20f350d0784e is clean and matches
+refreshed origin/main. Exact input hosted run 47583861740/job 145874244488
+passes all twenty steps. Locked local baseline passes 407 Cargo/eighteen tool
+tests and pinned quality, with warnings-denied Clippy/rustdoc. Unchanged executable
+and tool fingerprints retain this baseline without repeating the same suites.
+Quickstart and composition each pass four focused and identical independent tests,
+check/Clippy/run/metadata and source/stdout equality. All eleven changed documents,
+1,146 relative paths, 114 fragments and source-width/diff review pass. Root and
+independent Codex find no actionable source/document defect; exact staged-tree
+acceptance and published-revision hosted inspection are the remaining steps.
+The [focused review](docs/verification/RESOURCE_BOUNDS_REVIEW.md) records actual
+commands, external package paths, source/test mapping and limitations.

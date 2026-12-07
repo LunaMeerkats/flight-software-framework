@@ -3,6 +3,19 @@
 Date: **2026-10-21**
 Status: **Complete: consumer/review and exact published checkpoint CI passed**
 
+## Resource inventory follow-up — 2026-12-07
+
+The [resource reference](../RESOURCE_BOUNDS.md#count-an-existing-composition)
+inventories the unchanged composition. `cargo test --locked --example composition`
+passes four tests and `cargo run --locked --example composition` retains the
+three-line stdout. The identical independent package at
+C:/Users/drrsm/AppData/Local/Temp/rff-composition-resources-0dd9f7f3a2fb414c982009629410e7c4
+passes locked offline check/Clippy/four tests/run. Exact bytes/SHA256/stdout and
+one-member, two-package metadata match; the actual
+[commands and evidence](RESOURCE_BOUNDS_REVIEW.md#commands-and-results) preserve
+these observations separately from the original checkpoint below. Logical
+record counts are source-reviewed inventory, not a measured byte or stack budget.
+
 ## Objective and input
 
 RFF-LIB-REQ-002 revision 1 enables a consumer to compose two independently

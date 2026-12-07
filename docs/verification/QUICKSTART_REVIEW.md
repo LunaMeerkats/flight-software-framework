@@ -3,6 +3,21 @@
 Date: **2026-10-20**
 Status: **Complete: local consumer/review and exact published checkpoint CI passed**
 
+## Resource guidance follow-up — 2026-12-07
+
+The getting-started guide links the cross-service
+[resource reference](../RESOURCE_BOUNDS.md). Quickstart source and behavior are
+unchanged. `cargo test --locked --example quickstart` passes four tests and
+`cargo run --locked --example quickstart` retains the seven-line stdout.
+The identical independent package at
+C:/Users/drrsm/AppData/Local/Temp/rff-quickstart-resources-11934031a8a349b68424f25f78ea25b2
+passes check/Clippy/four tests/run with locked offline resolution. Exact bytes,
+SHA256, stdout and independent metadata match as recorded with the actual
+[commands and evidence](RESOURCE_BOUNDS_REVIEW.md#commands-and-results).
+The 407-test unchanged-code baseline and eighteen Python tests pass. No new
+runtime or resource-measurement claim is introduced; original evidence below
+retains its exact historical scope.
+
 ## Objective, inputs and decisions
 
 RFF-LIB-REQ-001 revision 1 enables a first downstream developer to compose a

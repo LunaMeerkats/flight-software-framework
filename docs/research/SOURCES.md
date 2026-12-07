@@ -1,5 +1,32 @@
 # Research sources and provenance
 
+## SRC-RFF-RESOURCE-GUIDE — Consumer storage and setup ownership
+
+- Titles: Existing runtime, messaging, event, configuration and schedule contracts;
+  Rust standard-library Vec and VecDeque reservation documentation
+- Organisations: Rust Flight Framework, Daniel Smith; The Rust Project
+- Sources: [resource guide](../RESOURCE_BOUNDS.md),
+  [runtime](../../src/runtime.rs), [messaging](../../src/messaging.rs),
+  [messaging owner](../../src/messaging_runtime.rs),
+  [configuration](../../src/configuration.rs), [events](../../src/events.rs),
+  [finite schedule](../../src/scheduling.rs),
+  [periodic cursor](../../src/scheduling/periodic.rs),
+  [Vec::try_reserve_exact](https://doc.rust-lang.org/std/vec/struct.Vec.html#method.try_reserve_exact)
+  and [VecDeque::try_reserve_exact](https://doc.rust-lang.org/std/collections/struct.VecDeque.html#method.try_reserve_exact)
+- Version: repository input fc3465c1f72e0c8edea5ebe461ca20f350d0784e,
+  inspected 2026-12-07. Live Rust documentation identifies 1.100.1
+  (20ddd0171 2026-11-25); local executable evidence remains on 1.98.0.
+  Versioned 1.98.0 web pages were unavailable through the research tool;
+  existing dated reservation entries below remain historical evidence.
+- Informed: configured record limits differ from allocator capacity; reservation
+  can report overflow or allocator failure. Framework ownership and retention
+  differ among inline values, setup-reserved queues and per-call reports.
+- Local treatment: adopt a source-linked consumer reference under existing
+  RFF-LIB-REQ-001 / ADR-0025. Compare expanding the quickstart, a dedicated guide
+  and new allocation-control APIs; select the guide without changing behavior.
+  Reject whole-process budgets and allocation-free operation claims from queue
+  bounds. No new architecture, external source code or test machinery is adopted.
+
 ## SRC-RFF-FINITE-RELEASE — Existing schedule and work-reporting contracts
 
 - Titles: Finite scheduled work; messaging-owned scheduled work; host-owned

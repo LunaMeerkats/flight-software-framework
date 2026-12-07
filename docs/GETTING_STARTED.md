@@ -97,6 +97,10 @@ bounds, not a whole-process memory or callback-duration bound. Setup and
 publication reports may allocate; application code remains responsible for its
 own resource use.
 
+For a composition with more services, use the
+[resource and setup ownership guide](RESOURCE_BOUNDS.md) to inventory reserved
+queues, per-publication reports, inline configuration, schedules and host slots.
+
 Message construction rejects oversized payloads before publication. Callback
 validation rejects unsupported command bytes before changing output. A returned
 callback error makes that application terminal `Failed`, removes its in-flight
