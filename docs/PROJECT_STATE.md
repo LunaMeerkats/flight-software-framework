@@ -16,6 +16,10 @@ Exact input CI 47583861740/job 145874244488 passes all twenty configured steps.
 Quickstart and composition each pass four focused and identical independent
 tests, independent check/Clippy/run/metadata and exact source/stdout equality.
 Local Rust/Cargo 1.98.0/Python 3.14.5 remain separate from hosted 1.100.1.
+Published implementation 5f1088924c303e1cfeadb33355843b1542b26a64 passes exact
+CI 47771247800/job 146467992385: all twenty steps, 407 workspace tests, separate
+fourteen adapter/five sample tests and 222 sample lines equal input. Connector
+and raw checks agree; hosted tools/runner/image match input.
 
 ## Current architecture
 
@@ -30,7 +34,10 @@ slots need their own bounds. The reference describes existing ownership.
 No implementation remains. The [resource guide](RESOURCE_BOUNDS.md) and
 [focused review](verification/RESOURCE_BOUNDS_REVIEW.md) pass source, independent
 consumer, link, rendered-content and complete diff review without findings.
-Exact staged-tree acceptance and published-head hosted CI remain pending.
+Root and independent Codex accept implementation tree
+4b1d20039d96409a9d92c17b06c68a7717ffd208 and exact published CI without findings.
+This source-preserving evidence completion receives separate document/diff and
+exact hosted review; final results remain in automation memory.
 
 ## Highest risks and uncertainties
 
@@ -55,4 +62,5 @@ evidence; do not add wrappers, model machinery or documentation by symmetry.
 
 2026-12-07. Consolidated resource/setup contracts with an existing composition
 inventory and explicit evidence limits. Executable source, requirements and
-regression tests remain unchanged. Stop after final review and publication.
+regression tests remain unchanged. Published implementation passes all twenty
+exact hosted steps. Stop after this one documentation increment.

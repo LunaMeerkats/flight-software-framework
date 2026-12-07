@@ -3,6 +3,24 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Consumer resource guidance — 2026-12-07
+
+Documentation implementation 5f1088924c303e1cfeadb33355843b1542b26a64 passes exact
+[main push run 47771247800](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/47771247800),
+job 146467992385: all twenty steps, 407 workspace tests, separate fourteen adapter/
+five sample tests, warnings-denied rustdoc and both whitespace checks. The logged
+checkout matches; all 222 sample lines equal input. Connector metadata/full logs
+and raw inspection agree. Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0, Clippy 0.1.100,
+runner 2.338.2 and image 20261129.326.1 match input. Local tools remain separate.
+
+The [focused review](RESOURCE_BOUNDS_REVIEW.md) records source/test claim mapping,
+two identical independent binaries, exact commands/metadata/bytes/stdout and
+complete source/document acceptance. Executable/configuration fingerprints and
+the unchanged 71-file quality report match; eighteen Python tests remain local.
+No executable source, policy, workflow or waiver changes. This evidence
+completion receives separate document/diff and exact hosted review; final results
+remain in automation memory.
+
 ## Finite work release — 2026-12-06
 
 Implementation c145afd72b4a0d3dbce8862a328be9430f87ea44 passes exact

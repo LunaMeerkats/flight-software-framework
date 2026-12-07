@@ -45,9 +45,16 @@ passes all twenty steps. Locked local baseline passes 407 Cargo/eighteen tool
 tests and pinned quality, with warnings-denied Clippy/rustdoc. Unchanged executable
 and tool fingerprints retain this baseline without repeating the same suites.
 Quickstart and composition each pass four focused and identical independent tests,
-check/Clippy/run/metadata and source/stdout equality. All eleven changed documents,
-1,146 relative paths, 114 fragments and source-width/diff review pass. Root and
-independent Codex find no actionable source/document defect; exact staged-tree
-acceptance and published-revision hosted inspection are the remaining steps.
+check/Clippy/run/metadata and source/stdout equality. The implementation's eleven
+changed documents, 1,146 relative paths, 114 fragments and source-width/diff review
+pass. Root and independent Codex accept tree
+4b1d20039d96409a9d92c17b06c68a7717ffd208 without findings.
+It is committed as 5f1088924c303e1cfeadb33355843b1542b26a64 and pushed by
+ordinary fast-forward to origin/main; accepted/committed patches match exactly.
+Exact CI 47771247800/job 146467992385 passes all twenty steps, 407 workspace tests,
+separate fourteen adapter/five sample tests and 222 sample lines equal input.
+Connector and raw checks agree; hosted tools/runner/image match input. This source-preserving
+completion receives separate document/diff and exact hosted review, with final
+results retained in automation memory. Stop after this documentation increment.
 The [focused review](docs/verification/RESOURCE_BOUNDS_REVIEW.md) records actual
 commands, external package paths, source/test mapping and limitations.

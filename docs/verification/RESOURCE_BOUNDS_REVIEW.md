@@ -111,17 +111,35 @@ initial baseline/quality evidence is in its input directory.
 
 ## Final acceptance and limits
 
-All 1,146 relative paths, 114 Markdown fragments and 362 exact traceability
-test references resolve across 168 Markdown files. Eleven changed documents pass
+At implementation acceptance, all 1,146 relative paths, 114 Markdown fragments
+and 362 exact traceability test references resolve across 168 Markdown files.
+Eleven changed documents pass
 rendered-content/structure inspection: headings, tables, code, links and prose
 match, with no malformed/unclosed tags or replacement characters. This is not
 pixel QA. All 71 Rust fingerprints and four tool hashes match the input report;
 the aggregate source fingerprint is
 `ef0a1b878df1c3129109547bcc8cfe0d8f6db6293d0e36ea57c9029ec977eb99`.
 Executable/configuration diff is empty. Complete root and independent Codex
-source/document/diff review find no actionable defect. Exact staged-tree
-acceptance and publication evidence are recorded after the final prose review;
-hosted CI for this increment has not yet run.
+source/document/diff review find no actionable defect. Both accept staged tree
+`4b1d20039d96409a9d92c17b06c68a7717ffd208`, committed as
+`5f1088924c303e1cfeadb33355843b1542b26a64` and published by ordinary
+fast-forward to origin/main. Accepted and committed patches match byte-for-byte.
+
+Exact [implementation push run 47771247800](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/47771247800),
+job 146467992385, passes all twenty steps: 407 workspace tests, separate fourteen
+adapter/five sample tests, warnings-denied rustdoc and both whitespace checks.
+The logged checkout matches the implementation. All 222 sample lines equal
+input; connector full logs/job metadata and raw inspection agree. Hosted tools,
+runner and image match input exactly. Local Python checks remain separate.
+
+One unquoted PowerShell tree-display command failed because braces were parsed
+as shell syntax. The corrected `git rev-parse HEAD 'HEAD^{tree}'` returns the
+accepted tree; patch equality and both whitespace checks pass. This was a
+diagnostic-command correction, with no source or commit repair required.
+
+This source-preserving evidence completion receives separate document/diff and
+exact published-head hosted review. Final acceptance and CI results remain in
+automation memory; no implementation work or new consumer behavior remains.
 
 This reference introduces no allocation instrumentation. Impossible usize::MAX
 inputs exercise capacity overflow for nonzero-sized records, not an exhausted
