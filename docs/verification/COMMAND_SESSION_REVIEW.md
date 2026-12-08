@@ -4,6 +4,13 @@ Date: 2026-11-05 Australia/Sydney
 Scope: RFF-LIB-REQ-014 revision 1 and ADR-0039
 Status: Verified implementation checkpoint; complete Codex review and exact hosted pass
 
+## Actual file input follow-up — 2026-12-09
+
+RFF-LIB-REQ-014 revision 8 / ADR-0058 connects the existing reader/session to an
+optional file path. The [focused file review](COMMAND_FILE_REVIEW.md) records
+current source, actual files, identical independent verification and precise
+limits. Earlier scenarios and their historical evidence remain unchanged.
+
 ## Selection and input evidence
 
 Root Codex and independent consumer_assessment selected the missing executable

@@ -4,6 +4,15 @@
 - Date: 2026-11-05
 - Scope: Public-only executable consumer under RFF-LIB-REQ-014
 
+## Actual file input follow-up
+
+Decision recorded 2026-12-09 under revision 8. [ADR-0058](0058-command-file-input.md)
+selects an optional serial file driver using the existing reader, saved command,
+session and output presenters. No argument preserves this ADR's fixed scenario.
+The [file review](../verification/COMMAND_FILE_REVIEW.md) records actual file and
+identical independent-binary evidence; the original primitive retry contracts
+and earlier verification checkpoints retain their separate domains.
+
 ## Message-failure diagnostic follow-up
 
 Decision recorded on 2026-11-25 under RFF-LIB-REQ-014 revision 7.

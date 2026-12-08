@@ -11,6 +11,52 @@ cargo test --locked --example command_session
 cargo run --locked --example command_session
 ```
 
+With no argument, the executable runs the fixed scenario below. Pass one binary
+file path to run your own finite sequence of New requests instead.
+
+## Run New requests from a file
+
+From the framework checkout in PowerShell, create two records for values 3 and
+40, then run the file mode:
+
+```powershell
+$commandInput = Join-Path $env:TEMP ('rff-commands-' + [guid]::NewGuid().ToString('N') + '.bin')
+[System.IO.File]::WriteAllBytes($commandInput, [byte[]](1, 3, 1, 40))
+cargo run --locked --example command_session -- "$commandInput"
+if ($LASTEXITCODE -ne 0) { throw 'command file session failed' }
+```
+
+File records are exactly `[1, value]`, with any byte value. The host assigns
+operation IDs 1 and 2 for these records. This file grammar omits the ID used by
+the internal command frames described below. Extra arguments are rejected
+before opening the input; Retry and Cancel remain typed host decisions.
+
+The file driver finishes one record before reading another: stage the command,
+attempt admission, dispatch the producer, finish its result line, then dispatch
+and write both subscriber replies. Each command prints ingress, producer-turn,
+result, subscriber 0 and subscriber 1 lines. Successful results show
+`ReplyAccepted([true, true])`. The same two scope notices precede the output;
+normal EOF ends with `input complete: N commands; applications stopped` and an
+explicit writer flush. Empty input succeeds with zero commands.
+
+The first malformed record, truncated tail, exhausted issuer, read/write/flush
+error returned to the driver or unexpected turn ends the run. The host does not
+retry a returned error or resynchronize after bad framing. Reader and bounded
+presenter turns propagate `Interrupted` and `WouldBlock`; incidental formatted
+diagnostics use standard `Write::write_fmt`, whose default implementation can
+retry `Interrupted` internally. No total writer-call bound is claimed.
+Earlier commands and accepted output remain observable, and a writer may have
+accepted only a line prefix. Error paths add no cleanup callbacks: a failure
+before EOF drops the session without claiming application cleanup. A final
+output or flush error can occur after normal stop. The reusable reader and
+output primitives below retain their explicit retry capabilities.
+
+At most 255 commands complete. Checked IDs and immediate rejection bound reader
+calls to 512, including a rejected 256th complete record; clean EOF after 255
+records needs at most 511 calls. These bounds assume calls return. They establish
+neither deadlines nor process-memory limits. Observed EOF is not an atomic file
+snapshot, and flush does not prove physical delivery or durability.
+
 ## Follow the ownership
 
 One serial host owns the session issuer and selects every callback. Allocate one
@@ -235,7 +281,8 @@ stability, operational suitability or release readiness.
 
 ## Verify the identical independent binary
 
-From the framework checkout in PowerShell, stop after every command failure:
+Create the sample input file above first. From the framework checkout in
+PowerShell, stop after every command failure:
 
 ```powershell
 $framework = (Get-Location).Path
@@ -247,16 +294,21 @@ cargo check --manifest-path "$consumer/Cargo.toml" --locked --offline --all-targ
 cargo clippy --manifest-path "$consumer/Cargo.toml" --locked --offline --all-targets -- -D warnings
 cargo test --manifest-path "$consumer/Cargo.toml" --locked --offline
 cargo run --manifest-path "$consumer/Cargo.toml" --locked --offline
+cargo run --manifest-path "$consumer/Cargo.toml" --locked --offline -- "$commandInput"
 cargo metadata --manifest-path "$consumer/Cargo.toml" --locked --offline --format-version 1
 Get-FileHash -Algorithm SHA256 "$framework/examples/command_session.rs", "$consumer/src/main.rs"
 ```
 
 Inspect one independent workspace member, the binary and its sole framework path
 dependency, with no library dependencies. Compare exact source bytes and SHA256
-and compare the runnable output. Record the actual path/results in the
+and compare the default output and file-mode output using the same input file.
+Also exercise empty, malformed, truncated and exhausted-ID files in both
+binaries; compare accepted
+output prefixes and error outcomes. Record the actual path/results in the
 [focused review](verification/COMMAND_SESSION_REVIEW.md).
 [RFF-LIB-REQ-014 and RFF-LIB-REQ-015](REQUIREMENTS.md),
 [ADR-0039](adr/0039-runnable-command-session.md) and
-[ADR-0040](adr/0040-read-only-subscription-inspection.md) define the scope. The
+[ADR-0040](adr/0040-read-only-subscription-inspection.md) define the original
+scope; [ADR-0058](adr/0058-command-file-input.md) selects file-mode policy. The
 original [correlated-command consumer](CORRELATED_COMMANDS.md) retains its
 separate exact histories and evidence.

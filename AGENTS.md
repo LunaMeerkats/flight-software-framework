@@ -212,6 +212,9 @@ translate NASA C source.
   binary recipe verify the same source without importing historical test fixtures.
   One finite reader stages New requests in the saved command slot and pauses
   while it is occupied. Read, admission, dispatch and output use separate turns.
+  An optional binary file path selects a serial driver that finishes each
+  command's result and both replies before reading again. Normal EOF stops
+  applications and flushes; errors tear down without automatic retry.
   An opt-in producer turn composes message-failure reporting with one event
   FIFO slot, one rejected terminal producer event and one diagnostic output.
   Explicit retry, staging and writes preserve bounded ownership while healthy
@@ -521,6 +524,9 @@ When changing the command-session example or its guidance, run
 binary recipe in [its guide](docs/COMMAND_SESSION.md). Check, lint, test and run
 identical source; inspect metadata and compare exact bytes/SHA256. Record the
 actual package path/results in [the focused review](docs/verification/COMMAND_SESSION_REVIEW.md).
+Compare the unchanged default transcript and actual valid, empty, malformed,
+truncated and exhausted-ID files through both binaries. File mode fails on the
+first error; normal EOF stops all applications and explicitly flushes output.
 Keep existing callback/correlated consumer sources unchanged. Serial host turns
 gate on occupied local slots; command results, subscriber processing and host
 printing remain separate evidence, with no reliable transport or durability claim.

@@ -1,5 +1,15 @@
 # Roadmap
 
+The 2026-12-09 increment selects RFF-LIB-REQ-014 revision 8 under
+[ADR-0058](adr/0058-command-file-input.md). An optional file path connects the
+existing bounded New reader to separate command admission, dispatch and output
+turns. Finish one command's result and both replies before the next read; stop
+on error, and stop applications/flush on normal EOF. The original no-argument
+scenario remains a regression boundary. The
+[guide](COMMAND_SESSION.md) and [focused review](verification/COMMAND_FILE_REVIEW.md)
+record actual file and identical independent-binary evidence. No library API
+or transport is added.
+
 The 2026-12-08 documentation increment connects existing command outcome and
 error policies in a [consumer guide](COMMAND_OUTCOMES.md), under existing
 RFF-LIB-REQ-001 / ADR-0025. Enqueue, successful callback, mission decision and

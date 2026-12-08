@@ -593,6 +593,25 @@ Verify compact rendering at its supported field bounds and the identical
 independent binary. Runtime errors, event admission, subscriber handling
 and writer acceptance remain separate observations.
 
+Revision 8 supplement (2026-12-09). An optional single host file path shall
+select a serial driver using the existing two-byte New reader and saved command.
+No argument shall preserve the fixed scenario. Extra arguments shall fail before
+opening input. Each staged command shall be admitted and dispatched separately;
+its result and both subscriber outputs shall finish before the next record read.
+Empty input shall succeed. Normal EOF shall stop all applications and flush.
+The first invalid/truncated record, exhaustion, I/O error returned to the driver
+or unexpected turn shall terminate without host retries or undoing earlier
+effects. Incidental formatted diagnostics retain standard Write::write_fmt
+behavior, including its default internal Interrupted retry.
+
+Acceptance: preserve all existing histories/default output, test short reads and
+writes, ordered records, empty input, malformed/truncated tails, original errors,
+invalid progress, flush failure and the rejected 256th operation without ID wrap.
+Checked issuance and fail-fast framing shall bound reader calls to 512 assuming
+calls return. Run actual files through both identical independent and repository
+binaries, inspecting metadata, exact bytes/SHA256 and outputs. This adds no
+transport, total-memory/deadline guarantee, recovery or delivery claim.
+
 ### RFF-LIB-REQ-015 — Read-only subscription inspection
 
 Revision 1 (2026-11-06). A host shall be able to query whether a configured

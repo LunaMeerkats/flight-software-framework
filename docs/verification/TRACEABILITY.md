@@ -1,5 +1,17 @@
 # Verification traceability
 
+## Stage 5 actual command file input — 2026-12-09
+
+RFF-LIB-REQ-014 revision 8 and [ADR-0058](../adr/0058-command-file-input.md)
+define optional finite host file composition using existing reader/session/output
+boundaries. Evidence is recorded in the [focused review](COMMAND_FILE_REVIEW.md).
+
+| Contract | Verification | Evidence |
+| --- | --- | --- |
+| Argument and serial output policy | `file_arguments_accept_one_os_path_and_reject_extras`; `empty_file_finishes_without_a_command`; `file_records_finish_short_output_before_reading_the_next_record`; `file_records_preserve_short_read_prefixes` | 35 focused and identical independent tests pass; exact default stdout retained |
+| Failure ownership and finite intake | `file_rejects_bad_or_truncated_tails_after_retaining_earlier_observations`; `file_returns_original_read_errors_without_retrying_or_issuing_a_command`; `file_rejects_overreported_input_before_any_command_effect`; `file_exhaustion_stops_at_the_256th_record_without_reading_another` | Original cause identities, earlier effects, unread record 257 and 512 read calls verified |
+| Output errors and guarded turns | `file_presenter_error_preserves_original_cause_and_leaves_later_input_unread`; `file_flush_error_returns_original_cause_after_complete_output`; `file_command_retains_rejected_admission_and_detects_an_occupied_result` | Actual valid/empty/malformed/truncated/maximum/exhausted files and CLI errors agree across both binaries; 418-test locked baseline passes |
+
 ## Command outcome guidance — 2026-12-08
 
 The [command outcome guide](../COMMAND_OUTCOMES.md) supports existing

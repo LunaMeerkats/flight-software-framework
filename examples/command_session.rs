@@ -9,7 +9,9 @@
 use std::cell::Cell;
 use std::convert::Infallible;
 use std::error::Error;
+use std::ffi::OsString;
 use std::fmt;
+use std::fs::File;
 use std::io::{self, Cursor, Read, Write};
 use std::num::NonZeroU8;
 use std::time::Duration;
@@ -692,10 +694,26 @@ fn start_session(
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    run_session(&mut io::stdout().lock())
+    let path = input_path(std::env::args_os().skip(1))?;
+    let mut output = io::stdout().lock();
+    match path {
+        None => run_session(&mut output),
+        Some(path) => run_input_session(File::open(path)?, &mut output).map(|_| ()),
+    }
 }
 
-fn run_session(output: &mut impl Write) -> Result<(), Box<dyn Error>> {
+fn input_path(mut arguments: impl Iterator<Item = OsString>) -> io::Result<Option<OsString>> {
+    let path = arguments.next();
+    if arguments.next().is_some() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "usage: command_session [new-request-file]",
+        ));
+    }
+    Ok(path)
+}
+
+fn write_scope(output: &mut impl Write) -> io::Result<()> {
     writeln!(
         output,
         "Experimental host session; not flight-qualified or safety-certified."
@@ -704,6 +722,90 @@ fn run_session(output: &mut impl Write) -> Result<(), Box<dyn Error>> {
         output,
         "No NASA affiliation, demonstrated TRL, operational suitability or compatibility."
     )?;
+    Ok(())
+}
+
+// This one-shot driver abandons its local session on error. Earlier callback
+// effects and accepted output prefixes remain; it does not retry or undo them.
+fn run_input_session(reader: impl Read, output: &mut impl Write) -> Result<usize, Box<dyn Error>> {
+    let slots = HostSlots::default();
+    let mut session = Session::new(&slots)?;
+    let mut input = NewInput::new(reader);
+    let mut completed = 0;
+    write_scope(output)?;
+    loop {
+        match input.read_turn(&mut session)? {
+            ReadTurn::Partial => {}
+            ReadTurn::Staged => {
+                run_input_command(&mut session, &mut input.pending, output)?;
+                completed += 1;
+            }
+            ReadTurn::End => break,
+            ReadTurn::Rejected(error) => return Err(error.into()),
+            ReadTurn::SlotOccupied => {
+                return Err(io::Error::other("input command still occupied before read").into());
+            }
+        }
+    }
+    for application in [
+        session.producer,
+        session.subscribers[1],
+        session.subscribers[0],
+    ] {
+        if session.owner.stop(application)?.discarded_deliveries() != 0 {
+            return Err(io::Error::other("unexpected queued delivery at input shutdown").into());
+        }
+    }
+    writeln!(
+        output,
+        "input complete: {completed} commands; applications stopped"
+    )?;
+    output.flush()?;
+    Ok(completed)
+}
+
+fn run_input_command(
+    session: &mut Session<'_>,
+    pending: &mut Option<Command>,
+    output: &mut impl Write,
+) -> Result<(), Box<dyn Error>> {
+    let Some(command @ Command::New { id, value }) = *pending else {
+        return Err(io::Error::other("missing staged New command").into());
+    };
+    if session.admit_pending(pending)? != Some(DeliveryStatus::Delivered) {
+        return Err(io::Error::other("input command was not admitted").into());
+    }
+    writeln!(output, "ingress {command:?}: Delivered")?;
+    let dispatched = HostTurn::Dispatch(MessageDispatchOutcome::Dispatched);
+    let turn = session.producer_turn()?;
+    let expected = CommandResult {
+        command,
+        effect: CommandEffect::ReplyAccepted([true; 2]),
+    };
+    if turn != dispatched || session.slots.result.get() != Some(expected) {
+        return Err(io::Error::other("unexpected input command result").into());
+    }
+    writeln!(output, "producer turn: {turn:?}")?;
+    observe_result(session.slots, output)?;
+    for subscriber in [Subscriber::First, Subscriber::Second] {
+        let index = subscriber as usize;
+        if session.subscriber_turn(subscriber)? != dispatched
+            || session.slots.outputs[index].get() != Some(Reply { id, value })
+        {
+            return Err(io::Error::other("unexpected input subscriber reply").into());
+        }
+        SlotOutput::new(
+            &session.slots.outputs[index],
+            output,
+            format_args!("subscriber {index}"),
+        )?
+        .finish()?;
+    }
+    Ok(())
+}
+
+fn run_session(output: &mut impl Write) -> Result<(), Box<dyn Error>> {
+    write_scope(output)?;
     let slots = HostSlots::default();
     let mut session = Session::new(&slots)?;
     let older = session.new_command(3)?;
@@ -999,6 +1101,124 @@ mod tests {
         }
     }
 
+    struct ByteInput<'a> {
+        remaining: &'a [u8],
+        reads: usize,
+    }
+
+    impl Read for ByteInput<'_> {
+        fn read(&mut self, suffix: &mut [u8]) -> io::Result<usize> {
+            self.reads += 1;
+            let Some((&byte, rest)) = self.remaining.split_first() else {
+                return Ok(0);
+            };
+            suffix[0] = byte;
+            self.remaining = rest;
+            Ok(1)
+        }
+    }
+
+    struct ObservedInput<'a> {
+        bytes: Cursor<&'a [u8]>,
+        output_lines: &'a Cell<usize>,
+    }
+
+    impl Read for ObservedInput<'_> {
+        fn read(&mut self, suffix: &mut [u8]) -> io::Result<usize> {
+            let finished = self.bytes.position() as usize / 2;
+            assert_eq!(self.output_lines.get(), 2 + finished * 5);
+            self.bytes.read(suffix)
+        }
+    }
+
+    struct ShortOutput<'a> {
+        accepted: Vec<u8>,
+        lines: &'a Cell<usize>,
+        flushes: usize,
+    }
+
+    impl Write for ShortOutput<'_> {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            let count = bytes.len().min(3);
+            self.accepted.extend_from_slice(&bytes[..count]);
+            let lines = bytes[..count].iter().filter(|&&byte| byte == b'\n').count();
+            self.lines.set(self.lines.get() + lines);
+            Ok(count)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            self.flushes += 1;
+            Ok(())
+        }
+    }
+
+    #[derive(Debug)]
+    struct InputFailure(u8);
+
+    impl fmt::Display for InputFailure {
+        fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            write!(formatter, "original file I/O failure {}", self.0)
+        }
+    }
+
+    impl Error for InputFailure {}
+
+    struct FailedInput {
+        error: Option<io::Error>,
+        reads: usize,
+    }
+
+    impl Read for FailedInput {
+        fn read(&mut self, suffix: &mut [u8]) -> io::Result<usize> {
+            self.reads += 1;
+            if self.reads == 1 {
+                suffix[0] = 1;
+                return Ok(1);
+            }
+            Err(self.error.take().expect("driver must stop after error"))
+        }
+    }
+
+    struct FailedOutput {
+        accepted: Vec<u8>,
+        remaining: usize,
+        error: Option<io::Error>,
+    }
+
+    impl Write for FailedOutput {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            if self.remaining == 0 {
+                return Err(self.error.take().expect("driver must stop after error"));
+            }
+            let count = bytes.len().min(self.remaining);
+            self.remaining -= count;
+            self.accepted.extend_from_slice(&bytes[..count]);
+            Ok(count)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            panic!("driver must not flush after a write error")
+        }
+    }
+
+    struct FailedFlush {
+        accepted: Vec<u8>,
+        error: Option<io::Error>,
+        flushes: usize,
+    }
+
+    impl Write for FailedFlush {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.accepted.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            self.flushes += 1;
+            Err(self.error.take().expect("driver must not retry flush"))
+        }
+    }
+
     #[derive(Default)]
     struct ScriptedWriter {
         calls: usize,
@@ -1048,6 +1268,249 @@ mod tests {
             Ok(HostTurn::Dispatch(MessageDispatchOutcome::Dispatched))
         );
         session.slots.outputs[subscriber as usize].take().unwrap()
+    }
+
+    fn original_io_error(kind: io::ErrorKind) -> (io::Error, *const InputFailure) {
+        let cause = Box::new(InputFailure(7));
+        let identity = &*cause as *const InputFailure;
+        let cause: Box<dyn Error + Send + Sync> = cause;
+        (io::Error::new(kind, cause), identity)
+    }
+
+    fn assert_original_io_error(
+        error: Box<dyn Error>,
+        kind: io::ErrorKind,
+        identity: *const InputFailure,
+    ) {
+        let error = error.downcast::<io::Error>().unwrap();
+        assert_eq!(error.kind(), kind);
+        let cause = error
+            .get_ref()
+            .unwrap()
+            .downcast_ref::<InputFailure>()
+            .unwrap();
+        assert_eq!(cause as *const InputFailure, identity);
+        assert_eq!(cause.0, 7);
+    }
+
+    fn input_banner() -> String {
+        expected_transcript()[..2].join("\n") + "\n"
+    }
+
+    fn expected_input_lines() -> [&'static str; 13] {
+        [
+            "Experimental host session; not flight-qualified or safety-certified.",
+            "No NASA affiliation, demonstrated TRL, operational suitability or compatibility.",
+            "ingress New { id: OperationId(1), value: 3 }: Delivered",
+            "producer turn: Dispatch(Dispatched)",
+            FIRST_RESULT_LINE,
+            "subscriber 0: Reply { id: OperationId(1), value: 3 }",
+            "subscriber 1: Reply { id: OperationId(1), value: 3 }",
+            "ingress New { id: OperationId(2), value: 40 }: Delivered",
+            "producer turn: Dispatch(Dispatched)",
+            concat!(
+                "result: CommandResult { command: New { id: OperationId(2), value: 40 }, ",
+                "effect: ReplyAccepted([true, true]) }"
+            ),
+            "subscriber 0: Reply { id: OperationId(2), value: 40 }",
+            "subscriber 1: Reply { id: OperationId(2), value: 40 }",
+            "input complete: 2 commands; applications stopped",
+        ]
+    }
+
+    #[test]
+    fn file_arguments_accept_one_os_path_and_reject_extras() {
+        assert_eq!(input_path(std::iter::empty()).unwrap(), None);
+        let path = OsString::from("requests with spaces.bin");
+        assert_eq!(input_path([path.clone()].into_iter()).unwrap(), Some(path));
+        let error = input_path(["missing.bin".into(), "extra".into()].into_iter()).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+    }
+
+    #[test]
+    fn empty_file_finishes_without_a_command() {
+        let mut output = Vec::new();
+        assert_eq!(run_input_session(io::empty(), &mut output).unwrap(), 0);
+        let expected = input_banner() + "input complete: 0 commands; applications stopped\n";
+        assert_eq!(output, expected.as_bytes());
+    }
+
+    #[test]
+    fn file_records_finish_short_output_before_reading_the_next_record() {
+        let lines = Cell::new(0);
+        let mut input = ObservedInput {
+            bytes: Cursor::new([1, 3, 1, 40].as_slice()),
+            output_lines: &lines,
+        };
+        let mut output = ShortOutput {
+            accepted: Vec::new(),
+            lines: &lines,
+            flushes: 0,
+        };
+        assert_eq!(run_input_session(&mut input, &mut output).unwrap(), 2);
+        assert_eq!(input.bytes.position(), 4);
+        assert_eq!(output.flushes, 1);
+        assert_eq!(lines.get(), 13);
+        let expected = expected_input_lines().join("\n") + "\n";
+        assert_eq!(output.accepted, expected.as_bytes());
+    }
+
+    #[test]
+    fn file_records_preserve_short_read_prefixes() {
+        let mut input = ByteInput {
+            remaining: &[1, 3, 1, 40],
+            reads: 0,
+        };
+        let mut output = Vec::new();
+        assert_eq!(run_input_session(&mut input, &mut output).unwrap(), 2);
+        assert_eq!(input.reads, 5);
+        assert_eq!(input.remaining, &[]);
+        assert_eq!(
+            output,
+            (expected_input_lines().join("\n") + "\n").as_bytes()
+        );
+    }
+
+    #[test]
+    fn file_rejects_bad_or_truncated_tails_after_retaining_earlier_observations() {
+        let mut malformed = Cursor::new([1, 3, 9, 4, 1, 40]);
+        let mut output = Vec::new();
+        let error = run_input_session(&mut malformed, &mut output).unwrap_err();
+        assert_eq!(
+            *error.downcast::<SessionError>().unwrap(),
+            SessionError::InvalidFrame
+        );
+        assert_eq!(malformed.position(), 4);
+        let earlier = expected_input_lines()[..7].join("\n") + "\n";
+        assert_eq!(output, earlier.as_bytes());
+
+        let mut truncated = Cursor::new([1, 3, 1]);
+        output.clear();
+        let error = run_input_session(&mut truncated, &mut output).unwrap_err();
+        assert_eq!(
+            error.downcast::<io::Error>().unwrap().kind(),
+            io::ErrorKind::UnexpectedEof
+        );
+        assert_eq!(truncated.position(), 3);
+        assert_eq!(output, earlier.as_bytes());
+    }
+
+    #[test]
+    fn file_returns_original_read_errors_without_retrying_or_issuing_a_command() {
+        for kind in [
+            io::ErrorKind::Interrupted,
+            io::ErrorKind::WouldBlock,
+            io::ErrorKind::Other,
+        ] {
+            let (error, identity) = original_io_error(kind);
+            let mut input = FailedInput {
+                error: Some(error),
+                reads: 0,
+            };
+            let mut output = Vec::new();
+            let error = run_input_session(&mut input, &mut output).unwrap_err();
+            assert_original_io_error(error, kind, identity);
+            assert_eq!(input.reads, 2);
+            assert_eq!(output, input_banner().as_bytes());
+        }
+    }
+
+    #[test]
+    fn file_rejects_overreported_input_before_any_command_effect() {
+        let mut output = Vec::new();
+        let error = run_input_session(OverreportingReader, &mut output).unwrap_err();
+        assert_eq!(
+            error.downcast::<io::Error>().unwrap().kind(),
+            io::ErrorKind::InvalidData
+        );
+        assert_eq!(output, input_banner().as_bytes());
+    }
+
+    #[test]
+    fn file_exhaustion_stops_at_the_256th_record_without_reading_another() {
+        let bytes = [1, 9].repeat(257);
+        let mut input = ByteInput {
+            remaining: &bytes,
+            reads: 0,
+        };
+        let mut output = Vec::new();
+        let error = run_input_session(&mut input, &mut output).unwrap_err();
+        assert_eq!(
+            *error.downcast::<SessionError>().unwrap(),
+            SessionError::IdsExhausted
+        );
+        assert_eq!(input.reads, 512);
+        assert_eq!(input.remaining, &[1, 9]);
+        let output = String::from_utf8(output).unwrap();
+        assert_eq!(output.matches("ingress New").count(), 255);
+        assert!(output.ends_with("subscriber 1: Reply { id: OperationId(255), value: 9 }\n"));
+        assert!(!output.contains("input complete:"));
+    }
+
+    #[test]
+    fn file_presenter_error_preserves_original_cause_and_leaves_later_input_unread() {
+        let before_result = expected_input_lines()[..4].join("\n") + "\n";
+        for kind in [
+            io::ErrorKind::Interrupted,
+            io::ErrorKind::WouldBlock,
+            io::ErrorKind::Other,
+        ] {
+            let (error, identity) = original_io_error(kind);
+            let mut output = FailedOutput {
+                accepted: Vec::new(),
+                remaining: before_result.len() + 7,
+                error: Some(error),
+            };
+            let mut input = Cursor::new([1, 3, 1, 40]);
+            let error = run_input_session(&mut input, &mut output).unwrap_err();
+            assert_original_io_error(error, kind, identity);
+            assert_eq!(input.position(), 2);
+            assert_eq!(
+                output.accepted,
+                (before_result.clone() + "result:").as_bytes()
+            );
+        }
+    }
+
+    #[test]
+    fn file_flush_error_returns_original_cause_after_complete_output() {
+        let (error, identity) = original_io_error(io::ErrorKind::Other);
+        let mut output = FailedFlush {
+            accepted: Vec::new(),
+            error: Some(error),
+            flushes: 0,
+        };
+        let error = run_input_session(Cursor::new([1, 3, 1, 40]), &mut output).unwrap_err();
+        assert_original_io_error(error, io::ErrorKind::Other, identity);
+        assert_eq!(output.flushes, 1);
+        assert_eq!(
+            output.accepted,
+            (expected_input_lines().join("\n") + "\n").as_bytes()
+        );
+    }
+
+    #[test]
+    fn file_command_retains_rejected_admission_and_detects_an_occupied_result() {
+        let slots = HostSlots::default();
+        let mut session = Session::new(&slots).unwrap();
+        let command = session.new_command(3).unwrap();
+        let mut pending = Some(command);
+        session.owner.stop(session.producer).unwrap();
+        let mut output = Vec::new();
+        assert!(run_input_command(&mut session, &mut pending, &mut output).is_err());
+        assert_eq!(pending, Some(command));
+        assert!(output.is_empty());
+        session.owner.restart(session.producer).unwrap();
+        let earlier = CommandResult {
+            command,
+            effect: CommandEffect::NoMatch,
+        };
+        slots.result.set(Some(earlier));
+        assert!(run_input_command(&mut session, &mut pending, &mut output).is_err());
+        assert_eq!(pending, None);
+        assert_eq!(slots.result.get(), Some(earlier));
+        assert_eq!(session.owner.pending(session.producer), Ok(1));
+        assert_eq!(String::from_utf8(output).unwrap().lines().count(), 1);
     }
 
     #[test]

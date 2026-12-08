@@ -1,5 +1,31 @@
 # Research sources and provenance
 
+## SRC-RFF-COMMAND-FILE — Actual host command input
+
+- Titles: Existing command reader/session and output contracts; Rust standard
+  library File, Read, Write and args_os documentation
+- Organisations: Rust Flight Framework; The Rust Project
+- Sources: [command consumer](../../examples/command_session.rs),
+  [ADR-0039](../adr/0039-runnable-command-session.md),
+  <https://doc.rust-lang.org/std/fs/struct.File.html>,
+  <https://doc.rust-lang.org/std/io/trait.Read.html>,
+  <https://doc.rust-lang.org/std/io/trait.Write.html> and
+  <https://doc.rust-lang.org/std/env/fn.args_os.html>
+- Version: repository input a6c955f3685d69f074c19619137717efa62ff205;
+  official web documentation displays Rust 1.100.1, accessed 2026-12-09.
+  Local verification uses 1.98.0; these are distinct executions/sources.
+- Informed: file opening is read-only; reads can be short, return zero or fail;
+  writes can accept a prefix, and explicit flush has its own error boundary.
+  Default write_fmt uses write_all, whose internal Interrupted retry differs
+  from the reader and bounded presenter's direct calls.
+  OS-string arguments avoid requiring Unicode path conversion. File drop is
+  not independent cleanup/durability evidence.
+- Local treatment: adopt existing bounded reader/presenter primitives in an
+  optional serial file driver under ADR-0058 / RFF-LIB-REQ-014 revision 8.
+  Select immediate error return rather than retries, resynchronization or new
+  transport APIs. Keep original errors and earlier observable effects. No code
+  is reused; finite IDs and reader-call limits are local consumer policies.
+
 ## SRC-RFF-COMMAND-OUTCOMES — Command decisions and callback failure
 
 - Sources: [message callback contract](../../src/application_messaging.rs),

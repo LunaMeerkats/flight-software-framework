@@ -12,7 +12,7 @@
 - [Apply configuration during message handling](MESSAGE_CONFIGURATION.md) using the policy active at dispatch.
 - [Request configuration from a command](CONFIGURATION_COMMANDS.md) and activate it on an explicit host turn.
 - [Check a request's expected snapshot](CONDITIONAL_CONFIGURATION.md) before host activation and retain explicit conflicts.
-- [Run a command session](COMMAND_SESSION.md) with framed input, reply routing, host output and returned-callback diagnostics.
+- [Run a command session](COMMAND_SESSION.md) from a binary input file or the fixed scenario, with reply routing, host output and returned-callback diagnostics.
 - [Retry selected subscribers](SELECTIVE_PUBLICATION.md), [send replies from a callback](CALLBACK_PUBLICATION.md), or [correlate retries and cancellations](CORRELATED_COMMANDS.md).
 
 ## Schedule and observe work
