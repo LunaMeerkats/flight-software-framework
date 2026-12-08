@@ -43,6 +43,7 @@ cargo test --locked --example command_session
 cargo run --locked --example command_session
 python -m unittest discover -s tools/tests -v
 python tools/code_quality.py --history-ref a6c955f3685d69f074c19619137717efa62ff205 --output target/review-2026-12-09/final-quality --check
+python tools/code_quality.py --output target/code-quality --check
 git diff --check
 ```
 
@@ -121,8 +122,30 @@ expectations. All 1,199 relative paths, 118 fragments and 373 exact test referen
 resolve across 172 Markdown files. All thirteen changed documents pass rendered
 content/structure inspection: prose, headings, code, links and tables agree without
 malformed nesting or replacement characters. This is not browser pixel QA.
-Final staged-tree acceptance and publication receive separate exact inspection.
-No hosted pass for the new implementation is claimed by these local results.
+Root and independent Codex accept implementation tree
+9c5e5043dd7b3a734dc7b5d7ce96504e1d34694d without unresolved findings.
+Accepted and committed binary patches match exactly. Ordinary fast-forward push
+publishes 6f8176557113e1ecf493272ae072fc120ef66969; that checkpoint is clean.
+
+Exact [push run 48159827879](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/48159827879),
+job 147809045967, passes all twenty steps: 418 workspace tests, separate fourteen
+adapter/five sample tests, warnings-denied rustdoc, sample execution and both
+whitespace checks. The logged checkout matches. All 222 combined-sample lines
+equal input. Connector job/full-log inspection agrees with raw metadata/logs on
+the revision, test count and sample. Hosted Rust/Cargo 1.100.1, rustfmt 1.11.0,
+Clippy 0.1.100, runner 2.338.2 and image 20261129.326.1 match input. Python checks
+remain local only; no workflow change is introduced.
+
+The exact default guide quality command also passes at the implementation head.
+Its function/expression CSV bytes equal the fixed-history report. Current-history
+command-session touches increase eight to nine and attention 80 to 90; other
+hotspot leaders/maxima are unchanged. This is expected provenance, not increased
+source complexity. Both reports retain identical source/tool fingerprints.
+
+This five-document completion preserves executable/tool/configuration source and
+receives separate rendered-document/diff acceptance and exact published-head CI
+inspection. Final commit/result remains in automation memory after those checks.
+No implementation work remains. Stop after this one consumer increment.
 
 ## Limits
 

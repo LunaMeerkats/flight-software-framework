@@ -8,7 +8,11 @@ on error, and stop applications/flush on normal EOF. The original no-argument
 scenario remains a regression boundary. The
 [guide](COMMAND_SESSION.md) and [focused review](verification/COMMAND_FILE_REVIEW.md)
 record actual file and identical independent-binary evidence. No library API
-or transport is added.
+or transport is added. Thirty-five focused/identical independent tests and the
+418-test locked local baseline pass. Root/independent Codex review accepts the
+complete implementation. Published 6f8176557113e1ecf493272ae072fc120ef66969 passes
+exact hosted run 48159827879, all twenty configured steps, with unchanged
+222-line sample output. Later evidence prose receives separate exact checks.
 
 The 2026-12-08 documentation increment connects existing command outcome and
 error policies in a [consumer guide](COMMAND_OUTCOMES.md), under existing

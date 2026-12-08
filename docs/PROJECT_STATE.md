@@ -20,8 +20,13 @@ tests and identical independent check/Clippy/test/run/metadata pass. Actual vali
 empty, malformed, truncated, maximum and exhausted files agree across binaries;
 the 65-line default stdout is unchanged. Eighteen tool tests and final pinned
 quality pass. Whole-tree widths, three unchanged expectations, links/testrefs and
-thirteen rendered documents pass. Root/independent source review finds no design
-defect. Final staged-tree acceptance and new exact hosted verification are pending.
+thirteen rendered documents pass. Root/independent review accepts implementation
+tree 9c5e5043dd7b3a734dc7b5d7ce96504e1d34694d. Published implementation
+6f8176557113e1ecf493272ae072fc120ef66969 passes exact CI 48159827879 /
+job 147809045967, all twenty steps, 418 workspace and separate fourteen adapter/
+five sample tests; all 222 sample lines equal input. Connector/raw inspection
+agrees; hosted toolchain/runner/image match input. Default quality also passes
+at the implementation head with identical function/expression measurements.
 
 ## Current architecture
 
@@ -36,7 +41,9 @@ no host retry after a returned error. Standard formatting keeps its own behavior
 Implementation and local verification are complete. The
 [guide](COMMAND_SESSION.md), [decision](adr/0058-command-file-input.md) and
 [focused review](verification/COMMAND_FILE_REVIEW.md) record bounds, error policy
-and actual evidence. Final staged-tree acceptance and publication are pending.
+and actual evidence. No implementation remains. This five-document evidence
+completion receives separate review and exact published-head CI inspection;
+final commit/result remains in automation memory.
 
 ## Highest risks and uncertainties
 
@@ -61,5 +68,5 @@ protocol machinery or automatic recovery.
 
 2026-12-09. Selected optional finite file input, reusing the existing command
 reader/session/output boundaries. Local and identical independent checks pass;
-source/evidence review finds no design defect. Final staged-tree acceptance and
-exact published-revision CI remain in progress.
+root/independent acceptance and exact implementation CI pass. Stop after this
+one coherent increment; the evidence completion retains its own exact checks.
