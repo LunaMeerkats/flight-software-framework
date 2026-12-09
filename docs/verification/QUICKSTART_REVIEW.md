@@ -265,3 +265,12 @@ Hosted Rust/Cargo 1.99.1, rustfmt 1.10.0-stable, Clippy 0.1.99 and runner
 2.338.2 match input. The Windows image advances from `20261030.294.1` to
 `20261103.298.1`. The record revision receives its own document and hosted
 checks. The Cargo inputs match the implementation revision.
+
+
+## Supported compiler follow-up — 2026-12-10
+
+The setup guide now declares the conservative Rust 1.98 support floor under
+ADR-0059. The [compiler review](RUST_SUPPORT_REVIEW.md) records four focused
+and four identical independent tests plus locked offline check/Clippy/run,
+exact source/stdout hashes, metadata and the actual temporary package path.
+The quickstart source, four behaviors and seven output lines are unchanged.

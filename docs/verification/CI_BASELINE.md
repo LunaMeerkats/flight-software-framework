@@ -3,6 +3,17 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Supported compiler amendment — 2026-12-10
+
+[ADR-0059](../adr/0059-supported-rust-floor.md) supplements the original
+single-job contract below. Stable retains its exact job name and commands.
+A separate Rust 1.98.0 Windows job records checkout/compiler/Cargo and runs
+locked all-target/all-feature check, workspace tests and warnings-denied
+rustdoc. Both independent jobs must pass. Formatting/Clippy stay on stable;
+permissions, checkout pin, event revision and twenty-minute timeouts remain.
+The [focused review](RUST_SUPPORT_REVIEW.md) records actual results and limits.
+Historical single-job/no-MSRV observations below retain their original scope.
+
 ## Command file input — 2026-12-09
 
 Implementation 6f8176557113e1ecf493272ae072fc120ef66969 passes exact

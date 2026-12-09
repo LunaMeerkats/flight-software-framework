@@ -6,7 +6,7 @@ The library is experimental, with a provisional API. Use it for host development
 
 ## Run the quickstart
 
-Install Git and [stable Rust](https://doc.rust-lang.org/book/ch01-01-installation.html). Clone the project and run the example.
+Install Git and [Rust 1.98 or newer](https://doc.rust-lang.org/book/ch01-01-installation.html); current stable is recommended. The [compiler support policy](docs/adr/0059-supported-rust-floor.md) covers 1.98.0 and current stable on Windows. Clone the project and run the example.
 
 ```text
 git clone https://github.com/LunaMeerkats/flight-software-framework.git

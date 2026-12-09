@@ -59,3 +59,35 @@ jobs:
         run: git show --format= --check --diff-merges=first-parent HEAD
       - name: Check working tree whitespace
         run: git diff --check
+
+  minimum-rust:
+    name: Rust 1.98 on Windows
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RUSTUP_TOOLCHAIN: 1.98.0
+      RUSTDOCFLAGS: -D warnings
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Check out the event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install supported Rust floor
+        run: rustup toolchain install 1.98.0 --profile minimal --no-self-update
+      - name: Record checkout
+        run: git rev-parse HEAD
+      - name: Record compiler
+        run: rustc --version --verbose
+      - name: Record Cargo
+        run: cargo --version
+      - name: Check all targets and features
+        run: cargo check --locked --workspace --all-targets --all-features
+      - name: Test workspace
+        run: cargo test --locked --workspace --all-features
+      - name: Build documentation with warnings denied
+        run: cargo doc --locked --workspace --all-features --no-deps

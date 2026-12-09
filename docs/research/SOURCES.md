@@ -1,5 +1,26 @@
 # Research sources and provenance
 
+## SRC-CARGO-RUST-SUPPORT — Declared compiler support and verification
+
+- Titles: The Cargo Book, Rust Version and Continuous Integration; The rustup
+  book, Overrides; GitHub Actions, Using jobs in a workflow
+- Organisations: The Rust Project; GitHub
+- Sources: <https://doc.rust-lang.org/cargo/reference/rust-version.html>,
+  <https://doc.rust-lang.org/cargo/guide/continuous-integration.html>,
+  <https://rust-lang.github.io/rustup/overrides.html> and
+  <https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs>
+- Version/access: living official documentation, accessed 2026-12-10 Australia/
+  Sydney; package input d6999d1a0891664c5bf844a55b276513befd7e88.
+- Informed: rust-version communicates a supported compiler and Cargo diagnostics;
+  it is not a proof of compilation. Support needs automated verification across
+  package targets. Toolchain shorthand/environment selects actual rustup tools;
+  independent jobs can verify the same checkout with different commands.
+- Local treatment: adopt a conservative 1.98 supported floor under ADR-0059 and
+  RFF-LIB-REQ-032, not the oldest possible compiler or an API freeze. Add a
+  separate floor check/test/rustdoc job, retaining stable formatting/Clippy and
+  the existing host baseline/name. Reject an automatic moving floor and a
+  two-formatter policy. No upstream code, extra action or dependency is reused.
+
 ## SRC-RFF-COMMAND-FILE — Actual host command input
 
 - Titles: Existing command reader/session and output contracts; Rust standard

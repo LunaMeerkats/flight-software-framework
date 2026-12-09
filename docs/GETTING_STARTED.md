@@ -1,10 +1,13 @@
 # Getting started with the public API
 
 Use this recipe to run one host command handler, then build the same source in
-your own Cargo binary. It needs stable Rust with Cargo and a local checkout.
-The recorded local verification uses Rust/Cargo 1.98.0; this is evidence, not an
-MSRV promise or toolchain pin. The package is unpublished at 0.0.0, and its APIs
-are provisional.
+your own Cargo binary. It needs Rust 1.98 or newer with Cargo and a local
+checkout; current stable is recommended. The
+[compiler support policy](adr/0059-supported-rust-floor.md) selects 1.98 as a
+conservative supported floor and checks 1.98.0 and current stable on Windows.
+This is not a repository toolchain pin or proof of the earliest compiler that
+can build the source. The package is unpublished at 0.0.0, and its APIs are
+provisional.
 
 This is experimental host software, not flight-qualified, safety-certified,
 NASA-affiliated, TRL-proven or suitable for operational spacecraft, safety-critical

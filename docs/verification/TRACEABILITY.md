@@ -1,5 +1,15 @@
 # Verification traceability
 
+## Stage 5 supported Rust floor — 2026-12-10
+
+RFF-LIB-REQ-032 revision 1 is implemented by Cargo rust-version 1.98 and
+separate Windows stable/floor jobs under
+[ADR-0059](../adr/0059-supported-rust-floor.md). The
+[focused review](RUST_SUPPORT_REVIEW.md) records metadata, the 418-test local
+baseline, four identical independent quickstart tests/source/graph and workflow
+validation. Hosted results must identify the exact revision in both jobs.
+No library behavior or existing test meaning changes.
+
 ## Stage 5 actual command file input — 2026-12-09
 
 RFF-LIB-REQ-014 revision 8 and [ADR-0058](../adr/0058-command-file-input.md)

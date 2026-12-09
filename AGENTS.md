@@ -46,8 +46,9 @@ translate NASA C source.
 - `docs/research/SOURCES.md`: primary-source provenance and adoption decisions.
 - `docs/verification/`: requirement traceability and verification baselines.
 - `PLANS.md`: the active or most recently completed bounded work plan.
-- `.github/workflows/ci.yml`: one Windows host baseline job; its commands and
-  hosted-evidence boundary are recorded in `docs/verification/CI_BASELINE.md`.
+- `.github/workflows/ci.yml`: separate Windows host jobs for the current stable
+  baseline and Rust 1.98.0 functional checks; their commands and hosted-evidence
+  boundary are recorded in `docs/verification/CI_BASELINE.md`.
 - `src/`: the single unpublished library package; currently logical lifecycle
   records, a synchronous start/work/stop/in-place-restart owned runtime, a
   constructor-owned optional bounded configuration table with immutable
@@ -276,14 +277,18 @@ handwritten Rust physical and comment-only line widths, and review the complete
 diff. Document any justified adaptation before treating it as the baseline.
 Never report a check as passing unless it completed successfully.
 
-[ADR-0023](docs/adr/0023-host-ci-baseline.md) configures one Windows CI job.
-Its Cargo resolving commands add `--locked`; this is also a supported local
-form and must fail instead of changing dependency resolution. CI separately
-runs both focused host tests and the sample. It adds
+[ADR-0023](docs/adr/0023-host-ci-baseline.md), supplemented by
+[ADR-0059](docs/adr/0059-supported-rust-floor.md), configures separate Windows
+CI jobs. Current stable retains the complete baseline; Rust 1.98.0 runs locked
+all-target/all-feature checking, workspace tests and warnings-denied rustdoc.
+Both jobs must pass. Formatting and Clippy remain current stable policy.
+Cargo resolving commands add `--locked`; this is also a supported local form
+and must fail instead of changing dependency resolution. The stable job
+separately runs both focused host tests and the sample. It adds
 `git show --format= --check --diff-merges=first-parent HEAD` for committed-tip
 whitespace (first-parent merge diff on PRs), with checkout depth two. This
 does not inspect every intermediate commit in a multiple-commit push.
-Keep source/document/diff review and conditional ADR probes outside this job
+Keep source/document/diff review and conditional ADR probes outside these jobs
 explicit. When changing the workflow, run `actionlint -color .github/workflows/ci.yml`
 with reviewed actionlint 1.7.12 and inspect PowerShell failure propagation.
 The [CI baseline](docs/verification/CI_BASELINE.md) records provenance and
@@ -553,9 +558,12 @@ ownership and saturation, not a complete command/telemetry adapter pair.
 
 The source-quality policy was established with rustc/cargo 1.96.1, rustfmt
 1.9.0-stable, and Clippy 0.1.96. A whole-tree re-audit passed on 2026-08-26 with
-rustc/cargo 1.98.0, rustfmt 1.9.0-stable, and Clippy 0.1.98. These versions
-record evidence, not a minimum supported Rust version or a toolchain pin.
-Re-audit the configuration and whole tree when the active toolchain changes.
+rustc/cargo 1.98.0, rustfmt 1.9.0-stable, and Clippy 0.1.98. Those observations
+originally recorded evidence without selecting a minimum supported Rust version.
+[ADR-0059](docs/adr/0059-supported-rust-floor.md) now selects Rust 1.98 as the
+supported floor, checks 1.98.0 and current stable on Windows, and retains current
+stable formatting/Clippy policy. It adds no repository toolchain pin. Re-audit
+the configuration and whole tree when the active toolchain changes.
 
 The 2026-09-12 hosted run passes the all-target baseline on rustc/cargo 1.98.1,
 rustfmt 1.9.0-stable, and Clippy 0.1.98. The companion whole-tree source review

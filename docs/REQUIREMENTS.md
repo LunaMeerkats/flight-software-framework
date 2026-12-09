@@ -1143,6 +1143,27 @@ retry. Check/lint/test identical source in an independent Cargo package;
 inspect metadata, exact bytes and SHA256. Release does not prove invocation,
 completion, delivery, fairness, timing guarantees or automatic recovery.
 
+### RFF-LIB-REQ-032 — Declared and verified Rust support floor
+
+Revision 1 (2026-12-10). The unpublished package shall declare Rust 1.98 as
+its minimum supported compiler in Cargo metadata. This is a conservative
+support boundary, not a claim that older compilers cannot build the source.
+Current stable remains recommended. Public functionality, examples and tests
+shall retain the same contracts on the supported floor.
+
+Acceptance: independent Windows CI jobs shall test the same event revision.
+The 1.98.0 job shall record checkout/compiler/Cargo and run locked all-target,
+all-feature checking, workspace tests and warnings-denied rustdoc. The stable
+job shall retain the complete existing host baseline. Inspect Cargo metadata
+and check/lint/test/run the identical quickstart in an independent package on
+the floor, including source bytes/SHA256 and dependency graph inspection.
+
+Future floor changes shall state a concrete need, update manifest/support
+guidance and CI together, and pass replacement floor and stable checks.
+No automatic rolling floor or support duration is promised. Intermediate
+versions are not individually tested; other hosts, compiler bug fixes,
+reproducible builds, API stability and qualification remain separate claims.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

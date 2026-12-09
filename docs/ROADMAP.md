@@ -1,5 +1,14 @@
 # Roadmap
 
+The 2026-12-10 increment selects RFF-LIB-REQ-032 revision 1 /
+[ADR-0059](adr/0059-supported-rust-floor.md): declare a conservative Rust 1.98
+supported floor and verify it independently of current stable. Keep stable's
+full development baseline/name; the additional Windows job checks all targets,
+workspace tests and warnings-denied rustdoc on 1.98.0. The
+[focused review](verification/RUST_SUPPORT_REVIEW.md) records exact evidence.
+This closes a downstream setup prerequisite without changing runtime APIs,
+freezing the API or claiming the earliest possible compiler.
+
 The 2026-12-09 increment selects RFF-LIB-REQ-014 revision 8 under
 [ADR-0058](adr/0058-command-file-input.md). An optional file path connects the
 existing bounded New reader to separate command admission, dispatch and output

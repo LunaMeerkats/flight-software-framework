@@ -10,7 +10,7 @@ Keep the root README focused on the quickstart and integration entry points. Lin
 
 ## Run the checks
 
-Use stable Rust with Cargo, rustfmt and Clippy. If you use rustup, install the components with `rustup component add rustfmt clippy`. Run these checks from the repository root.
+Use current stable Rust with Cargo, rustfmt and Clippy for the development checks. If you use rustup, install the components with `rustup component add rustfmt clippy`. Run these checks from the repository root.
 
 ```text
 cargo fmt --all -- --check
@@ -25,4 +25,13 @@ Build the API docs with warnings denied. In PowerShell, run
 `cargo doc --locked --workspace --all-features --no-deps`. In a POSIX shell,
 run `RUSTDOCFLAGS='-D warnings' cargo doc --locked --workspace --all-features --no-deps`.
 
-The [repository guidance](AGENTS.md) lists checks for specific examples and subsystems. GitHub Actions runs the [Windows host workflow](.github/workflows/ci.yml), including the shared adapter tests and the combined host example.
+The [compiler support policy](docs/adr/0059-supported-rust-floor.md) also requires functional checks on Rust 1.98.0. Install that toolchain with `rustup toolchain install 1.98.0 --profile minimal`, then run in PowerShell:
+
+```powershell
+$env:RUSTDOCFLAGS = '-D warnings'
+cargo +1.98.0 check --locked --workspace --all-targets --all-features
+cargo +1.98.0 test --locked --workspace --all-features
+cargo +1.98.0 doc --locked --workspace --all-features --no-deps
+```
+
+Formatting and Clippy remain current stable checks. The [repository guidance](AGENTS.md) lists checks for specific examples and subsystems. GitHub Actions runs separate stable and 1.98.0 jobs in the [Windows host workflow](.github/workflows/ci.yml); the stable job also runs the shared adapter tests and combined host example explicitly.

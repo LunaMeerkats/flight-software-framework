@@ -4,6 +4,17 @@
 - Date: 2026-09-12
 - Scope: Stage 4 execution of existing checks and the combined sample
 
+## Supported compiler amendment — 2026-12-10
+
+[ADR-0059](0059-supported-rust-floor.md) declares Rust 1.98 as the conservative
+supported floor. The existing stable Windows job retains its name and complete
+baseline. A separate Rust 1.98.0 Windows job checks all targets/features, workspace
+tests and warnings-denied rustdoc with locked dependency resolution. Both jobs
+must pass independently; formatting and Clippy remain current stable policy.
+This supplements the original single-job decision without changing its dated
+evidence or pinning the repository's default toolchain. Actual hosted results
+remain in the [CI baseline](../verification/CI_BASELINE.md).
+
 ## Development branch amendment — 2026-10-31
 
 The user directed continued development on `main` instead of `codex/nightly`.
