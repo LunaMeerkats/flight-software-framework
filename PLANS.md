@@ -41,4 +41,14 @@ tests, pinned quality and exact stable hosted run 48160752754 pass.
 Post-manifest named-floor checks pass the same 418 tests, four focused and four
 identical independent tests/check/Clippy/run/metadata. Cargo reports rust_version
 1.98. Stable workflow prefix is unchanged; actionlint and source/document
-checks pass. Exact hosted acceptance remains pending the authorized push.
+checks pass. Root and independent Codex accept exact implementation tree
+ed3f3824687e07ebd1a4f6cbc88ad4803f4bd12d without findings; the accepted and
+committed patches match. Ordinary fast-forward push publishes
+78199b90f48e1b38a563a5d8e701a3b713823cd5. Exact run 48408256480 passes both
+Windows jobs: floor eleven steps/418 tests; stable twenty steps/418 workspace
+plus separate fourteen adapter/five sample tests. All 222 sample lines match
+input. Fifteen rendered documents, whole-tree widths and 1,215 relative paths/
+118 fragments/373 test references pass. This four-document evidence completion
+preserves all source/workflow inputs and receives separate document/diff and
+exact published-head inspection. Final head/result is retained in automation
+memory. Stop after this one verified support increment.

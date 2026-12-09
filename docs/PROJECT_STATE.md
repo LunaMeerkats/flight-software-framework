@@ -15,7 +15,12 @@ warnings-denied static/rustdoc checks on Rust/Cargo 1.98.0. Eighteen Python
 tests and pinned quality pass. All 71 Rust sources and quality tools remain unchanged.
 Four quickstart and four identical independent tests, check/Clippy/run/metadata
 and seven matching stdout lines pass. Reviewed actionlint 1.7.12 accepts the
-workflow. Exact hosted two-job acceptance remains pending publication.
+workflow. Published implementation 78199b90f48e1b38a563a5d8e701a3b713823cd5 passes
+exact run 48408256480: floor job 148676404480 eleven steps/418 tests on 1.98.0;
+stable job 148676404924 twenty steps/418 workspace and separate fourteen adapter/
+five sample tests on 1.100.1. All 222 sample lines match input. Root/independent
+Codex accepts implementation tree ed3f3824687e07ebd1a4f6cbc88ad4803f4bd12d;
+accepted/committed patches match. Fifteen rendered docs, widths/links pass.
 
 ## Current architecture
 
@@ -26,8 +31,10 @@ Stable owns formatting/Clippy; the floor checks package functionality.
 
 ## Work in progress
 
-Source/document/diff review passes without findings. Ordinary-push main and
-inspect both jobs at the exact revision before recording completion. The
+Implementation is complete; source/document/diff review and both exact hosted
+jobs pass. The four-document evidence completion preserves source/workflow and
+receives its own review and hosted inspection; final head/result is retained in
+automation memory. No implementation remains. The
 [decision](adr/0059-supported-rust-floor.md) and
 [focused review](verification/RUST_SUPPORT_REVIEW.md) record policy and evidence.
 
@@ -51,6 +58,7 @@ supported floor when evolving APIs; avoid runner/recovery machinery without need
 
 ## Latest run
 
-2026-12-10. Selected a missing downstream compiler prerequisite. Local floor
-and independent-consumer verification pass; final review/publication/hosted
-results remain to be recorded before stopping after this increment.
+2026-12-10. Selected a missing downstream compiler prerequisite. Local floor,
+independent-consumer, source/document and exact hosted verification pass.
+Stop after this one coherent increment; completion evidence retains its own
+exact checks.

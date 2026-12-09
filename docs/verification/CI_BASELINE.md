@@ -14,6 +14,20 @@ permissions, checkout pin, event revision and twenty-minute timeouts remain.
 The [focused review](RUST_SUPPORT_REVIEW.md) records actual results and limits.
 Historical single-job/no-MSRV observations below retain their original scope.
 
+Published implementation `78199b90f48e1b38a563a5d8e701a3b713823cd5` passes
+[exact run 48408256480](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/48408256480).
+Floor job 148676404480 passes eleven steps/418 workspace tests on Rust/Cargo
+1.98.0 and image 20261129.326.1. Stable job 148676404924 passes twenty steps,
+418 workspace tests, separate fourteen adapter/five sample tests and all
+222 unchanged host-sample lines on Rust/Cargo 1.100.1, rustfmt 1.11.0,
+Clippy 0.1.100 and newer image 20261207.335.1. Both runners are 2.338.2.
+Connector job metadata/full logs confirm exact checkouts and all completed steps.
+Local floor checks, four identical independent quickstart tests/source/metadata,
+eighteen tool tests, unchanged quality metrics and source/document acceptance
+are recorded in the focused review. The evidence completion preserves all
+source/workflow inputs and receives its own exact published-head inspection;
+final head/result is retained in automation memory.
+
 ## Command file input — 2026-12-09
 
 Implementation 6f8176557113e1ecf493272ae072fc120ef66969 passes exact

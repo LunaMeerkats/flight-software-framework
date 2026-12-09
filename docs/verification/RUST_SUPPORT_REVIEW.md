@@ -24,7 +24,8 @@ The stable job's name, commands, trigger, checkout and permissions are unchanged
 All commands below completed successfully on Windows. Initial default stable
 and the explicitly installed named 1.98.0 contain rustc 1.98.0
 `88d9e12ae178fab0fb5cc050a94da85685d449ea`, Cargo 1.98.0, rustfmt 1.9.0-stable
-and Clippy 0.1.98. No existing toolchain/default is upgraded or overridden.
+and Clippy 0.1.98. The existing stable installation and persistent default
+stay unchanged; individual commands select the named floor.
 
 Input baseline:
 
@@ -108,13 +109,31 @@ All 1,215 relative paths, 118 fragments and 373 exact test references
 resolve. Fifteen changed Markdown documents render with matching text,
 headings, links, code and tables; no malformed nesting/replacement characters.
 This is content/structure review, not pixel-level visual QA. Root reviews the
-complete diff and unchanged stable job. Independent Codex source/evidence review
-finds no implementation issue; the final staged tree receives separate acceptance.
+complete diff and unchanged stable job. Independent Codex accepts exact staged
+tree `ed3f3824687e07ebd1a4f6cbc88ad4803f4bd12d` without findings. Its accepted
+binary patch SHA256 is
+`0421af6675e6c48a54640467baaebcd7fdf3e99c79f21a7de40da28635afa8ea`;
+the committed patch matches exactly.
 
 ## Publication and limitations
 
-Not yet committed/pushed. Both exact-revision jobs must be inspected after
-publication; local floor checks do not establish hosted stable or floor success.
+Ordinary fast-forward push publishes
+`78199b90f48e1b38a563a5d8e701a3b713823cd5`. Exact
+[push run 48408256480](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/48408256480)
+completes successfully. Floor job 148676404480 passes all eleven steps and
+418 workspace tests on Rust/Cargo 1.98.0, runner 2.338.2 and image
+20261129.326.1. Stable job 148676404924 passes all twenty steps, 418 workspace
+and separate fourteen adapter/five sample tests on Rust/Cargo 1.100.1,
+rustfmt 1.11.0, Clippy 0.1.100, runner 2.338.2 and image 20261207.335.1.
+The stable image is newer than input/floor; tools and workflow policy retain
+exact logged versions. Connector full logs and job metadata agree on both
+checkouts, successful commands and tests. All 222 host-sample stdout lines
+match input. Both jobs deny rustdoc warnings; stable also passes both
+whitespace checks. Python tooling remains separate/local.
+
+This source-preserving completion updates plan/state/CI/review evidence only.
+It receives its own document/diff review and exact published-head job inspection;
+final head and hosted result are retained in automation memory.
 
 Only Windows floor and observed stable are tested. Intermediate releases are
 not individually verified; old Rust vendor support, API stability, earliest
