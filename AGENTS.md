@@ -157,6 +157,9 @@ translate NASA C source.
 - `tests/schedule_release.rs`: public-only finite release and diagnostic
   composition. Its guide verifies identical independent source, final release,
   selected cleanup, bounded rejected-event retention and healthy-peer progress.
+- `tests/schedule_disposal.rs`: public-only one-head-per-turn disposal after
+  selected failure. Its guide verifies identical independent source, shared
+  cursor consumption, retained peer due times and exact messaging cleanup/FIFO.
 - `examples/periodic_peer.rs`: public-only direct-runtime example with three
   caller-selected periodic cursors and a shared capacity-one event queue.
   The host disables failed cursors and continues healthy peer work. Two
@@ -422,6 +425,15 @@ actual results in [the focused review](docs/verification/FINITE_WORK_RELEASE_REV
 Release consumes before any host operation. Preserve both existing scheduled
 execution paths, final consumption and owner-specific cleanup. Event timestamps
 come from a separate failure-reporting observation; release proves no execution.
+
+When changing finite head disposal or its consumer guidance, run
+`cargo test --locked --test schedule_disposal`, then follow the independent
+package recipe in [the disposal guide](docs/FINITE_WORK_DISPOSAL.md). Check,
+lint and test identical source; inspect metadata, exact bytes and SHA256.
+Compile/run the complete guide fragment. Record actual results in
+[the focused review](docs/verification/FINITE_WORK_DISPOSAL_REVIEW.md).
+Disposal consumes one pending head regardless of due time. It neither retracts
+released work nor reclaims agenda storage; peer due times remain unchanged.
 
 When changing periodic releases or their consumer guidance, run
 `cargo test --locked --test periodic_work`, then follow the independent-package

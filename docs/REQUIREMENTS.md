@@ -1164,6 +1164,29 @@ No automatic rolling floor or support duration is promised. Intermediate
 versions are not individually tested; other hosts, compiler bug fixes,
 reproducible builds, API stability and qualification remain separate claims.
 
+### RFF-LIB-REQ-033 — Explicit finite agenda head disposal
+
+Revision 1 (2026-12-11). WorkSchedule shall allow the host to discard exactly
+the next unconsumed item independently of due time, returning its copied
+ScheduledWork. An empty or exhausted agenda shall return None unchanged.
+Disposal shall advance the existing cursor once, retain every later item in
+configured order and allocate no additional storage. It shall read no clock,
+invoke no callback and perform no lifecycle or origin validation.
+
+Disposal shall not mutate application state, inboxes or events, retract any
+already released work or restore consumed items. Existing poll and both
+run_next_scheduled_work operations shall retain their timing, final consumption,
+success/error and owner-specific cleanup contracts when mixed with disposal.
+
+Acceptance: public-only tests shall cover empty/exhausted, future and equal-time
+heads, repeated/final disposal, mixed polling/execution and independent copied
+results. Direct and messaging hosts shall dispose one failed-application head
+per explicit turn while preserving later peer order, due-time waiting, healthy
+work and messaging FIFO/selected cleanup. Check/lint/test identical source in
+an independent Cargo package, inspecting metadata, exact bytes and SHA256.
+Disposal establishes no execution, recovery, memory reclamation or cancellation
+of effects outside the pending agenda. Broader cancellation remains undecided.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

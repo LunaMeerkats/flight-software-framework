@@ -2,63 +2,61 @@
 
 ## Current milestone
 
-Stage 5 practical-library development. RFF-LIB-REQ-032 / ADR-0059 declares
-Rust 1.98 as a conservative supported floor, with a separate Windows functional
-CI job alongside the unchanged stable development baseline.
+Stage 5 practical-library development. RFF-LIB-REQ-033 / ADR-0060 adds explicit
+disposal of one pending finite agenda head independently of its due time.
+A host can abandon disabled-application work while retaining later healthy
+entries, their order and their original due times.
 
 ## Verified baseline
 
-Input main d6999d1a0891664c5bf844a55b276513befd7e88 matches refreshed
-origin/main; exact stable CI 48160752754/job 147812281596 passes twenty steps.
-Input and post-manifest local locked Cargo checks pass 418 tests and
-warnings-denied static/rustdoc checks on Rust/Cargo 1.98.0. Eighteen Python
-tests and pinned quality pass. All 71 Rust sources and quality tools remain unchanged.
-Four quickstart and four identical independent tests, check/Clippy/run/metadata
-and seven matching stdout lines pass. Reviewed actionlint 1.7.12 accepts the
-workflow. Published implementation 78199b90f48e1b38a563a5d8e701a3b713823cd5 passes
-exact run 48408256480: floor job 148676404480 eleven steps/418 tests on 1.98.0;
-stable job 148676404924 twenty steps/418 workspace and separate fourteen adapter/
-five sample tests on 1.100.1. All 222 sample lines match input. Root/independent
-Codex accepts implementation tree ed3f3824687e07ebd1a4f6cbc88ad4803f4bd12d;
-accepted/committed patches match. Fifteen rendered docs, widths/links pass.
+Input main 56e6e7e4b582751fca02d2850e5575b7cde41ef1 matches refreshed
+origin/main. Exact input run 48409038488 passes stable job 148679228163
+(twenty steps) and floor job 148679228839 (eleven steps), both with 418 tests.
+Local locked Cargo checks pass 418 tests and warnings-denied Clippy/rustdoc
+on Rust/Cargo 1.98.0. Eighteen Python tests and pinned quality pass.
+The input width/link audit finds no issues; existing policies remain unchanged.
+Post-change locked checks pass 422 tests, eighteen tool tests and pinned quality.
+Four identical independent tests/check/Clippy, the complete guide fragment and
+metadata/source identity pass on named Rust 1.98.0. Root and independent Codex
+source/design review find no actionable issue.
 
 ## Current architecture
 
 One unpublished package retains synchronous lifecycle/work, bounded messaging,
-clocks, schedules, events and validated configuration. No runtime/API/dependency
-change. Cargo metadata now communicates the supported compiler prerequisite.
-Stable owns formatting/Clippy; the floor checks package functionality.
+clocks, schedules, events and validated configuration. WorkSchedule disposal
+advances the same cursor used by polling and both execution paths. No callback,
+clock, new allocation or runtime/lifecycle access is added to disposal.
+Rust 1.98 remains the supported floor; stable retains development-tool policy.
 
 ## Work in progress
 
-Implementation is complete; source/document/diff review and both exact hosted
-jobs pass. The four-document evidence completion preserves source/workflow and
-receives its own review and hosted inspection; final head/result is retained in
-automation memory. No implementation remains. The
-[decision](adr/0059-supported-rust-floor.md) and
-[focused review](verification/RUST_SUPPORT_REVIEW.md) record policy and evidence.
+Implementation and local verification are complete through both owners. The
+[decision](adr/0060-finite-head-disposal.md),
+[guide](FINITE_WORK_DISPOSAL.md) and
+[focused review](verification/FINITE_WORK_DISPOSAL_REVIEW.md) record scope and
+actual evidence. Complete document/diff review, publication and new
+exact-revision hosted results are being completed.
 
 ## Highest risks and uncertainties
 
-Only floor and observed stable on Windows are tested; intermediate versions
-and other hosts are not individually verified. Stable and hosted images float.
-A declared floor is not vendor bug-fix support or the earliest viable compiler.
-Existing callbacks/I/O must return; output acceptance is not durable delivery.
+Disposal is final: a host can abandon the wrong head. It cannot retract already
+released work, undo application effects or reclaim agenda storage. Peer due times
+do not change. Application/clock origins remain caller-scoped. Callbacks/I/O must
+return; output acceptance is not durable delivery. Only Windows floor/stable
+jobs establish the current compiler support evidence.
 
 ## Important unresolved decisions
 
-Dynamic agendas, schedule cancellation, broader orchestration and persistence
+Bulk/indexed cancellation, dynamic agendas, broader orchestration and persistence
 remain undecided. Release, platform, security and other consequential decisions
 retain their gates. Future compiler-floor changes need a concrete recorded need.
 
 ## Most likely next task
 
-Assess one concrete consumer capability/error/resource gap. Preserve the
-supported floor when evolving APIs; avoid runner/recovery machinery without need.
+Assess a concrete consumer capability/error/resource need after this one-item
+operation. Do not infer a general cancellation or runner requirement from it.
 
 ## Latest run
 
-2026-12-10. Selected a missing downstream compiler prerequisite. Local floor,
-independent-consumer, source/document and exact hosted verification pass.
-Stop after this one coherent increment; completion evidence retains its own
-exact checks.
+2026-12-11. Explicit finite head disposal passes focused/independent and full
+local verification. Publication and exact-hosted acceptance remain pending.

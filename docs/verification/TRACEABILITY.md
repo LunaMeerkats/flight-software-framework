@@ -1,5 +1,19 @@
 # Verification traceability
 
+## Stage 5 finite head disposal — 2026-12-11
+
+RFF-LIB-REQ-033 revision 1 / [ADR-0060](../adr/0060-finite-head-disposal.md)
+adds explicit abandonment of one pending agenda head regardless of due time.
+The [focused review](FINITE_WORK_DISPOSAL_REVIEW.md) records actual commands,
+independent source identity, review and exact-revision hosted evidence.
+
+| Contract | Public-only verification |
+| --- | --- |
+| Empty/exhausted, future/final disposal and copied ownership | `empty_future_and_final_disposal_leave_observations_and_owner_unchanged` checks exact returned heads, remaining counts, order, unchanged Registered owners/event and zero clock reads. |
+| Shared cursor and effects outside the agenda | `disposal_polling_and_execution_share_one_cursor_without_retracting_a_release` mixes equal-time disposal, poll release and owner execution, retains peer waiting and later invokes a previously released copy. |
+| Failed direct owner and later healthy due work | `direct_host_disposes_one_failed_head_per_turn_and_preserves_peer_release_times` preserves the exact failure, discards one matching head per turn and leaves peers waiting until their original times. |
+| Messaging cleanup and peer retention | `messaging_disposal_preserves_selected_cleanup_peer_fifo_and_healthy_work` checks exactly two selected discards, retained peer FIFO 11/22 and healthy work/dispatch. Both failed-owner histories finish a cancelled item due at 30 while time remains 20. |
+
 ## Stage 5 supported Rust floor — 2026-12-10
 
 RFF-LIB-REQ-032 revision 1 is implemented by Cargo rust-version 1.98 and

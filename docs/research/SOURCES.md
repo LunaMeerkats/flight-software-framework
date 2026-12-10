@@ -1,5 +1,29 @@
 # Research sources and provenance
 
+## SRC-RFF-FINITE-DISPOSAL — Pending agenda abandonment
+
+- Titles: Finite schedule inspection; finite work release; periodic peer failure
+  policy; selected ordinary-work failure containment
+- Organisation: Rust Flight Framework, Daniel Smith; Codex implementation
+- Sources: [ADR-0056](../adr/0056-finite-schedule-inspection.md),
+  [ADR-0057](../adr/0057-finite-work-release.md),
+  [finite agenda](../../src/scheduling.rs),
+  [periodic peer](../../examples/periodic_peer.rs),
+  [finite release consumer](../../tests/schedule_release.rs) and
+  [runtime owners](../../src/messaging_runtime.rs)
+- Version: input 56e6e7e4b582751fca02d2850e5575b7cde41ef1, inspected
+  2026-12-11 Australia/Sydney. Repository contracts govern this extension;
+  no new external language, dependency or upstream assumption is needed.
+- Informed: periodic hosts can drop a failed application's separate cursor.
+  A shared finite agenda permits observing a future head but consumes it only
+  when due. Dropping that agenda also abandons healthy peers. Due-time filtering
+  remains viable, but retains cancelled entries until their scheduled times.
+- Local treatment: adopt explicit one-head disposal under RFF-LIB-REQ-033 /
+  ADR-0060, using the existing cursor. Compare due-time filtering, rebuilding,
+  bulk/indexed cancellation and mutable agenda access. Preserve later order and
+  due times; do not claim faster peer execution, storage reclamation or retraction
+  of released work. No external source code is reused.
+
 ## SRC-CARGO-RUST-SUPPORT — Declared compiler support and verification
 
 - Titles: The Cargo Book, Rust Version and Continuous Integration; The rustup

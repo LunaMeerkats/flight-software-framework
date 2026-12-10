@@ -3,6 +3,7 @@
 //! A [`WorkSchedule`] is an immutable, one-shot agenda ordered by elapsed
 //! framework instants. Polling releases at most one due item for explicit host
 //! execution; runtime calls select ordinary work through the same decision.
+//! Hosts can explicitly discard one pending finite item without reading time.
 //! [`PeriodicWork`] releases one recurring item for explicit host execution and
 //! re-arms from observed time. Neither path adds automatic draining, wall-clock
 //! access, concurrency or an execution-time guarantee.
@@ -199,8 +200,8 @@ impl<E: Error + 'static> Error for ScheduledWorkError<E> {
 ///
 /// Construction copies items in caller order and requires nondecreasing
 /// scheduled instants. Equal-time items therefore retain configuration order.
-/// Release advances only a private cursor; the agenda has no operation that
-/// adds work or grows storage.
+/// Release or explicit disposal advances only a private cursor; the agenda
+/// has no operation that adds work or grows storage.
 #[derive(Debug)]
 pub struct WorkSchedule {
     scheduled_work: Vec<ScheduledWork>,
@@ -261,6 +262,26 @@ impl WorkSchedule {
     #[must_use]
     pub fn next_scheduled_work(&self) -> Option<ScheduledWork> {
         self.scheduled_work.get(self.next_index).copied()
+    }
+
+    /// Discards and returns the next pending item, even when it is not due.
+    ///
+    /// An empty or exhausted agenda returns `None` unchanged. Otherwise,
+    /// exactly one item is consumed; every later item keeps configuration
+    /// order. This reads no clock, invokes no callback, checks no lifecycle
+    /// or origin, and allocates no additional storage. Consumed agenda storage
+    /// remains allocated until the schedule is dropped.
+    ///
+    /// Hosts can inspect the head and abandon a disabled application's work
+    /// on an explicit turn without waiting for its due time. Disposal is final;
+    /// the returned copy establishes no execution and cannot retract work
+    /// already released to a host or any application effects. Polling and both
+    /// runtime execution paths continue from the following item.
+    #[must_use]
+    pub fn discard_next(&mut self) -> Option<ScheduledWork> {
+        let scheduled_work = self.next_scheduled_work()?;
+        self.next_index += 1;
+        Some(scheduled_work)
     }
 
     /// Releases at most one due item after one injected clock reading.

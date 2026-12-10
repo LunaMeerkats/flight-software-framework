@@ -1,5 +1,15 @@
 # Roadmap
 
+The 2026-12-11 increment selects RFF-LIB-REQ-033 revision 1 /
+[ADR-0060](adr/0060-finite-head-disposal.md): explicitly discard one pending
+finite head independently of due time. A failed-application host can account for
+abandoned future work immediately while preserving later healthy entries and
+their due times. Existing polling/execution and cleanup remain unchanged. The
+[guide](FINITE_WORK_DISPOSAL.md) and
+[focused review](verification/FINITE_WORK_DISPOSAL_REVIEW.md) record the
+controlled consumer and actual evidence. Bulk cancellation and dynamic agendas
+remain separate needs.
+
 The 2026-12-10 increment selects RFF-LIB-REQ-032 revision 1 /
 [ADR-0059](adr/0059-supported-rust-floor.md): declare a conservative Rust 1.98
 supported floor and verify it independently of current stable. Keep stable's

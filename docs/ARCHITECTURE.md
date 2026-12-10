@@ -480,6 +480,14 @@ remain separate observations. Release is final even without later invocation;
 bounded retention and retry remain explicit host policy. The
 [finite release guide](FINITE_WORK_RELEASE.md) records this composition.
 
+Under [ADR-0060](adr/0060-finite-head-disposal.md), discard_next consumes one
+pending head without reading time or invoking an owner. A host can immediately
+abandon a disabled application's future item while retaining later peer order
+and due times. Disposal shares the existing cursor with polling/execution and
+is final; it cannot retract already released work or application effects.
+Allocated agenda storage remains until drop. The
+[disposal guide](FINITE_WORK_DISPOSAL.md) demonstrates one head per host turn.
+
 `MessagingRuntime::run_next_scheduled_work` uses the same private schedule
 decision, then delegates to `MessagingRuntime::work`. A returned work error
 commits terminal failure and clears only the selected inbox. The existing

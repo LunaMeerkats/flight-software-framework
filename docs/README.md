@@ -22,6 +22,7 @@
 - [Take ownership of application output](OWNED_OUTPUT.md) through a shared application method and retain rejected sink offers.
 - [Inspect finite scheduled work](FINITE_SCHEDULE.md) before choosing a wait or deferring occupied output.
 - [Release finite work](FINITE_WORK_RELEASE.md) and select existing work diagnostics on an explicit host turn.
+- [Discard a pending finite item](FINITE_WORK_DISPOSAL.md) for a disabled application while retaining later peer entries.
 - [Release recurring work](PERIODIC_WORK.md) using an injected clock.
 - [Poll against host elapsed time](HOST_CLOCK.md) with a finite caller-owned loop.
 - [Continue periodic peer work](PERIODIC_PEER.md), retry two queue-rejected failures and optionally prioritize their admission.
