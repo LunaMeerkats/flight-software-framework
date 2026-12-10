@@ -3,6 +3,27 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Finite head disposal — 2026-12-11
+
+Implementation 70a37e2c8c0260ae91ff85ef54325303c3d96730 passes
+[exact run 48666922554](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/48666922554).
+Floor job 149582409988 passes all eleven steps/422 tests on Rust/Cargo 1.98.0.
+Stable job 149582410160 passes all twenty steps/422 workspace tests plus
+separate fourteen adapter/five sample tests on Rust/Cargo 1.100.1, rustfmt
+1.11.0 and Clippy 0.1.100. Both runner versions are 2.338.2 and images are
+20261129.326.1. Complete connector logs confirm exact checkouts, warnings-denied
+rustdoc and all 222 sample lines equal input.
+
+The [focused review](FINITE_WORK_DISPOSAL_REVIEW.md) records four identical
+independent consumer tests/source/metadata on the floor, the full local baseline,
+eighteen Python tests, pinned quality, zero width findings and thirteen rendered
+documents. Root/independent Codex accepts implementation tree
+43753abf7c5b079a2c02d067fcf6596d9bcfdc88; accepted/committed patches match.
+This four-document evidence completion preserves source/tests/tools/workflow
+and receives separate document/diff and exact published-head inspection; final
+head/result remains in automation memory. No unchanged local suite is rerun for
+completion prose; Python tooling remains outside hosted CI.
+
 ## Supported compiler amendment — 2026-12-10
 
 [ADR-0059](../adr/0059-supported-rust-floor.md) supplements the original

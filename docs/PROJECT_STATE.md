@@ -19,6 +19,10 @@ Post-change locked checks pass 422 tests, eighteen tool tests and pinned quality
 Four identical independent tests/check/Clippy, the complete guide fragment and
 metadata/source identity pass on named Rust 1.98.0. Root and independent Codex
 source/design review find no actionable issue.
+Published implementation 70a37e2c8c0260ae91ff85ef54325303c3d96730 passes exact
+run 48666922554: floor job 149582409988 eleven steps/422 tests; stable job
+149582410160 twenty steps/422 workspace and separate fourteen adapter/five
+sample tests. All 222 sample lines equal input. Both exact checkouts/logs pass.
 
 ## Current architecture
 
@@ -34,8 +38,10 @@ Implementation and local verification are complete through both owners. The
 [decision](adr/0060-finite-head-disposal.md),
 [guide](FINITE_WORK_DISPOSAL.md) and
 [focused review](verification/FINITE_WORK_DISPOSAL_REVIEW.md) record scope and
-actual evidence. Complete document/diff review, publication and new
-exact-revision hosted results are being completed.
+actual evidence. Source/document/diff review and both exact implementation jobs
+pass. This source-preserving evidence completion receives its own document/diff
+review and exact published-head inspection; final head/result remains in
+automation memory. No implementation remains.
 
 ## Highest risks and uncertainties
 
@@ -58,5 +64,6 @@ operation. Do not infer a general cancellation or runner requirement from it.
 
 ## Latest run
 
-2026-12-11. Explicit finite head disposal passes focused/independent and full
-local verification. Publication and exact-hosted acceptance remain pending.
+2026-12-11. Explicit finite head disposal passes focused/independent, full local
+and exact hosted verification. Stop after this one coherent verified increment;
+the source-preserving evidence completion retains its own exact checks.

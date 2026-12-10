@@ -110,10 +110,26 @@ and source identity are retained under ignored target/review-2026-12-11.
 
 ## Publication
 
-The implementation is locally verified and source/design reviewed. Commit,
-ordinary fast-forward publication and both exact-revision hosted jobs are
-pending. A local pass does not establish a hosted result; the publication
-record will retain the actual revision and completed results separately.
+Root and independent Codex accept exact implementation tree
+43753abf7c5b079a2c02d067fcf6596d9bcfdc88 without findings. Accepted and
+committed complete patches match SHA256
+`16ed95d8e230e3b1046cbe29f4443b055fa67c1cc2ce38006b4cd755ecc2df71`.
+Ordinary fast-forward publication places commit
+70a37e2c8c0260ae91ff85ef54325303c3d96730 on origin/main.
+Exact [run 48666922554](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/48666922554)
+passes floor job 149582409988 (all eleven steps/422 tests) and stable job
+149582410160 (all twenty steps/422 workspace tests plus separate fourteen
+adapter/five sample tests). Complete connector logs confirm both exact
+checkouts, warnings-denied rustdoc and all 222 sample lines equal input.
+
+Floor Rust/Cargo 1.98.0 and stable Rust/Cargo 1.100.1, rustfmt 1.11.0 and
+Clippy 0.1.100 retain the recorded policy. Both runners are 2.338.2 and images
+are 20261129.326.1. Python tests/quality remain local only. Implementation
+document review resolves 1,238 relative paths, 118 fragments and 377 exact test
+references. This four-document evidence completion preserves source, tests,
+tools and workflow; it receives separate document/diff and exact published-head
+inspection. Final head/result remains in automation memory. A completed earlier
+revision never establishes an unobserved head's hosted pass.
 
 ## Limits
 
