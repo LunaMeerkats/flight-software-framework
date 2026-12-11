@@ -2,6 +2,111 @@
 
 Status: Implementation and exact hosted checkpoint verified — 2026-10-31
 
+## Current callback guidance correction — 2026-12-12
+
+At input f02e785d2059fb128fae2d713e116384021e7de2, the current host guide still
+said ApplicationMessageContext supported only all-subscriber publication.
+RFF-LIB-REQ-010/ADR-0035 and the existing callback context/consumer contradict
+that sentence. Root Codex and independent consumer_assessment selected a linked
+correction: distinguish host per-call lifecycle inspection from the callback's
+pre-dispatch snapshot and point to the application-owned reply ledger/explicit
+host retry commands. Ordinary broadcast and the standalone/host consumer retain
+their contracts. RFF-LIB-REQ-009/010 and historical evidence below are unchanged.
+Deleting the sentence alone would not direct host-guide readers to the existing
+callback recipe; duplicating it would add another maintenance surface.
+SRC-RFF-SELECTIVE-GUIDANCE records the actual repository sources consulted.
+
+Input main was clean and matched refreshed origin/main. Exact
+[run 48667877451](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/48667877451)
+passes floor job 149585785816 (eleven steps) and stable job 149585786556
+(twenty steps). Complete connector logs confirm both exact checkouts and 422
+workspace tests; stable also runs fourteen adapter and five sample tests.
+Local Rust/Cargo 1.98.0 and Python 3.14.5 remain separate evidence.
+
+All following input-baseline commands completed successfully; the harness sets
+RUSTDOCFLAGS=-D warnings for rustdoc:
+
+```text
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets --all-features
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
+cargo doc --locked --workspace --all-features --no-deps
+git diff --check
+python -m unittest discover -s tools/tests -v
+python tools/code_quality.py --output target/review-2026-12-12/input-quality --check
+```
+
+Actual logs show 422 workspace tests in 57 result groups and eighteen Python
+tests, with no failures. Independent Codex log/CSV/metadata review confirms
+72 Rust files, 1,666 named functions, 278 closures, maximum cognitive estimate
+15, zero gate violations and zero expression candidates. Advisory counts are
+204 token, 23 CCN, nine NLOC, four parameter and nine nesting findings.
+The recorded ninety-day history window gives command_session/host_progress/
+messaging_runtime/periodic_peer attention scores 90/35/32/30. Existing cohesive
+test histories and fallible example drivers retain their reviewed limitations.
+All source and four tool fingerprints match the input report.
+
+Both focused consumers pass after the correction:
+
+```text
+cargo +1.98.0 test --locked --test selective_publication
+cargo +1.98.0 test --locked --test callback_publication
+```
+
+The existing independent-package recipes also pass on named Rust 1.98.0. Actual
+paths, with CARGO_MANIFEST_PATH below meaning each path plus /Cargo.toml:
+
+```text
+C:/Users/drrsm/AppData/Local/Temp/rff-selective-publication-vu56d2y3/consumer
+C:/Users/drrsm/AppData/Local/Temp/rff-callback-publication-mr8rsdtn/consumer
+```
+
+For each package, the recorded command vectors are cargo +1.98.0 new --lib
+--edition 2024 --vcs none with that unused destination, followed by cargo
++1.98.0 add --manifest-path CARGO_MANIFEST_PATH rust-flight-framework --path
+"E:/Projects/flight software framework" --offline. The identical corresponding
+test file is copied to tests/. All commands below pass for both actual manifests:
+
+```text
+cargo +1.98.0 check --manifest-path CARGO_MANIFEST_PATH --locked --offline --all-targets
+cargo +1.98.0 clippy --manifest-path CARGO_MANIFEST_PATH --locked --offline --all-targets -- -D warnings
+cargo +1.98.0 test --manifest-path CARGO_MANIFEST_PATH --locked --offline
+cargo +1.98.0 metadata --manifest-path CARGO_MANIFEST_PATH --locked --offline --format-version 1
+```
+
+The selective consumer passes nine tests, and the callback consumer twelve;
+each package's generated cargo-new smoke test passes separately. Metadata shows
+one independent 2024 library workspace member, two graph packages, the sole
+framework path dependency, Rust floor 1.98 and no framework dependencies.
+Copied source bytes match exactly. SHA256 and byte counts:
+
+```text
+selective_publication.rs: 18671 bytes / 551 lines
+c2faf1e6515c601b23738543d7fc1da8bf49d167d4b2fcb6ba2e8140c6ae515f
+callback_publication.rs: 27882 bytes / 832 lines
+1bfec27223cf28fe5c2f943b55a95830b67b0603ebfd7f71b0c64dbf45b60e1e
+```
+
+Root Codex and independent consumer_assessment accept the six-document change
+after source, consumer, evidence and complete-diff review. All six rendered
+documents preserve text, headings, code, tables and links, with no malformed
+structure or replacement characters; this is content/structure inspection,
+not pixel QA. The final inventory resolves 1,248 relative paths, 120 fragments
+and 377 exact traceability test references across 177 Markdown files.
+All 37,693 Rust physical lines and 1,903 comment-only lines meet their width
+limits; the three existing reasoned expectations are unchanged. Review corrected
+one overly absolute discoverability claim before acceptance.
+
+Ignored target/review-2026-12-12 retains complete command vectors, logs,
+metadata, source checks, rendered HTML and independent audit summaries. Source,
+tests, tools, requirements, workflow and lint policy remain unchanged, so the
+input baseline remains applicable; unchanged suites are not rerun for prose.
+This verifies the existing controlled consumers and guidance only. Retry remains
+host initiated; acceptance does not establish processing or durable delivery.
+Final commit, exact hosted results and stopping state belong in automation
+memory and the end-of-run report, avoiding a self-referential record commit.
+
 ## Selected consumer and decision
 
 RFF-LIB-REQ-009/ADR-0034 precede source changes. Root Codex and independent

@@ -1,5 +1,28 @@
 # Research sources and provenance
 
+## SRC-RFF-SELECTIVE-GUIDANCE — Existing callback retry capability
+
+- Titles: Selective publication and callback reply guides; ADR-0034/0035;
+  ApplicationMessageContext and MessagingRuntime source; both public consumers
+- Organisation: Rust Flight Framework, Daniel Smith; Codex implementation
+- Sources: [host guide](../SELECTIVE_PUBLICATION.md),
+  [callback guide](../CALLBACK_PUBLICATION.md),
+  [original host decision](../adr/0034-subscription-respecting-selective-publication.md),
+  [callback decision](../adr/0035-callback-owned-selective-publication.md),
+  [callback context](../../src/application_messaging.rs),
+  [runtime owner](../../src/messaging_runtime.rs),
+  [host consumer](../../tests/selective_publication.rs) and
+  [callback consumer](../../tests/callback_publication.rs)
+- Version: input f02e785d2059fb128fae2d713e116384021e7de2, inspected
+  2026-12-12. These local recorded and exercised contracts govern the correction.
+- Informed: the current host guide incorrectly denies an existing callback
+  method. Host attempts inspect current lifecycle; callback attempts use the
+  immutable snapshot refreshed before dispatch. Both retain selected routing
+  and enqueue-only acceptance semantics.
+- Local treatment: correct the current guide and link the maintained callback
+  recipe. Reject a duplicate example/API and preserve historical ADR context.
+  No external research uncertainty or reused source code is introduced.
+
 ## SRC-RFF-FINITE-DISPOSAL — Pending agenda abandonment
 
 - Titles: Finite schedule inspection; finite work release; periodic peer failure

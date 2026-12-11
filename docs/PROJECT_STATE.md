@@ -2,54 +2,50 @@
 
 ## Current milestone
 
-Stage 5 practical-library development. RFF-LIB-REQ-033 / ADR-0060 adds explicit
-disposal of one pending finite agenda head independently of its due time.
-A host can abandon disabled-application work while retaining later healthy
-entries, their order and their original due times.
+Stage 5 practical-library development. The selective-publication guide now
+links the existing callback-owned reply retry route and distinguishes its
+pre-dispatch lifecycle snapshot from host per-attempt lifecycle inspection.
+This corrects a stale limitation under existing RFF-LIB-REQ-009/010.
 
 ## Verified baseline
 
-Input main 56e6e7e4b582751fca02d2850e5575b7cde41ef1 matches refreshed
-origin/main. Exact input run 48409038488 passes stable job 148679228163
-(twenty steps) and floor job 148679228839 (eleven steps), both with 418 tests.
-Local locked Cargo checks pass 418 tests and warnings-denied Clippy/rustdoc
-on Rust/Cargo 1.98.0. Eighteen Python tests and pinned quality pass.
-The input width/link audit finds no issues; existing policies remain unchanged.
-Post-change locked checks pass 422 tests, eighteen tool tests and pinned quality.
-Four identical independent tests/check/Clippy, the complete guide fragment and
-metadata/source identity pass on named Rust 1.98.0. Root and independent Codex
-source/design review find no actionable issue.
-Published implementation 70a37e2c8c0260ae91ff85ef54325303c3d96730 passes exact
-run 48666922554: floor job 149582409988 eleven steps/422 tests; stable job
-149582410160 twenty steps/422 workspace and separate fourteen adapter/five
-sample tests. All 222 sample lines equal input. Both exact checkouts/logs pass.
+Input main f02e785d2059fb128fae2d713e116384021e7de2 matches refreshed
+origin/main. Exact input run 48667877451 passes stable job 149585786556
+(twenty steps) and floor job 149585785816 (eleven steps), each with 422 tests.
+Complete logs confirm exact checkouts. Local locked Cargo checks pass 422 tests
+and warnings-denied Clippy/rustdoc on Rust/Cargo 1.98.0. Eighteen Python tests
+and pinned quality pass. Independent Codex log/metric review agrees.
+Nine selective and twelve callback focused tests pass. Both identical-source
+independent library packages pass check/Clippy/tests and metadata/byte/SHA256
+inspection on named 1.98.0. Source/tool fingerprints match the input baseline.
 
 ## Current architecture
 
 One unpublished package retains synchronous lifecycle/work, bounded messaging,
-clocks, schedules, events and validated configuration. WorkSchedule disposal
-advances the same cursor used by polling and both execution paths. No callback,
-clock, new allocation or runtime/lifecycle access is added to disposal.
+clocks, finite/periodic schedules, events and validated configuration.
+MessageBus, host MessagingRuntime and ApplicationMessageContext already expose
+selected subscribed publication. Retry state and initiation remain mission
+policy; callback availability uses the snapshot refreshed before dispatch.
 Rust 1.98 remains the supported floor; stable retains development-tool policy.
 
 ## Work in progress
 
-Implementation and local verification are complete through both owners. The
-[decision](adr/0060-finite-head-disposal.md),
-[guide](FINITE_WORK_DISPOSAL.md) and
-[focused review](verification/FINITE_WORK_DISPOSAL_REVIEW.md) record scope and
-actual evidence. Source/document/diff review and both exact implementation jobs
-pass. This source-preserving evidence completion receives its own document/diff
-review and exact published-head inspection; final head/result remains in
-automation memory. No implementation remains.
+The current guidance correction is implemented. The dated
+[review supplement](verification/SELECTIVE_PUBLICATION_REVIEW.md#current-callback-guidance-correction--2026-12-12)
+records actual sources, alternatives and both independent consumers. Root and
+independent Codex accept all six changed documents after rendered content/
+structure, link, source-width and complete-diff review. No implementation or
+local-review work remains. Completion includes ordinary publication and both
+exact-revision hosted jobs; the final SHA/results are recorded in automation
+memory and the end-of-run report.
 
 ## Highest risks and uncertainties
 
-Disposal is final: a host can abandon the wrong head. It cannot retract already
-released work, undo application effects or reclaim agenda storage. Peer due times
-do not change. Application/clock origins remain caller-scoped. Callbacks/I/O must
-return; output acceptance is not durable delivery. Only Windows floor/stable
-jobs establish the current compiler support evidence.
+Enqueue acceptance does not establish callback execution or durable delivery;
+later lifecycle cleanup can discard accepted copies. Retry commands require
+explicit host policy. Application/clock origins remain caller-scoped and
+callbacks/I/O must return. Windows floor/stable jobs retain their recorded
+support boundary; this guidance correction adds no operational evidence.
 
 ## Important unresolved decisions
 
@@ -59,11 +55,11 @@ retain their gates. Future compiler-floor changes need a concrete recorded need.
 
 ## Most likely next task
 
-Assess a concrete consumer capability/error/resource need after this one-item
-operation. Do not infer a general cancellation or runner requirement from it.
+Assess a concrete downstream capability or integration gap through current
+public APIs before selecting another primitive or runner abstraction.
 
 ## Latest run
 
-2026-12-11. Explicit finite head disposal passes focused/independent, full local
-and exact hosted verification. Stop after this one coherent verified increment;
-the source-preserving evidence completion retains its own exact checks.
+2026-12-12. Existing host and callback publication consumers verify the corrected
+ownership route. Stop after this bounded guidance correction and exact hosted
+inspection; final source/document review is recorded in the focused supplement.

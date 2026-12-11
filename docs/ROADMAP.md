@@ -1,5 +1,13 @@
 # Roadmap
 
+The 2026-12-12 guidance correction replaces the selective-publication guide's
+obsolete callback limitation with the existing application-owned
+[reply retry route](CALLBACK_PUBLICATION.md). Host availability is observed per
+attempt; callback availability uses the snapshot refreshed before dispatch.
+RFF-LIB-REQ-009/010 and executable behavior remain unchanged. The dated
+[review supplement](verification/SELECTIVE_PUBLICATION_REVIEW.md#current-callback-guidance-correction--2026-12-12)
+records verification of both existing public consumers.
+
 The 2026-12-11 increment selects RFF-LIB-REQ-033 revision 1 /
 [ADR-0060](adr/0060-finite-head-disposal.md): explicitly discard one pending
 finite head independently of due time. A failed-application host can account for

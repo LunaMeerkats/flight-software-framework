@@ -29,14 +29,19 @@ Delivered copies it into the selected inbox. Other inboxes are untouched.
 
 Membership is checked before subscription, and subscription before availability
 or capacity. Invalid input changes no inbox. The standalone bus treats configured
-endpoints as available. The runtime reads current lifecycle state for each
-attempt: Registered, Stopped and Failed subscribers return Unavailable. Successful
-stop or returned callback failure can clear earlier accepted deliveries under
-the existing owner contract. In-place restart reconnects an empty inbox.
+endpoints as available. The host-facing MessagingRuntime method reads current
+lifecycle state for each attempt: Registered, Stopped and Failed subscribers
+return Unavailable. Successful stop or returned callback failure can clear
+earlier accepted deliveries under the existing owner contract. In-place restart
+reconnects an empty inbox.
 
-This adds no callback capability: ApplicationMessageContext still publishes
-through its existing all-subscriber method. Ordinary publish retains its ordered
-per-destination report, partial fan-out behavior and report-allocation error.
+For application-owned replies, ApplicationMessageContext::publish_to provides
+selected-subscriber publication during a message callback. The
+[callback reply guide](CALLBACK_PUBLICATION.md) shows its application-owned
+acceptance ledger and explicit host retry commands. Availability uses the
+lifecycle snapshot refreshed before that dispatch. Ordinary publish retains its
+ordered per-destination report, partial fan-out behavior and report-allocation
+error.
 
 ## Retain acceptance across turns
 
