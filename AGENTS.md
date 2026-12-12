@@ -115,6 +115,10 @@ translate NASA C source.
   Its test-enabled target and independent-package recipe verify this mission
   policy, including saturation retry and bounded recurring host turns that gate
   work/dispatch on downstream capacity; it adds no ordinary-work service context.
+- `tests/work_fanout.rs`: public-only ordinary-work output consumer with one
+  application-owned non-Copy record, one host fan-out slot and two fixed
+  acceptance flags. Its independent-package guide checks identical source;
+  acceptance survives later selected cleanup and proves enqueue only.
 - `tests/work_identity.rs`: public-only diagnostic consumer and context-identity
   integration evidence across every ordinary-work entry path. Its guide verifies
   identical tests in an independent Cargo package without another example target.
@@ -327,6 +331,14 @@ recipe in [its guide](docs/ORDINARY_WORK_OUTPUT.md). Check, lint, test and run t
 identical source, inspect metadata and compare hashes. Record the package path
 and exact results in the focused work-output record. Its explicit retry policy
 requires exactly one subscriber and does not support partial fan-out retries.
+
+When changing work-output fan-out or its consumer guidance, run
+`cargo test --locked --test work_fanout` and follow the independent-package
+recipe in [the guide](docs/WORK_OUTPUT_FANOUT.md). Check, lint and test identical
+source; inspect metadata, exact bytes and SHA256. Record actual results in
+[the focused review](docs/verification/WORK_OUTPUT_FANOUT_REVIEW.md). Never
+reset an accepted flag after selected cleanup; it records enqueue history,
+not subscriber processing or delivery.
 
 When changing ordinary-work identity or its consumer guidance, run
 `cargo test --locked --test work_identity`, then follow the independent-package

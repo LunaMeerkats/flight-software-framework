@@ -1,5 +1,20 @@
 # Verification traceability
 
+## Stage 5 ordinary-work output fan-out — 2026-12-13
+
+RFF-LIB-REQ-034 / [ADR-0061](../adr/0061-work-output-fanout.md) composes work,
+owned output and targeted publication through public APIs. The
+[focused review](WORK_OUTPUT_FANOUT_REVIEW.md) records actual independent-source,
+baseline, source-quality and diff evidence. The original consumers are unchanged.
+
+| Contract | Public-only verification |
+| --- | --- |
+| Partial acceptance, selected retry and captured configuration | `partial_fanout_retries_only_the_full_target_and_freezes_work_configuration` checks both producer gates, retained revision/value, exact inbox counts and no peer duplicate. |
+| Unavailable destination and healthy peer progress | `unavailable_target_waits_for_restart_while_accepted_peer_keeps_progressing` checks retained state, explicit restart and no reoffer after the accepted peer processes its copy. |
+| Accepted-copy cleanup retains enqueue history | `stop_clears_an_accepted_copy_without_resetting_its_acceptance_flag` checks one selected discard, preserved peer FIFO, no replay after restart and completion without selected processing. |
+| Typed errors preserve ownership and flags | `typed_publication_errors_retain_the_record_and_existing_acceptance` deliberately violates the frozen target invariant and retains exact NotSubscribed/UnknownApplication errors and every queue. |
+| Subscriber output and host handoff gates | `occupied_subscriber_output_defers_dispatch_until_explicit_output_taking` preserves queued records/message-call counts until explicit takes; `handoff_never_overwrites_an_occupied_host_record_and_later_production_resumes` preserves both owned records under a deliberate production-gate bypass, then resumes. |
+
 ## Stage 5 finite head disposal — 2026-12-11
 
 RFF-LIB-REQ-033 revision 1 / [ADR-0060](../adr/0060-finite-head-disposal.md)

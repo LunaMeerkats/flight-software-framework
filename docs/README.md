@@ -26,6 +26,7 @@
 - [Release recurring work](PERIODIC_WORK.md) using an injected clock.
 - [Poll against host elapsed time](HOST_CLOCK.md) with a finite caller-owned loop.
 - [Continue periodic peer work](PERIODIC_PEER.md), retry two queue-rejected failures and optionally prioritize their admission.
+- [Send work output to two subscribers](WORK_OUTPUT_FANOUT.md) with retained per-target acceptance and selected retry.
 - [Transfer ordinary-work output](ORDINARY_WORK_OUTPUT.md) through a bounded slot and account for backpressure.
 - [Attribute diagnostics to an application](APPLICATION_WORK_IDENTITY.md) and [check for overdue samples](HOST_PROGRESS.md).
 - [Filter optional events](EVENT_FILTERING.md) or [write queued events to a host stream](EVENT_OUTPUT.md).

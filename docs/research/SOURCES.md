@@ -1,5 +1,29 @@
 # Research sources and provenance
 
+## SRC-RFF-WORK-FANOUT — Joining work output and selected acceptance
+
+- Titles: ordinary-work output; application-owned output; selective publication;
+  runtime work/configuration and targeted message publication contracts
+- Organisation: Rust Flight Framework, Daniel Smith; Codex implementation
+- Sources: [work output](../../examples/work_output.rs),
+  [owned output](../../examples/owned_output.rs),
+  [selected consumer](../../tests/selective_publication.rs),
+  [messaging owner](../../src/messaging_runtime.rs),
+  [ADR-0033](../adr/0033-backpressure-aware-host-coordination.md) and
+  [ADR-0044](../adr/0044-application-owned-output-handoff.md)
+- Version: input a51af6d801d9fd480abe9b6410169232e6d800a4, inspected
+  2026-12-13. Current repository contracts govern this local integration.
+- Informed: the work-output bridge fixes one subscriber; partial fan-out replay
+  can duplicate an accepted copy. Shared application methods can transfer an
+  owned record; targeted publication distinguishes full/unavailable from typed
+  topology errors. Selected stop can clear accepted queued copies.
+- Local treatment: compose those responsibilities independently in the public
+  consumer under RFF-LIB-REQ-034 / ADR-0061. Compare broadcast replay, a framework
+  fan-out service and a separate fixed consumer. Select the last with two flags
+  and production/output gates. No new uncertain Rust/tool fact or upstream cFS
+  behavior is imported, no external source code is reused and no dependency is
+  added. File-driven configuration remains an independent input candidate.
+
 ## SRC-RFF-SELECTIVE-GUIDANCE — Existing callback retry capability
 
 - Titles: Selective publication and callback reply guides; ADR-0034/0035;

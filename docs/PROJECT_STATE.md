@@ -2,64 +2,59 @@
 
 ## Current milestone
 
-Stage 5 practical-library development. The selective-publication guide now
-links the existing callback-owned reply retry route and distinguishes its
-pre-dispatch lifecycle snapshot from host per-attempt lifecycle inspection.
-This corrects a stale limitation under existing RFF-LIB-REQ-009/010.
+Stage 5 practical-library development. RFF-LIB-REQ-034 / ADR-0061 composes
+ordinary-work output and fixed two-subscriber targeted retries through current
+public APIs. The public-only consumer retains one owned configuration-stamped
+record with two inbox acceptance flags and explicit production/output gates.
 
 ## Verified baseline
 
-Input main f02e785d2059fb128fae2d713e116384021e7de2 matches refreshed
-origin/main. Exact input run 48667877451 passes stable job 149585786556
-(twenty steps) and floor job 149585785816 (eleven steps), each with 422 tests.
-Complete logs confirm exact checkouts. Local locked Cargo checks pass 422 tests
-and warnings-denied Clippy/rustdoc on Rust/Cargo 1.98.0. Eighteen Python tests
-and pinned quality pass. Independent Codex log/metric review agrees.
-Nine selective and twelve callback focused tests pass. Both identical-source
-independent library packages pass check/Clippy/tests and metadata/byte/SHA256
-inspection on named 1.98.0. Source/tool fingerprints match the input baseline.
+Clean input main a51af6d801d9fd480abe9b6410169232e6d800a4 matches refreshed origin.
+Exact input run 48789685185 passes both Windows jobs. Input/final locked local
+baselines pass 422/428 tests with warnings-denied Clippy/rustdoc on Rust/Cargo
+1.98.0. Eighteen Python tests and before/after pinned quality pass. Six focused
+histories and identical independent source pass check/Clippy/tests/metadata,
+bytes and SHA256 on named 1.98.0. Existing source, tests, tools and CI are unchanged.
+The [focused review](verification/WORK_OUTPUT_FANOUT_REVIEW.md) records actual
+commands, package path and evidence; Python tooling remains local only.
 
 ## Current architecture
 
 One unpublished package retains synchronous lifecycle/work, bounded messaging,
-clocks, finite/periodic schedules, events and validated configuration.
-MessageBus, host MessagingRuntime and ApplicationMessageContext already expose
-selected subscribed publication. Retry state and initiation remain mission
-policy; callback availability uses the snapshot refreshed before dispatch.
+clocks, finite/periodic schedules, events and validated configuration. This new
+consumer joins work inspection, shared application-owned taking and publish_to;
+it adds no library API, runtime, dependency or generic fan-out service.
 Rust 1.98 remains the supported floor; stable retains development-tool policy.
 
 ## Work in progress
 
-The current guidance correction is implemented. The dated
-[review supplement](verification/SELECTIVE_PUBLICATION_REVIEW.md#current-callback-guidance-correction--2026-12-12)
-records actual sources, alternatives and both independent consumers. Root and
-independent Codex accept all six changed documents after rendered content/
-structure, link, source-width and complete-diff review. No implementation or
-local-review work remains. Completion includes ordinary publication and both
-exact-revision hosted jobs; the final SHA/results are recorded in automation
-memory and the end-of-run report.
+Implementation and local checks are complete. Root and independent Codex source
+and document review find no actionable issue; all rendered documents, relative
+links, source widths and traceability references pass. Completion includes
+ordinary main publication and both exact-revision hosted jobs. Final SHA/results
+will be recorded in automation memory and the end-of-run report.
 
 ## Highest risks and uncertainties
 
-Enqueue acceptance does not establish callback execution or durable delivery;
-later lifecycle cleanup can discard accepted copies. Retry commands require
-explicit host policy. Application/clock origins remain caller-scoped and
-callbacks/I/O must return. Windows floor/stable jobs retain their recorded
-support boundary; this guidance correction adds no operational evidence.
+Acceptance means inbox enqueue. A selected stop can clear an accepted copy;
+its flag remains accepted and restart does not replay it. This deliberate loss
+policy supplies no processing acknowledgement or transactional delivery.
+Origins remain caller-scoped; callbacks must return. Logical bounds do not
+prove total process bytes, deadlines or operational suitability.
 
 ## Important unresolved decisions
 
-Bulk/indexed cancellation, dynamic agendas, broader orchestration and persistence
-remain undecided. Release, platform, security and other consequential decisions
-retain their gates. Future compiler-floor changes need a concrete recorded need.
+Dynamic topology, processing acknowledgements, multiple pending output records,
+bulk/indexed cancellation, broader orchestration and persistence remain undecided.
+Release, platform, security and other consequential decisions retain their gates.
 
 ## Most likely next task
 
-Assess a concrete downstream capability or integration gap through current
-public APIs before selecting another primitive or runner abstraction.
+Assess actual configuration-command input or another concrete downstream need
+before selecting another primitive or runner abstraction.
 
 ## Latest run
 
-2026-12-12. Existing host and callback publication consumers verify the corrected
-ownership route. Stop after this bounded guidance correction and exact hosted
-inspection; final source/document review is recorded in the focused supplement.
+2026-12-13. Fixed fan-out consumer and six histories implemented; 428-test local
+baseline and identical independent consumer pass. Stop after final autonomous
+review and exact hosted verification of this single bounded increment.

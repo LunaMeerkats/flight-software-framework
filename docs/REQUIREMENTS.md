@@ -1187,6 +1187,32 @@ an independent Cargo package, inspecting metadata, exact bytes and SHA256.
 Disposal establishes no execution, recovery, memory reclamation or cancellation
 of effects outside the pending agenda. Broader cancellation remains undecided.
 
+### RFF-LIB-REQ-034 — Ordinary-work output with selected fan-out retry
+
+Revision 1 (2026-12-13). A public-only consumer shall compose ordinary work,
+application-owned output handoff and targeted publication to exactly two fixed
+subscribers. Work shall stage one non-Copy record containing the configuration
+revision and value observed during that callback. An explicit host turn shall
+move that record into one retained fan-out slot with two initially false inbox
+acceptance flags. New producer work shall defer while either slot is occupied.
+
+Each selected transfer turn shall attempt at most one unaccepted destination.
+Delivered shall set only its acceptance flag; InboxFull, Unavailable and typed
+publication errors shall retain the record and flags. Already accepted targets
+shall receive no further offer for that record. The host shall clear its slot
+only after both inboxes accept. Configuration changes shall affect later work,
+not the retained record. Subscriber dispatch and output taking shall be separate
+host actions, gated against an occupied subscriber output slot.
+
+Acceptance: verify partial acceptance/full-inbox retry without duplicate peer
+enqueue, production and dispatch gates, unchanged captured configuration,
+selected unavailable/restart progress, typed publication errors retaining owned
+state and stop clearing an accepted copy without resetting its acceptance flag.
+Verify final handoff, later production and healthy-peer effects. Check/lint/test
+identical source in an independent Cargo package; inspect metadata, exact bytes
+and SHA256. This fixed serial consumer supplies enqueue history, not processing
+acknowledgements, transactional fan-out, durable delivery or automatic recovery.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

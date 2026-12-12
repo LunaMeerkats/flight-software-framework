@@ -1,5 +1,15 @@
 # Roadmap
 
+The 2026-12-13 increment composes ordinary-work output and selected fan-out
+retry through current public APIs under RFF-LIB-REQ-034 /
+[ADR-0061](adr/0061-work-output-fanout.md). One owned configuration-stamped
+record and two acceptance flags gate new production while only unaccepted
+targets receive explicit offers. Stop-cleared accepted copies are not replayed.
+The [guide](WORK_OUTPUT_FANOUT.md) and
+[focused review](verification/WORK_OUTPUT_FANOUT_REVIEW.md) record the fixed
+consumer, independent package and exact evidence. A generic fan-out service,
+processing acknowledgements and dynamic topology need separate contracts.
+
 The 2026-12-12 guidance correction replaces the selective-publication guide's
 obsolete callback limitation with the existing application-owned
 [reply retry route](CALLBACK_PUBLICATION.md). Host availability is observed per

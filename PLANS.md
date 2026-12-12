@@ -2,51 +2,47 @@
 
 ## Objective and context
 
-Correct the selective-publication guide's stale claim that message callbacks
-can only broadcast. ApplicationMessageContext::publish_to and its public-only
-consumer already support application-owned selected reply retry. This adoption
-gap is directly observable at input f02e785d2059fb128fae2d713e116384021e7de2;
-no new API, requirement or architecture decision is needed.
+Compose ordinary-work output with selected fan-out retry through existing public
+APIs under RFF-LIB-REQ-034 / ADR-0061. The existing work-output example fixes one
+subscriber; replaying a partially accepted broadcast duplicates peer enqueues.
+A separate consumer will join output ownership and per-destination acceptance
+without changing the original recipe or introducing a library runner.
 
-## Acceptance criteria and verification
+## Acceptance criteria
 
-- Link the existing callback reply guide and explain application-owned retry
-  state and explicit host retry commands.
-- Distinguish host current-state availability from the snapshot refreshed
-  before each synchronous message dispatch. Preserve enqueue-only acceptance
-  and the separate standalone/host consumer's ownership policy.
-- Run the documented locked baseline, tool tests and pinned quality before
-  editing. Run both focused public consumers and their identical independent
-  package recipes; inspect metadata, exact bytes and SHA256.
-- Review source widths, relative links, changed rendered documents and the
-  complete diff. Retain existing requirements and historical ADR/review facts.
-- Record root and independent Codex review, commit/push ordinarily on main,
-  and inspect both exact-revision hosted jobs. Record final SHA/results in
-  automation memory to avoid a self-referential evidence commit.
+- One non-Copy configuration-stamped application record and one host fan-out
+  slot; two fixed targets and two acceptance flags.
+- Explicit work, handoff, one-target transfer, gated dispatch and output taking.
+  Retain rejected offers; never re-offer accepted targets for that record.
+- Public histories exercise full/unavailable targets, stop/restart, configuration
+  replacement, typed publication errors and all occupied-slot gates.
+- Verify identical source in an independent path-dependent Cargo package.
+- Full locked Cargo baseline, tool tests, pinned quality, source widths, relative
+  links, rendered changed documents and complete diff review; independent Codex
+  review, ordinary main publication and exact stable/floor hosted inspection.
 
 ## Alternatives, risks and stopping point
 
-A new API or duplicate example would not close this documentation error more
-directly. Rewriting historical ADR context would obscure the original decision.
-Correct the current guide and add one dated evidence supplement to the existing
-focused review. Requirements and traceability need no new behavioral rows.
+Compare replaying a broadcast, a library fan-out service and a separate public
+consumer. Select the consumer: existing APIs already express this fixed policy.
+An actual configuration-file driver remains a credible later increment, but does
+not address partially accepted ordinary-work output. Acceptance flags cannot
+establish processing; stop may clear an accepted copy. Do not reset flags or
+silently replay it after restart. Storage is fixed per record, with no backlog.
 
-The main risk is conflating the host's per-call lifecycle observation with the
-callback's fixed dispatch snapshot, or suggesting automatic retries. Review both
-against source and existing tests. Stop after this verified guidance correction;
-rollback consists only of this run's documentation changes.
+Stop after this coherent consumer and evidence. Rollback removes only this run's
+new consumer/documentation and its links; no existing behavior needs replacement.
 
-## Result
+## Status
 
-Input main is clean and matches refreshed origin/main. Both exact input hosted
-jobs pass. The local locked baseline passes 422 tests, warnings-denied Clippy
-and rustdoc, eighteen Python tests and pinned quality. Nine selective and twelve
-callback focused tests and identical independent consumers pass check/Clippy/
-tests/metadata/bytes/SHA256 on named Rust 1.98.0. Root and independent Codex
-review accept the six-document change, including rendered content/structure,
-1,248 relative paths, 120 fragments, 377 exact test references, source widths
-and the complete diff. One overly absolute evidence phrase was corrected.
-Source/tool/configuration/requirement/traceability inputs remain unchanged.
-Completion includes ordinary publication and inspection of both exact-revision
-hosted jobs. Record final SHA/results in automation memory and the end-of-run
-report. Stop after this one bounded correction.
+Clean input main a51af6d801d9fd480abe9b6410169232e6d800a4 matches refreshed origin.
+Input locked Cargo baseline passes 422 tests; eighteen Python tests and the
+pinned quality gate pass. Exact input hosted run 48789685185 passes both jobs.
+Requirement and decision were established before consumer implementation.
+Six new public histories, the full locked 428-test baseline and pinned final
+quality pass. The identical named-1.98.0 independent package passes six histories,
+check/Clippy/metadata/bytes/SHA256. Source is frozen; root/independent source/
+metric review and eleven rendered documents pass. Final source/document/diff
+acceptance precedes ordinary publication and hosted inspection. Record final
+SHA/results in automation memory and the end-of-run report; stop after this
+one coherent increment.
