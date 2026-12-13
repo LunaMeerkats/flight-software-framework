@@ -1,5 +1,21 @@
 # Verification traceability
 
+## Stage 5 configuration-command file input — 2026-12-14
+
+RFF-LIB-REQ-026 revision 2 / [ADR-0062](../adr/0062-configuration-command-file.md)
+extends the existing public-only command consumer with one bounded file request.
+The [focused review](CONFIGURATION_COMMANDS_REVIEW.md#one-command-file-input--2026-12-14)
+records local baseline, identical independent binary, real files and review.
+All ten original histories remain unchanged.
+
+| Contract | Public-only example verification |
+| --- | --- |
+| Argument selection and EOF before separate admission | `argument_selection_accepts_one_path_and_rejects_extras_before_io` and `short_reads_require_eof_before_the_owned_request_can_be_admitted` cover zero/one/extra arguments, four one-byte/EOF reads, then separate enqueue, dispatch and activation. |
+| Malformed input and finite overflow rejection | `malformed_file_lengths_fail_before_admission_and_preserve_lineage` checks no enqueue/write/flush and retained rollback/revision lineage; `overflow_probe_stops_without_draining_an_endless_source` checks four reads without draining. |
+| Exact read sources and impossible counts | `read_errors_preserve_the_owned_source_and_abandon_complete_prefixes` covers prefixes zero through three; `interrupted_and_would_block_reads_after_full_frames_are_not_retried` checks no acceptance/retry before EOF; `impossible_read_counts_are_rejected_before_indexing_or_arithmetic` checks every prefix and usize::MAX. |
+| Normal semantic rejection and completion | `complete_semantic_invalid_files_retain_normal_rejection_results` checks exact schema/range outcomes, both Running states and fresh next revision; `file_driver_reports_acceptance_rejection_observation_and_shutdown` checks three exact transcripts, active snapshots, both stops and one flush. |
+| Output errors preserve earlier effects | `result_write_errors_preserve_activation_effects_without_stop_or_flush` checks both accepted/rejected configuration, consumed result and retained Running states; `flush_errors_are_returned_after_both_normal_stops` checks the original Interrupted error, one flush and both Stopped states. |
+
 ## Stage 5 ordinary-work output fan-out — 2026-12-13
 
 RFF-LIB-REQ-034 / [ADR-0061](../adr/0061-work-output-fanout.md) composes work,

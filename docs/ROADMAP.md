@@ -1,5 +1,16 @@
 # Roadmap
 
+The 2026-12-14 increment extends RFF-LIB-REQ-026 to revision 2 under
+[ADR-0062](adr/0062-configuration-command-file.md). One optional binary file
+connects bounded observed-EOF input to the existing staged command, later
+activation, correlated result and peer observation. Semantic rejection remains
+a normal result; framing/read errors precede admission. The no-argument
+scenario is preserved. The [guide](CONFIGURATION_COMMANDS.md) and
+[focused review](verification/CONFIGURATION_COMMANDS_REVIEW.md) record the
+actual independent-binary and real-file evidence. No library API or general
+input service is added; multiple commands and recoverable output remain
+separate consumer needs.
+
 The 2026-12-13 increment composes ordinary-work output and selected fan-out
 retry through current public APIs under RFF-LIB-REQ-034 /
 [ADR-0061](adr/0061-work-output-fanout.md). One owned configuration-stamped

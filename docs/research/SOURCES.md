@@ -1,5 +1,32 @@
 # Research sources and provenance
 
+## SRC-RFF-CONFIGURATION-COMMAND-FILE — Actual staged configuration input
+
+- Titles: Command-driven configuration handoff; bounded configuration input;
+  Rust standard-library Read and Write documentation
+- Organisations: Rust Flight Framework; The Rust Project
+- Sources: [command consumer](../../examples/configuration_commands.rs),
+  [direct input consumer](../../examples/configuration_input.rs),
+  [ADR-0051](../adr/0051-command-driven-configuration-handoff.md),
+  <https://doc.rust-lang.org/std/io/trait.Read.html> and
+  <https://doc.rust-lang.org/std/io/trait.Write.html#tymethod.flush>
+- Version: repository input dbbdee0d269d78a1dd4f45c623544c397e83dd55;
+  official documentation displays Rust 1.100.1, accessed 2026-12-14.
+  Local execution uses Rust 1.98.0 and remains separate evidence.
+- Informed: existing command ownership/result gates already express activation;
+  the direct input loader bypasses that path. Reads can be short; a zero read
+  with a nonempty buffer observes EOF, but a file can later grow. Safe readers
+  may misreport counts. Flush has a separate error boundary.
+- Local treatment: adopt four inline bytes for exactly one three-byte command,
+  count checks before indexing and observed EOF before admission. Preserve I/O
+  sources and propagate all errors, including Interrupted, without automatic
+  reader retry. This bounded local policy adapts the standard library's usual
+  Interrupted retry advice. Compare direct activation, exact-prefix reads,
+  unbounded whole-file loading and a generic service; select the local reader
+  and explicit driver under ADR-0062. No external source code is reused and
+  no dependency is added. File observations and output flush prove no snapshot,
+  authentication, durable activation or physical delivery.
+
 ## SRC-RFF-WORK-FANOUT — Joining work output and selected acceptance
 
 - Titles: ordinary-work output; application-owned output; selective publication;

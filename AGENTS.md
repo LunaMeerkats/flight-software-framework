@@ -232,6 +232,9 @@ translate NASA C source.
   activation turn moves it into one retained typed result. Controller dispatch
   gates on either occupied slot; nonrunning requesters retain their request.
   Its test-enabled target and independent binary recipe verify identical source.
+  One optional file path reads exactly three bytes with observed EOF and an
+  inline overflow probe before admission; normal file-driver completion stops
+  both applications and flushes. Other errors propagate without automatic retry.
 - `tools/code_quality.py`: local quality-report entry point; `quality_rust.py`
   owns Rust AST/Lizard measurement and `quality_git.py` owns Git provenance.
   `tools/tests/` holds tool fixtures; hash-pinned developer wheels install only
@@ -501,6 +504,10 @@ and stdout. Record results in [the focused review](docs/verification/CONFIGURATI
 Preserve both local gates and retain requests on lifecycle deferral. Local
 activation results do not establish command authentication, deduplication,
 remote acknowledgement or durable activation.
+For file-input changes, exercise accepted, schema/range-rejected, empty,
+truncated, oversized, missing-file and extra-argument cases in both binaries.
+Inspect fault-reader count/source tests, observed EOF and normal stop/flush;
+input errors must precede admission. Preserve the default transcript.
 
 When changing selective publication or its consumer guidance, run
 `cargo test --locked --test selective_publication`, then follow the independent

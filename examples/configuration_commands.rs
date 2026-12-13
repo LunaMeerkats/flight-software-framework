@@ -2,14 +2,17 @@
 //!
 //! One application request and one host result bound this serial policy.
 //! Enqueue, callback success, activation and later observations stay separate.
+//! Optional file input observes EOF before command admission.
 
 #![forbid(unsafe_code)]
 
 use std::cell::Cell;
 use std::convert::Infallible;
 use std::error::Error;
+use std::ffi::OsString;
 use std::fmt;
-use std::io::{self, Write};
+use std::fs::File;
+use std::io::{self, Read, Write};
 
 use rust_flight_framework::{
     Application, ApplicationConfigurationView, ApplicationId, ApplicationMessageContext,
@@ -20,6 +23,7 @@ use rust_flight_framework::{
 
 const MAX_MESSAGE_BYTES: usize = 4;
 const CONFIGURATION_BYTES: usize = 2;
+const COMMAND_BYTES: usize = 3;
 
 type MissionRuntime = MessagingRuntime<
     MissionApplication,
@@ -54,6 +58,14 @@ enum MessageError {
     RequestOccupied,
     UnexpectedTopic(Topic),
     Observation(ObservationError),
+}
+
+#[derive(Debug)]
+enum InputError {
+    Read(io::Error),
+    FrameLength { actual: usize },
+    TooLarge { maximum: usize },
+    InvalidReadCount { reported: usize, available: usize },
 }
 
 // Neither request nor result is Copy or Clone. Each take moves ownership.
@@ -291,7 +303,83 @@ impl Mission {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    demonstration(&mut io::stdout().lock())
+    let path = input_path(std::env::args_os().skip(1))?;
+    let mut writer = io::stdout().lock();
+    if let Some(path) = path {
+        let mut reader = File::open(path)?;
+        let mut mission = Mission::new()?;
+        file_command(&mut mission, &mut reader, &mut writer)
+    } else {
+        demonstration(&mut writer)
+    }
+}
+
+fn input_path(mut arguments: impl Iterator<Item = OsString>) -> io::Result<Option<OsString>> {
+    let path = arguments.next();
+    if arguments.next().is_some() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "expected at most one file path",
+        ));
+    }
+    Ok(path)
+}
+
+fn file_command(
+    mission: &mut Mission,
+    reader: &mut impl Read,
+    writer: &mut impl Write,
+) -> Result<(), Box<dyn Error>> {
+    let Request {
+        correlation,
+        candidate,
+    } = read_request(reader)?;
+    mission.enqueue(correlation, candidate)?;
+    let dispatch = mission.controller_turn()?;
+    if dispatch != ControllerTurn::Dispatched(MessageDispatchOutcome::Dispatched) {
+        return Err(io::Error::other(format!("unexpected controller turn: {dispatch:?}")).into());
+    }
+    let activation = mission.activation_turn()?;
+    if activation != ActivationTurn::Completed {
+        return Err(io::Error::other(format!("unexpected activation turn: {activation:?}")).into());
+    }
+    write_result(writer, mission)?;
+    write_peer(writer, "file", mission)?;
+    mission.runtime.stop(mission.controller)?;
+    mission.runtime.stop(mission.peer)?;
+    writeln!(writer, "shutdown: controller=Stopped peer=Stopped")?;
+    writer.flush()?;
+    Ok(())
+}
+
+fn read_request(reader: &mut impl Read) -> Result<Request, InputError> {
+    let mut bytes = [0; COMMAND_BYTES + 1];
+    let mut used = 0;
+    loop {
+        let available = bytes.len() - used;
+        let reported = reader.read(&mut bytes[used..]).map_err(InputError::Read)?;
+        if reported > available {
+            return Err(InputError::InvalidReadCount {
+                reported,
+                available,
+            });
+        }
+        if reported == 0 {
+            if used != COMMAND_BYTES {
+                return Err(InputError::FrameLength { actual: used });
+            }
+            return Ok(Request {
+                correlation: bytes[0],
+                candidate: [bytes[1], bytes[2]],
+            });
+        }
+        used += reported;
+        if used > COMMAND_BYTES {
+            return Err(InputError::TooLarge {
+                maximum: COMMAND_BYTES,
+            });
+        }
+    }
 }
 
 fn demonstration(writer: &mut impl Write) -> Result<(), Box<dyn Error>> {
@@ -427,6 +515,47 @@ impl fmt::Display for ValidationError {
 
 impl Error for ValidationError {}
 
+impl fmt::Display for InputError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Read(error) => write!(
+                formatter,
+                "configuration command input read failed: {error}"
+            ),
+            Self::FrameLength { actual } => {
+                write!(
+                    formatter,
+                    "configuration command length {actual}; expected three"
+                )
+            }
+            Self::TooLarge { maximum } => {
+                write!(
+                    formatter,
+                    "configuration command input exceeds {maximum} bytes"
+                )
+            }
+            Self::InvalidReadCount {
+                reported,
+                available,
+            } => write!(
+                formatter,
+                "reader reported {reported} bytes for a {available}-byte buffer"
+            ),
+        }
+    }
+}
+
+impl Error for InputError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Read(error) => Some(error),
+            Self::FrameLength { .. } | Self::TooLarge { .. } | Self::InvalidReadCount { .. } => {
+                None
+            }
+        }
+    }
+}
+
 impl fmt::Display for ObservationError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -468,6 +597,114 @@ mod tests {
     };
 
     type DispatchError = MessagingOperationError<MessageDispatchError<MessageError>>;
+
+    struct ShortReader<'a> {
+        remaining: &'a [u8],
+        calls: usize,
+    }
+
+    struct FailingReader<'a> {
+        remaining: &'a [u8],
+        failure: Option<io::Error>,
+        calls: usize,
+    }
+
+    #[derive(Debug)]
+    struct ReaderFailure(&'static str);
+
+    struct OverflowReader {
+        calls: usize,
+    }
+
+    struct OverreportingReader {
+        prefix_length: usize,
+        calls: usize,
+    }
+
+    #[derive(Default)]
+    struct FaultWriter {
+        bytes: Vec<u8>,
+        write_error: Option<io::Error>,
+        flush_error: Option<io::Error>,
+        writes: usize,
+        flushes: usize,
+    }
+
+    impl Read for ShortReader<'_> {
+        fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
+            assert!(!bytes.is_empty());
+            self.calls += 1;
+            let Some((first, remaining)) = self.remaining.split_first() else {
+                return Ok(0);
+            };
+            bytes[0] = *first;
+            self.remaining = remaining;
+            Ok(1)
+        }
+    }
+
+    impl Read for FailingReader<'_> {
+        fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
+            assert!(!bytes.is_empty());
+            self.calls += 1;
+            if !self.remaining.is_empty() {
+                let length = bytes.len().min(self.remaining.len());
+                bytes[..length].copy_from_slice(&self.remaining[..length]);
+                self.remaining = &self.remaining[length..];
+                return Ok(length);
+            }
+            Err(self.failure.take().expect("a read error ends the attempt"))
+        }
+    }
+
+    impl fmt::Display for ReaderFailure {
+        fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str(self.0)
+        }
+    }
+
+    impl Error for ReaderFailure {}
+
+    impl Read for OverflowReader {
+        fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
+            assert!(!bytes.is_empty());
+            self.calls += 1;
+            assert!(self.calls <= 4, "overflow input must not be drained");
+            bytes[0] = 1;
+            Ok(1)
+        }
+    }
+
+    impl Read for OverreportingReader {
+        fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
+            assert!(!bytes.is_empty());
+            self.calls += 1;
+            if self.calls == 1 && self.prefix_length > 0 {
+                bytes[..self.prefix_length].copy_from_slice(&[7, 1, 75][..self.prefix_length]);
+                return Ok(self.prefix_length);
+            }
+            Ok(usize::MAX)
+        }
+    }
+
+    impl Write for FaultWriter {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.writes += 1;
+            if let Some(error) = self.write_error.take() {
+                return Err(error);
+            }
+            self.bytes.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            self.flushes += 1;
+            match self.flush_error.take() {
+                Some(error) => Err(error),
+                None => Ok(()),
+            }
+        }
+    }
 
     fn expected(revision: u64, percent: u8) -> Observation {
         Observation { revision, percent }
@@ -516,6 +753,346 @@ mod tests {
                 application_id: controller,
                 source,
             }
+        );
+    }
+
+    #[test]
+    fn argument_selection_accepts_one_path_and_rejects_extras_before_io() {
+        assert_eq!(input_path(std::iter::empty()).unwrap(), None);
+        let path = OsString::from("configuration.bin");
+        assert_eq!(input_path([path.clone()].into_iter()).unwrap(), Some(path));
+        let error = input_path([OsString::from("missing"), OsString::from("extra")].into_iter())
+            .unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert_eq!(error.to_string(), "expected at most one file path");
+    }
+
+    #[test]
+    fn short_reads_require_eof_before_the_owned_request_can_be_admitted() {
+        let mut mission = Mission::new().unwrap();
+        let mut reader = ShortReader {
+            remaining: &[7, 1, 75],
+            calls: 0,
+        };
+        let request = read_request(&mut reader).unwrap();
+        assert_eq!(reader.calls, 4);
+        assert!(reader.remaining.is_empty());
+        assert_eq!(
+            request,
+            Request {
+                correlation: 7,
+                candidate: [1, 75]
+            }
+        );
+        assert_eq!(mission.runtime.pending(mission.controller), Ok(0));
+        assert!(!mission.controller().unwrap().has_request());
+        assert!(mission.result.is_none());
+        assert_peer(&mut mission, 1, 40);
+        mission
+            .enqueue(request.correlation, request.candidate)
+            .unwrap();
+        assert_eq!(mission.runtime.pending(mission.controller), Ok(1));
+        assert!(!mission.controller().unwrap().has_request());
+        mission.controller_turn().unwrap();
+        assert!(mission.controller().unwrap().has_request());
+        assert_peer(&mut mission, 1, 40);
+        mission.activation_turn().unwrap();
+        assert_eq!(mission.take_result(), Some(accepted(7, 2)));
+        assert_peer(&mut mission, 2, 75);
+    }
+
+    #[test]
+    fn malformed_file_lengths_fail_before_admission_and_preserve_lineage() {
+        for bytes in [
+            &[][..],
+            &[7][..],
+            &[7, 1][..],
+            &[7, 1, 75, 9][..],
+            &[7, 1, 75, 9, 8][..],
+        ] {
+            let mut mission = Mission::new().unwrap();
+            assert_eq!(activate(&mut mission, 6, [1, 20]), accepted(6, 2));
+            let mut writer = FaultWriter::default();
+            let error = file_command(&mut mission, &mut &bytes[..], &mut writer).unwrap_err();
+            let error = error.downcast_ref::<InputError>().unwrap();
+            if bytes.len() < COMMAND_BYTES {
+                assert!(
+                    matches!(error, InputError::FrameLength { actual } if *actual == bytes.len())
+                );
+            } else {
+                assert!(matches!(
+                    error,
+                    InputError::TooLarge {
+                        maximum: COMMAND_BYTES
+                    }
+                ));
+            }
+            assert!(error.source().is_none());
+            assert_eq!((writer.writes, writer.flushes), (0, 0));
+            assert_eq!(mission.runtime.pending(mission.controller), Ok(0));
+            assert!(!mission.controller().unwrap().has_request());
+            assert!(mission.result.is_none());
+            assert_eq!(
+                mission.runtime.state(mission.controller),
+                Ok(ApplicationState::Running)
+            );
+            assert_peer(&mut mission, 2, 20);
+            assert_eq!(mission.runtime.rollback_configuration(), Ok(1));
+            assert_eq!(activate(&mut mission, 8, [1, 30]), accepted(8, 3));
+        }
+    }
+
+    #[test]
+    fn read_errors_preserve_the_owned_source_and_abandon_complete_prefixes() {
+        for prefix in [&[][..], &[7][..], &[7, 1][..], &[7, 1, 75][..]] {
+            let mut mission = Mission::new().unwrap();
+            let marker = Box::new(ReaderFailure("original read failure"));
+            let address = &*marker as *const ReaderFailure;
+            let marker: Box<dyn Error + Send + Sync> = marker;
+            let mut reader = FailingReader {
+                remaining: prefix,
+                failure: Some(io::Error::other(marker)),
+                calls: 0,
+            };
+            let mut output = FaultWriter::default();
+            let error = file_command(&mut mission, &mut reader, &mut output).unwrap_err();
+            let input = error.downcast_ref::<InputError>().unwrap();
+            let original = input.source().unwrap().downcast_ref::<io::Error>().unwrap();
+            let retained = original
+                .get_ref()
+                .unwrap()
+                .downcast_ref::<ReaderFailure>()
+                .unwrap();
+            assert_eq!(retained as *const ReaderFailure, address);
+            assert_eq!(retained.0, "original read failure");
+            assert_eq!(reader.calls, if prefix.is_empty() { 1 } else { 2 });
+            assert_eq!((output.writes, output.flushes), (0, 0));
+            assert_eq!(mission.runtime.pending(mission.controller), Ok(0));
+            assert!(!mission.controller().unwrap().has_request());
+            assert!(mission.result.is_none());
+            assert_peer(&mut mission, 1, 40);
+        }
+    }
+
+    #[test]
+    fn interrupted_and_would_block_reads_after_full_frames_are_not_retried() {
+        for kind in [io::ErrorKind::Interrupted, io::ErrorKind::WouldBlock] {
+            let mut reader = FailingReader {
+                remaining: &[7, 1, 75],
+                failure: Some(io::Error::new(kind, "source unavailable before EOF")),
+                calls: 0,
+            };
+            let error = read_request(&mut reader).unwrap_err();
+            assert!(matches!(error, InputError::Read(ref source) if source.kind() == kind));
+            assert_eq!(reader.calls, 2);
+        }
+    }
+
+    #[test]
+    fn overflow_probe_stops_without_draining_an_endless_source() {
+        let mut reader = OverflowReader { calls: 0 };
+        let error = read_request(&mut reader).unwrap_err();
+        assert!(matches!(
+            error,
+            InputError::TooLarge {
+                maximum: COMMAND_BYTES
+            }
+        ));
+        assert!(error.source().is_none());
+        assert_eq!(reader.calls, 4);
+    }
+
+    #[test]
+    fn impossible_read_counts_are_rejected_before_indexing_or_arithmetic() {
+        for prefix_length in 0..=COMMAND_BYTES {
+            let mut reader = OverreportingReader {
+                prefix_length,
+                calls: 0,
+            };
+            let error = read_request(&mut reader).unwrap_err();
+            assert!(matches!(
+                error,
+                InputError::InvalidReadCount { reported: usize::MAX, available }
+                    if available == COMMAND_BYTES + 1 - prefix_length
+            ));
+            assert!(error.source().is_none());
+            assert_eq!(reader.calls, if prefix_length == 0 { 1 } else { 2 });
+        }
+    }
+
+    #[test]
+    fn complete_semantic_invalid_files_retain_normal_rejection_results() {
+        for (bytes, rejected) in [
+            ([8, 2, 101], ValidationError::Version(2)),
+            ([9, 1, 101], ValidationError::Percent(101)),
+        ] {
+            let mut mission = Mission::new().unwrap();
+            let request = read_request(&mut &bytes[..]).unwrap();
+            mission
+                .enqueue(request.correlation, request.candidate)
+                .unwrap();
+            mission.controller_turn().unwrap();
+            assert_peer(&mut mission, 1, 40);
+            mission.activation_turn().unwrap();
+            assert_eq!(
+                mission.take_result(),
+                Some(ActivationResult {
+                    correlation: bytes[0],
+                    outcome: Err(RuntimeConfigurationError::Table(
+                        ConfigurationError::Rejected(rejected)
+                    )),
+                })
+            );
+            assert_eq!(
+                mission.runtime.state(mission.controller),
+                Ok(ApplicationState::Running)
+            );
+            assert_eq!(
+                mission.runtime.state(mission.peer),
+                Ok(ApplicationState::Running)
+            );
+            assert!(!mission.controller().unwrap().has_request());
+            assert_peer(&mut mission, 1, 40);
+            assert_eq!(activate(&mut mission, 10, [1, 30]), accepted(10, 2));
+        }
+    }
+
+    #[test]
+    fn file_driver_reports_acceptance_rejection_observation_and_shutdown() {
+        for (bytes, expected, revision, percent) in [
+            (
+                [7, 1, 75],
+                concat!(
+                    "result 7: revision=2\n",
+                    "file: revision=2 percent=75\n",
+                    "shutdown: controller=Stopped peer=Stopped\n",
+                ),
+                2,
+                75,
+            ),
+            (
+                [8, 1, 101],
+                concat!(
+                    "result 8: configuration validation rejected: percent 101 exceeds 100\n",
+                    "file: revision=1 percent=40\n",
+                    "shutdown: controller=Stopped peer=Stopped\n",
+                ),
+                1,
+                40,
+            ),
+            (
+                [9, 2, 101],
+                concat!(
+                    "result 9: configuration validation rejected: schema 2; expected 1\n",
+                    "file: revision=1 percent=40\n",
+                    "shutdown: controller=Stopped peer=Stopped\n",
+                ),
+                1,
+                40,
+            ),
+        ] {
+            let mut mission = Mission::new().unwrap();
+            let mut writer = FaultWriter::default();
+            file_command(&mut mission, &mut &bytes[..], &mut writer).unwrap();
+            assert_eq!(String::from_utf8(writer.bytes).unwrap(), expected);
+            assert_eq!(writer.flushes, 1);
+            assert_eq!(
+                mission.runtime.state(mission.controller),
+                Ok(ApplicationState::Stopped)
+            );
+            assert_eq!(
+                mission.runtime.state(mission.peer),
+                Ok(ApplicationState::Stopped)
+            );
+            assert_eq!(
+                mission.runtime.configuration().unwrap().revision(),
+                revision
+            );
+            assert_eq!(
+                mission.runtime.configuration().unwrap().bytes(),
+                &[1, percent]
+            );
+            assert!(mission.result.is_none());
+        }
+    }
+
+    #[test]
+    fn result_write_errors_preserve_activation_effects_without_stop_or_flush() {
+        for (bytes, revision, percent) in [([7, 1, 75], 2, 75), ([8, 1, 101], 1, 40)] {
+            let mut mission = Mission::new().unwrap();
+            let mut writer = FaultWriter {
+                write_error: Some(io::Error::new(
+                    io::ErrorKind::WouldBlock,
+                    "output unavailable",
+                )),
+                ..FaultWriter::default()
+            };
+            let error = file_command(&mut mission, &mut &bytes[..], &mut writer).unwrap_err();
+            let original = error.downcast_ref::<io::Error>().unwrap();
+            assert_eq!(original.kind(), io::ErrorKind::WouldBlock);
+            assert_eq!(original.to_string(), "output unavailable");
+            assert_eq!((writer.writes, writer.flushes), (1, 0));
+            assert!(writer.bytes.is_empty());
+            assert_eq!(
+                mission.runtime.state(mission.controller),
+                Ok(ApplicationState::Running)
+            );
+            assert_eq!(
+                mission.runtime.state(mission.peer),
+                Ok(ApplicationState::Running)
+            );
+            assert_eq!(
+                mission.runtime.configuration().unwrap().revision(),
+                revision
+            );
+            assert_eq!(
+                mission.runtime.configuration().unwrap().bytes(),
+                &[1, percent]
+            );
+            assert!(!mission.controller().unwrap().has_request());
+            assert!(mission.result.is_none());
+            assert!(
+                mission
+                    .runtime
+                    .application(mission.peer)
+                    .unwrap()
+                    .observations()
+                    .work
+                    .is_none()
+            );
+        }
+    }
+
+    #[test]
+    fn flush_errors_are_returned_after_both_normal_stops() {
+        let mut mission = Mission::new().unwrap();
+        let mut writer = FaultWriter {
+            flush_error: Some(io::Error::new(
+                io::ErrorKind::Interrupted,
+                "flush interrupted",
+            )),
+            ..FaultWriter::default()
+        };
+        let error = file_command(&mut mission, &mut &[7, 1, 75][..], &mut writer).unwrap_err();
+        let original = error.downcast_ref::<io::Error>().unwrap();
+        assert_eq!(original.kind(), io::ErrorKind::Interrupted);
+        assert_eq!(original.to_string(), "flush interrupted");
+        assert_eq!(writer.flushes, 1);
+        assert_eq!(
+            mission.runtime.state(mission.controller),
+            Ok(ApplicationState::Stopped)
+        );
+        assert_eq!(
+            mission.runtime.state(mission.peer),
+            Ok(ApplicationState::Stopped)
+        );
+        assert_eq!(
+            String::from_utf8(writer.bytes).unwrap(),
+            concat!(
+                "result 7: revision=2\n",
+                "file: revision=2 percent=75\n",
+                "shutdown: controller=Stopped peer=Stopped\n",
+            )
         );
     }
 

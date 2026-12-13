@@ -992,8 +992,9 @@ update after replacement. Revisions do not authenticate configuration origin.
 
 ### RFF-LIB-REQ-026 — Command-driven configuration handoff
 
-Revision 1 (2026-12-01). A runnable public-only consumer shall stage one owned
-configuration request during a message callback and activate it only during a
+Revision 2 (2026-12-14; extends revision 1 of 2026-12-01). A runnable public-only
+consumer shall stage one owned configuration request during a message callback
+and activate it only during a
 separate explicit host turn. The fixed request shall contain a caller-provided
 correlation byte and exactly two candidate bytes: schema 1 and percent 0..100.
 Framing errors shall return a typed callback failure; semantic rejection shall
@@ -1015,6 +1016,26 @@ and independent healthy-peer progress. Check/lint/test/run identical source in
 an independent Cargo binary, inspect metadata, exact bytes/SHA256 and stdout.
 No library API, mutable callback context, reliable transport, authentication,
 deduplication or automatic recovery is implied by the consumer's local handoff.
+
+An optional file path shall select exactly one three-byte configuration command
+instead of the unchanged fixed scenario. A reader with four inline bytes shall
+observe EOF before returning the framed request. Empty/truncated input, an extra
+byte, any read error and an impossible reported count shall return a typed input
+error before admission. No read error shall be retried automatically. The loader
+shall perform at most four calls for conforming readers; every call must return.
+Reading shall neither enqueue nor dispatch nor activate configuration.
+
+The file driver shall perform admission, dispatch, activation, result taking and
+later peer observation explicitly. A complete semantic-invalid command shall
+reach the normal typed activation rejection, retain Running applications and
+leave the active snapshot unchanged. On successful driver completion, including
+semantic rejection, stop both applications and flush the writer. Other errors
+shall propagate without automatic retry or guaranteed teardown. Test short reads,
+EOF probes, framing/read failures and source chains, normal/rejected driver
+output, writer/flush errors and unchanged default output. Execute real accepted,
+semantic-rejected and malformed files through both the example and identical
+independent binary. Observed EOF is not an atomic filesystem snapshot; result
+printing and flush do not establish durable activation or physical delivery.
 
 ### RFF-LIB-REQ-027 — Immutable host configuration inspection
 

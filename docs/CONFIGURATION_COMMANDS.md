@@ -28,6 +28,45 @@ command. The result records local replacement only. Later explicit message and
 work callbacks observe the active accepted snapshot. Earlier copied observations
 retain their original values. Rollback uses the existing consume-once lineage.
 
+## Read one command from a file
+
+Pass one optional file path to run the same staged command path with actual
+input. The file contains exactly three binary bytes: correlation, schema and
+percentage. For example, create correlation 7, schema 1, percentage 75:
+
+```powershell
+$requestFile = Join-Path $env:TEMP ('rff-configuration-' + [guid]::NewGuid().ToString('N') + '.bin')
+[System.IO.File]::WriteAllBytes($requestFile, [byte[]](7, 1, 75))
+cargo run --locked --example configuration_commands -- $requestFile
+if ($LASTEXITCODE -ne 0) { throw 'configuration command failed' }
+```
+
+The file reader returns an owned request without accessing the runtime. Four
+inline scratch bytes hold one complete frame and an overflow probe. Short
+reads continue; a nonempty-buffer zero read must be observed before admission.
+Empty/truncated input and a fourth byte are input errors. Impossible reported
+counts are rejected before indexing. Every read error, including Interrupted
+and WouldBlock, propagates with its original I/O source; the reader does not
+retry errors. At most four conforming read calls occur, but each must return.
+
+The driver then enqueues the command, dispatches the controller, activates on
+a separate host turn, takes/presents the correlated result and invokes later
+peer observations. A complete `[7, 1, 101]` command reaches normal semantic
+rejection; it leaves revision 1 / percentage 40 active and both applications
+Running until shutdown. A framing/read error reaches none of those command
+turns. Extra command-line arguments fail before opening input.
+
+On normal completion, including semantic rejection, the file driver stops
+both applications and flushes the writer. Other errors propagate without
+automatic retry or guaranteed teardown. Input errors abandon the candidate;
+retry needs a fresh/reset source. A file may grow after observed EOF, so this
+does not establish an atomic filesystem snapshot. Output can have accepted a
+prefix before failure; the result was already taken before presentation.
+
+The no-argument scenario retains its original output and behavior. This input
+format is a local example contract, not a wire protocol. See
+[ADR-0062](adr/0062-configuration-command-file.md) for alternatives and limits.
+
 ## Retain bounded ownership
 
 The two application inboxes each hold at most two messages. The payload bound
@@ -82,11 +121,23 @@ framework path dependency. Compare exact source bytes/SHA256 and deterministic
 stdout. The [focused review](verification/CONFIGURATION_COMMANDS_REVIEW.md)
 records actual commands, package path, results and review limits.
 
+Run the independent binary with the same file as well:
+
+```powershell
+cargo run --manifest-path "$consumer/Cargo.toml" --locked --offline -- $requestFile
+if ($LASTEXITCODE -ne 0) { throw 'consumer file command failed' }
+```
+
+Compare both binaries on accepted and schema/range-rejected frames, empty and
+truncated files, a fourth byte, a missing file and extra arguments. Semantic
+rejection completes normally; malformed input and I/O failures exit with an
+error. Keep these observed outcomes separate from the fixed default scenario.
+
 The mission format and correlation byte supply no session identity,
 authentication, duplicate suppression, remote acknowledgement or reliable
 transport. Request acceptance, activation, later observation and local result
 taking are separate facts. Callbacks, validators and writers must return;
 finite storage does not prove a deadline, recovery, physical delivery or
 durability. The demonstration takes results before printing and propagates
-writer errors; it adds no partial-write retry or cleanup-on-error policy.
+writer errors; it adds no partial-write recovery or cleanup-on-error policy.
 The consumer adds no mutable callback context or library service.

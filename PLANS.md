@@ -2,47 +2,51 @@
 
 ## Objective and context
 
-Compose ordinary-work output with selected fan-out retry through existing public
-APIs under RFF-LIB-REQ-034 / ADR-0061. The existing work-output example fixes one
-subscriber; replaying a partially accepted broadcast duplicates peer enqueues.
-A separate consumer will join output ownership and per-destination acceptance
-without changing the original recipe or introducing a library runner.
+Connect actual one-command file input to the existing configuration-command
+consumer under RFF-LIB-REQ-026 revision 2 / ADR-0062. Its fixed scenario already
+demonstrates staged requests, exclusive activation and retained results; the
+separate configuration-input example replaces directly. A downstream developer
+needs the complete file-to-command-to-activation path without private sample
+code or a new framework service.
 
 ## Acceptance criteria
 
-- One non-Copy configuration-stamped application record and one host fan-out
-  slot; two fixed targets and two acceptance flags.
-- Explicit work, handoff, one-target transfer, gated dispatch and output taking.
-  Retain rejected offers; never re-offer accepted targets for that record.
-- Public histories exercise full/unavailable targets, stop/restart, configuration
-  replacement, typed publication errors and all occupied-slot gates.
-- Verify identical source in an independent path-dependent Cargo package.
-- Full locked Cargo baseline, tool tests, pinned quality, source widths, relative
-  links, rendered changed documents and complete diff review; independent Codex
-  review, ordinary main publication and exact stable/floor hosted inspection.
+- Preserve all existing histories and the exact no-argument transcript.
+- Optional one-file path; exactly three bytes, four inline scratch bytes,
+  observed EOF, at most four conforming reads. Reject framing/read/count errors
+  before admission and preserve original I/O sources without automatic retry.
+- Separate read, admission, dispatch, activation, result and peer-observation
+  turns. Semantic rejection remains a normal result with unchanged configuration.
+- Stop both applications and flush on normal completion. Propagate other errors;
+  do not imply cleanup on error, partial-write retry or durable delivery.
+- Focused tests and default run, real-file cases and identical independent
+  binary check/Clippy/test/run/metadata/bytes/SHA256/output comparison.
+- Locked baseline, tool tests, pinned before/after quality, width/link/rendered
+  document checks, complete source/diff and independent Codex review, ordinary
+  main publication and exact stable/floor hosted inspection.
 
 ## Alternatives, risks and stopping point
 
-Compare replaying a broadcast, a library fan-out service and a separate public
-consumer. Select the consumer: existing APIs already express this fixed policy.
-An actual configuration-file driver remains a credible later increment, but does
-not address partially accepted ordinary-work output. Acceptance flags cannot
-establish processing; stop may clear an accepted copy. Do not reset flags or
-silently replay it after restart. Storage is fixed per record, with no backlog.
+Compare a bounded one-file driver, reusing the direct loader and a generic
+ingress service. Select a small local reader returning an owned request; direct
+replacement bypasses the selected command path and a service lacks a common
+multi-consumer policy. No library API, dependency or existing example changes
+outside configuration_commands are required. Input must not be authenticated
+merely because it is framed. A file can change after observed EOF; blocking I/O,
+callbacks and writers impose no deadline.
 
-Stop after this coherent consumer and evidence. Rollback removes only this run's
-new consumer/documentation and its links; no existing behavior needs replacement.
+Stop after this one verified input increment. Rollback removes only this run's
+reader/driver/tests and documentation updates; keep the original command path.
 
 ## Status
 
-Clean input main a51af6d801d9fd480abe9b6410169232e6d800a4 matches refreshed origin.
-Input locked Cargo baseline passes 422 tests; eighteen Python tests and the
-pinned quality gate pass. Exact input hosted run 48789685185 passes both jobs.
-Requirement and decision were established before consumer implementation.
-Six new public histories, the full locked 428-test baseline and pinned final
-quality pass. The identical named-1.98.0 independent package passes six histories,
-check/Clippy/metadata/bytes/SHA256. Source is frozen; root/independent source/
-metric review and eleven rendered documents pass. Final source/document/diff
-acceptance precedes ordinary publication and hosted inspection. Record final
-SHA/results in automation memory and the end-of-run report; stop after this
-one coherent increment.
+Clean input main dbbdee0d269d78a1dd4f45c623544c397e83dd55 matches refreshed
+origin/main. Input hosted run 48978171861 passes both configured jobs. Input
+locked baseline passes 428 tests and final baseline passes 439. Twenty-one
+focused/identical-independent tests, ten paired real-file/CLI cases and default
+stdout preservation pass on named Rust 1.98.0. Eighteen tool tests and same-
+history pinned before/after quality pass. Requirements and decision precede
+source edits. Root/independent source review finds no actionable issue; final
+source/document/diff acceptance precedes ordinary main publication and exact
+stable/floor hosted inspection. Record final SHA/results in automation memory
+and the end-of-run report; stop after this one coherent increment.
