@@ -1,5 +1,22 @@
 # Verification traceability
 
+## Stage 5 retained configuration-result output — 2026-12-16
+
+RFF-LIB-REQ-035 revision 1 /
+[ADR-0063](../adr/0063-retained-configuration-result-output.md) composes the
+existing public configuration, messaging and shared-inspection APIs in a
+separate consumer. The [focused review](CONFIGURATION_RESULT_OUTPUT_REVIEW.md)
+records actual baseline, identical independent-source and review evidence.
+
+| Contract | Public-only verification |
+| --- | --- |
+| Request/result gates, FIFO and healthy peer progress | `deferred_output_gates_requests_preserves_fifo_and_allows_peer_progress` checks deferred controller turns, one queued command, peer configuration observations and later revision 3. |
+| Explicit suffix resume and original I/O errors | `interrupted_and_would_block_return_original_errors_without_retry` checks one-call attempts, unchanged line/cursor, exact owned error identity, repeated suffix and no duplicated bytes. |
+| Invalid counts preserve retained state | `zero_and_invalid_counts_retain_the_prior_prefix_and_result` checks WriteZero/InvalidData, unchanged prefix/result, repeated suffix and cursor reset only on full acceptance. |
+| Semantic rejection and retained configuration lineage | `semantic_rejection_keeps_exact_owned_context_and_configuration_lineage` checks exact allocation/error identity across short write/error/resume, retained Running state, rollback to revision 1 and next acceptance at revision 3. |
+| Defensive capacity and lifecycle gates | `occupied_result_gate_precedes_taking_a_staged_request` preserves both local slots before later activation; `stopped_requester_retains_request_until_explicit_restart_and_activation` preserves the request and peer work across stop/restart. |
+| Separate flush error and accepted result ownership | `flush_failure_is_separate_and_does_not_restore_an_accepted_result` checks the original owned flush error, empty result slot, no extra write and later explicit flush. |
+
 ## Stage 5 configuration-command file input — 2026-12-14
 
 RFF-LIB-REQ-026 revision 2 / [ADR-0062](../adr/0062-configuration-command-file.md)

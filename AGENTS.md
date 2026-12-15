@@ -138,6 +138,10 @@ translate NASA C source.
   before explicit host replacement. Its independent-package guide verifies
   typed conflicts and deliberate acceptance after rollback to the expected
   snapshot. It preserves the unconditional configuration-command example.
+- `tests/configuration_result_output.rs`: public-only serial host retaining one
+  typed configuration result, fixed rendered line, writer and accepted-byte
+  cursor across explicit output turns. Its independent-package guide verifies
+  identical source, gated dispatch/activation and healthy-peer progress.
 - `tests/start_failure_events.rs`: public-only opt-in startup diagnostics and
   partial-start cleanup composition. Its guide verifies identical source in an
   independent package; the original startup/cleanup example remains unchanged.
@@ -404,6 +408,15 @@ Record actual results in [the focused review](docs/verification/CONDITIONAL_CONF
 The serial host compares and replaces in one exclusive turn. Revision equality
 means the expected accepted snapshot is active now; rollback equality is
 deliberately accepted and does not prove absence of intervening changes.
+
+When changing retained configuration-result output or its guidance, run
+`cargo test --locked --test configuration_result_output`, then follow the
+independent-package recipe in [the guide](docs/CONFIGURATION_RESULT_OUTPUT.md).
+Check, lint and test identical source; inspect metadata, exact bytes and SHA256.
+Record results in [the focused review](docs/verification/CONFIGURATION_RESULT_OUTPUT_REVIEW.md).
+Review gates before request taking/validation, one writer call per output turn,
+error/cursor retention and separate flush. Acceptance does not prove delivery;
+the original configuration-command/file driver's error policy remains unchanged.
 
 When changing message-dispatch failure events or their guidance, run
 `cargo test --locked --test message_dispatch_events` and follow the independent

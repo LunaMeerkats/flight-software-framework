@@ -1,5 +1,31 @@
 # Research sources and provenance
 
+## SRC-RFF-CONFIGURATION-RESULT-OUTPUT — Retained output progress
+
+- Titles: Configuration-command handoff; event-output presenter; Rust standard
+  library Write and Cursor documentation
+- Organisations: Rust Flight Framework; The Rust Project
+- Sources: [command consumer](../../examples/configuration_commands.rs),
+  [event presenter](../../examples/event_output.rs),
+  [ADR-0063](../adr/0063-retained-configuration-result-output.md),
+  <https://doc.rust-lang.org/std/io/trait.Write.html#tymethod.write> and
+  <https://doc.rust-lang.org/std/io/struct.Cursor.html>
+- Version: repository input 94076b7175f5a6800bdd54d46a58ec6192ca4a3a;
+  official stable documentation displays Rust 1.100.1 (20ddd0171, 2026-11-25),
+  accessed 2026-12-16. Local execution uses Rust 1.98.0.
+- Informed: successful writes may accept a short prefix; the returned count
+  must not exceed the supplied slice. An error accepts none of that call.
+  write_all loops and retries Interrupted internally; flush is separate.
+  Cursor over a fixed array provides bounded rendering storage.
+- Local treatment: compose existing public APIs in one separate consumer,
+  preserving the original file driver's terminal output policy. Retain the
+  exact typed result and accepted-byte cursor with the owned writer. Use one
+  write call per explicit turn, detect zero/impossible counts before advancing,
+  and retain every error without automatic retry. Compare whole-line replay,
+  borrowed writers, changing the original driver and a framework output service
+  in ADR-0063. This is local host policy, not an upstream cFS behavior. No
+  external source code is reused, dependency added or durability inferred.
+
 ## SRC-RFF-CONFIGURATION-COMMAND-FILE — Actual staged configuration input
 
 - Titles: Command-driven configuration handoff; bounded configuration input;

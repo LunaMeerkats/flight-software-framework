@@ -1234,6 +1234,34 @@ identical source in an independent Cargo package; inspect metadata, exact bytes
 and SHA256. This fixed serial consumer supplies enqueue history, not processing
 acknowledgements, transactional fan-out, durable delivery or automatic recovery.
 
+### RFF-LIB-REQ-035 — Retained configuration-result output
+
+Revision 1 (2026-12-15). A separate public-only serial consumer shall compose
+staged configuration commands, exclusive host activation and bounded result
+presentation. One application-owned non-Copy request and one host-owned non-Copy
+result shall gate controller dispatch; an occupied result shall also defer
+activation before taking a request or invoking the validator. Healthy peer work
+shall remain selectable while result output is deferred.
+
+The presenter shall own one writer, the exact typed activation result, one fixed
+render buffer and an accepted-byte cursor. One explicit output turn shall make
+at most one writer call. Short acceptance shall advance only the accepted prefix;
+an I/O error, zero acceptance or impossible reported count shall retain the
+result, rendered bytes and prior cursor. Preserve original I/O error ownership.
+No error, including Interrupted or WouldBlock, shall be retried automatically.
+Only complete byte acceptance shall move the original result to the caller and
+free its slot. A later explicit flush shall not restore an accepted result on
+failure. Dropping the presenter abandons its state; it provides no durable replay.
+
+Acceptance: verify partial write/error/explicit resume without duplicate bytes,
+one-call turns, exact accepted and semantic-rejected typed results, source
+identity, zero/invalid counts, request/result gates preserving FIFO and
+configuration lineage, peer progress, later activation and separate flush
+failure. Check/lint/test identical source in an independent Cargo package and
+inspect metadata, exact bytes and SHA256. Preserve the existing configuration
+command/file example. This consumer defines local writer acceptance, not remote
+acknowledgement, durable activation, reliable transport or automatic recovery.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

@@ -1,5 +1,15 @@
 # Roadmap
 
+The 2026-12-16 increment completes the interrupted RFF-LIB-REQ-035 revision 1 /
+[ADR-0063](adr/0063-retained-configuration-result-output.md) work item. A separate
+public-only serial consumer keeps the typed configuration result, fixed rendered
+line and accepted-byte cursor with one writer across explicit output turns.
+Occupied requests/results gate controller progress while healthy peer work
+remains selectable. The [guide](CONFIGURATION_RESULT_OUTPUT.md) and
+[focused review](verification/CONFIGURATION_RESULT_OUTPUT_REVIEW.md) record
+actual verification. The original command/file consumer retains its policy;
+durable output and generic orchestration remain separate decisions.
+
 The 2026-12-14 increment extends RFF-LIB-REQ-026 to revision 2 under
 [ADR-0062](adr/0062-configuration-command-file.md). One optional binary file
 connects bounded observed-EOF input to the existing staged command, later
