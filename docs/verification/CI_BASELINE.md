@@ -3,6 +3,22 @@
 Date: **2026-09-12**
 Status: **Hosted baseline passed at the exact revision below**
 
+## Shared inbox head inspection — 2026-12-17
+
+Implementation 0f552039570a7e01765ced07fbe8dc1abd2c1d7a passed
+[run 49805180233](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/49805180233).
+Both Windows job logs confirm that checkout, all 455 workspace tests and
+warnings-denied rustdoc. Rust/Cargo 1.98.0 job 153447307322 passed all 11
+steps. Stable job 153447307925 passed all 20 steps on Rust/Cargo 1.100.1,
+rustfmt 1.11.0 and Clippy 0.1.100. It also passed the separate 14 adapter
+and five sample tests and matched all 222 sample output lines from input
+run 49548221343. Both used runner 2.338.2 and image 20261207.335.1.
+
+The [focused review](INBOX_INSPECTION_REVIEW.md) records the exact tree,
+local tooling, compiler probes and independent consumer. The documentation
+record leaves Rust, workflow and tool inputs unchanged. Its separate hosted
+result is recorded in automation memory and the end-of-run report.
+
 ## Finite head disposal — 2026-12-11
 
 Implementation 70a37e2c8c0260ae91ff85ef54325303c3d96730 passes

@@ -15,6 +15,11 @@ all-target check, Clippy, warnings-denied rustdoc, 18 Python tests and
 pinned quality pass on Rust/Cargo 1.98.0 and Python 3.14.5. The
 [focused review](verification/INBOX_INSPECTION_REVIEW.md) records the
 independent package, six tests, source identity and compiler diagnostics.
+Published implementation 0f552039570a7e01765ced07fbe8dc1abd2c1d7a
+passed [run 49805180233](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/49805180233).
+Both Windows jobs passed 455 tests and warnings-denied rustdoc. Stable also
+passed the separate adapter and sample tests and reproduced all 222 sample
+lines. Python quality checks remain local.
 
 ## Current architecture
 
@@ -27,8 +32,9 @@ without duplicating the inbox. No existing consumer or callback API changes.
 
 ## Work in progress
 
-Local verification is complete. Complete document and diff review precedes
-ordinary publication on main and inspection of both exact-revision CI jobs.
+No open implementation work for this requirement. The evidence record
+changes only documentation. Its own hosted result is tracked separately
+in the nightly report.
 
 ## Highest risks and uncertainties
 
@@ -50,5 +56,5 @@ when the recorder is full or stopped, using existing public queries first.
 
 ## Latest run
 
-2026-12-17. Added and locally verified shared inbox head inspection with a
-two-channel consumer. The older lifecycle, routing and dispatch tests pass.
+2026-12-17. Codex reviewed, published and verified shared inbox inspection
+with a two-channel consumer. All earlier workspace tests passed.

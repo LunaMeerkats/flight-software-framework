@@ -132,3 +132,21 @@ The host can see the queued payload. Identity provenance remains a caller
 responsibility. An observation reserves nothing, and a blocked head can
 defer later messages indefinitely. The controlled host tests establish no
 general adoption, API stability, timing guarantee or operational suitability.
+
+## Publication and hosted evidence
+
+Codex accepted implementation tree `fc71ad2e1224dfa17d9eacbdaeebac52d27a170e`.
+The reviewed staged patch and the committed patch from input to
+`0f552039570a7e01765ced07fbe8dc1abd2c1d7a` matched byte for byte using
+`git diff --no-ext-diff --full-index --binary` with SHA256
+`daabb5afc42039ce182bff2098b722cbd1d8fab03ac3ff24b3ecdab6255ce492`.
+The push fast-forwarded origin/main. Committed whitespace passed
+`git show --format= --check --diff-merges=first-parent HEAD`.
+
+The [implementation run](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/49805180233)
+passed both jobs. Full logs confirm the implementation checkout, identical
+455 workspace test names on both compilers and all 446 input names retained
+after normalizing paths and source line numbers. Stable reproduced the full
+sample transcript. The [CI baseline](CI_BASELINE.md#shared-inbox-head-inspection--2026-12-17)
+records job IDs, toolchains and counts. This four-document record has its
+own diff, rendered document and hosted checks. It changes no tested source.
