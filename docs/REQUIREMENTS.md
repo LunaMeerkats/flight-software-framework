@@ -1262,6 +1262,30 @@ inspect metadata, exact bytes and SHA256. Preserve the existing configuration
 command/file example. This consumer defines local writer acceptance, not remote
 acknowledgement, durable activation, reliable transport or automatic recovery.
 
+### RFF-LIB-REQ-036 — Shared inbox head inspection
+
+Revision 1 (2026-12-17). MessageBus and MessagingRuntime shall let the host
+borrow the oldest queued Message for a selected inbox. A known empty inbox
+shall return Ok(None) in any lifecycle state. An unknown position shall
+return the existing InboxAccessError with the supplied identity. Lookup
+shall use the same owner-local identity rules as pending.
+
+Inspection shall allocate no storage, copy no message, compare no topics
+and invoke no callback. It shall preserve all inboxes, capacity, FIFO order,
+lifecycle and existing dispatch and cleanup semantics. The reference shall
+borrow the owner. No new callback capability or host dequeue through
+MessagingRuntime is granted.
+
+Acceptance requires a public-only host with two independent output slots
+selected by payload on one topic. Exercise deferral without skipping a head,
+progress on the other channel when first, separate peer progress, explicit
+resume and callback publication. Verify repeated observations, full and
+empty queues, unknown IDs, standalone dequeue, stop/restart, terminal
+failure and exact discards. Check the live borrow against conflicting and
+corrected owner mutations. Check, lint and test identical consumer source
+independently and inspect metadata, exact bytes and SHA256. Inspection
+provides no reservation, dispatch guarantee or validation of ID origin.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

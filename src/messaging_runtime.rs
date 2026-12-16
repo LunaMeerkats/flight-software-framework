@@ -522,6 +522,73 @@ impl<A, Topic: Copy + Eq, const MAX_PAYLOAD_BYTES: usize, E, const MAX_CONFIGURA
         self.message_bus.pending(application_id)
     }
 
+    /// Borrows the oldest queued delivery, or returns `Ok(None)` if empty.
+    ///
+    /// This host query delegates to [`MessageBus::inbox_front`]. It allocates
+    /// no storage, copies no message and invokes no callback. It leaves every
+    /// inbox and lifecycle state unchanged. Registered, stopped and failed
+    /// applications normally have empty inboxes. Check [`Self::state`] for
+    /// lifecycle information.
+    ///
+    /// Finish using the reference before dispatch or other mutable access.
+    /// Inspection reserves nothing. Recheck after intervening operations,
+    /// since dispatch can consume a head and stop or failure can clear it.
+    /// Any explicit copies remain with the caller.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InboxAccessError::UnknownApplication`] for an unconfigured
+    /// position. Same-position keys from other runtimes cannot be detected.
+    ///
+    /// # Examples
+    ///
+    /// Defer the head while its output is busy. Otherwise keep the normal
+    /// dispatch outcome, including empty inbox or lifecycle rejection.
+    ///
+    /// ```
+    /// use std::error::Error;
+    /// use rust_flight_framework::{
+    ///     ApplicationId, MessageDispatchOutcome, MessagingApplication,
+    ///     MessagingRuntime,
+    /// };
+    ///
+    /// fn try_dispatch<A: MessagingApplication<u8, 1>>(
+    ///     runtime: &mut MessagingRuntime<A, u8, 1>,
+    ///     id: ApplicationId,
+    ///     busy_topic: u8,
+    /// ) -> Result<Option<MessageDispatchOutcome>, Box<dyn Error>> {
+    ///     if let Some(head) = runtime.inbox_front(id)?
+    ///         && *head.topic() == busy_topic
+    ///     {
+    ///         return Ok(None);
+    ///     }
+    ///     Ok(Some(runtime.dispatch_one(id)?))
+    /// }
+    /// ```
+    ///
+    /// A live observation prevents an intervening dispatch.
+    ///
+    /// ```compile_fail,E0502
+    /// use rust_flight_framework::{
+    ///     ApplicationId, MessagingApplication, MessagingRuntime,
+    /// };
+    ///
+    /// fn overlap<A: MessagingApplication<u8, 1>>(
+    ///     runtime: &mut MessagingRuntime<A, u8, 1>,
+    ///     id: ApplicationId,
+    /// ) -> Result<Option<u8>, Box<dyn std::error::Error>> {
+    ///     let head = runtime.inbox_front(id)?;
+    ///     runtime.dispatch_one(id)?;
+    ///     Ok(head.map(|message| *message.topic()))
+    /// }
+    /// ```
+    pub fn inbox_front(
+        &self,
+        application_id: ApplicationId,
+    ) -> Result<Option<&Message<Topic, MAX_PAYLOAD_BYTES>>, InboxAccessError> {
+        self.message_bus.inbox_front(application_id)
+    }
+
     /// Returns the configured logical slot limit for one application inbox.
     ///
     /// # Errors

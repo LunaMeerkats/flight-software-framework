@@ -1,5 +1,21 @@
 # Verification traceability
 
+## Stage 5 shared inbox head inspection — 2026-12-17
+
+RFF-LIB-REQ-036 revision 1 / [ADR-0064](../adr/0064-shared-inbox-head.md).
+The [focused review](INBOX_INSPECTION_REVIEW.md) records the public-only
+consumer, independent package, compiler probes and source review.
+
+| Contract | Evidence in the inbox inspection consumer |
+| --- | --- |
+| Typed endpoint lookup and FIFO | `standalone_front_preserves_full_fifo_across_dequeue_and_refill` checks unknown and empty, mixed topics, empty and full-length payloads, repeated borrows, saturation and reuse. |
+| No topic comparison during inspection | `routing_compares_topics_but_inspection_borrows_without_comparison` observes equality during publication and zero calls during inspection with a zero-byte payload bound. |
+| Payload-specific output gate | `same_topic_channels_gate_only_the_current_output_and_preserve_fifo` allows a voltage head while temperature is pending, then defers a temperature head twice without skipping to voltage. Draining permits ordered resume. |
+| Peer progress and callback enqueue | `relay_callback_can_append_behind_a_deferred_voltage_head` verifies the relay's head reaches the recorder behind an older sample. |
+| State, identity and stale copies | `runtime_inspection_distinguishes_unknown_from_empty_and_reserves_nothing` checks an unknown position, Registered, stop clearing two records, lifecycle rejection, empty restart and retained peer input. |
+| Callback failure | `malformed_head_still_fails_dispatch_and_discards_only_the_selected_tail` checks the typed error, one discard, terminal empty inbox, retained output and peer head. |
+| Owner borrow | Both accessors have compile-fail doctests. Standalone compiler checks isolate E0502 at dequeue and dispatch and compile corrected counterparts. |
+
 ## Stage 5 retained configuration-result output — 2026-12-16
 
 RFF-LIB-REQ-035 revision 1 /

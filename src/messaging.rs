@@ -536,6 +536,44 @@ impl<Topic: Copy + Eq, const MAX_PAYLOAD_BYTES: usize> MessageBus<Topic, MAX_PAY
         Ok(self.endpoint(application_id)?.messages.len())
     }
 
+    /// Borrows the oldest queued message, or returns `Ok(None)` if empty.
+    ///
+    /// Inspection leaves every inbox unchanged. It allocates no storage,
+    /// copies no message and performs no topic comparison. Finish using the
+    /// reference before mutating the bus. Copies kept by the caller reserve
+    /// no queue position and can outlive the original message.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InboxAccessError::UnknownApplication`] for an unconfigured
+    /// position. Same-position keys from other issuers cannot be detected.
+    ///
+    /// # Examples
+    ///
+    /// A live observation prevents an intervening dequeue.
+    ///
+    /// ```compile_fail,E0502
+    /// use rust_flight_framework::{
+    ///     ApplicationId, InboxAccessError, MessageBus,
+    /// };
+    ///
+    /// fn overlap(
+    ///     bus: &mut MessageBus<u8, 1>,
+    ///     id: ApplicationId,
+    /// ) -> Result<(), InboxAccessError> {
+    ///     let head = bus.inbox_front(id)?;
+    ///     let removed = bus.dequeue(id)?;
+    ///     assert_eq!(head, removed.as_ref());
+    ///     Ok(())
+    /// }
+    /// ```
+    pub fn inbox_front(
+        &self,
+        application_id: ApplicationId,
+    ) -> Result<Option<&Message<Topic, MAX_PAYLOAD_BYTES>>, InboxAccessError> {
+        Ok(self.endpoint(application_id)?.messages.front())
+    }
+
     /// Removes and returns the oldest queued message for one application.
     ///
     /// This provisional access proves FIFO behavior but does not yet represent

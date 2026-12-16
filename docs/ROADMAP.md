@@ -1,5 +1,13 @@
 # Roadmap
 
+The 2026-12-17 increment adds host inspection of the oldest queued delivery
+under RFF-LIB-REQ-036 / [ADR-0064](adr/0064-shared-inbox-head.md). A
+[two-channel consumer](INBOX_INSPECTION.md) can defer dispatch when the
+selected output is busy while a peer can still append behind that head.
+The [focused review](verification/INBOX_INSPECTION_REVIEW.md) records the
+shared borrow and independent consumer evidence. Reservation, reordering
+and automatic scheduling remain outside the contract.
+
 The 2026-12-16 increment completes the interrupted RFF-LIB-REQ-035 revision 1 /
 [ADR-0063](adr/0063-retained-configuration-result-output.md) work item. A separate
 public-only serial consumer keeps the typed configuration result, fixed rendered

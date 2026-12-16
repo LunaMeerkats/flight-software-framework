@@ -126,6 +126,10 @@ translate NASA C source.
   runtime-owned fields across lifecycle, work, dispatch and selected failure.
   Its guide verifies identical tests in an independent package; shared lookup
   exposes no mutable owner, while application-defined shared effects remain.
+- `tests/inbox_inspection.rs` uses the oldest queued sample to gate recorder
+  dispatch on one of two output slots. It checks shared inspection on the
+  standalone bus and messaging owner, including callback publication and
+  lifecycle cleanup. The guide verifies identical source independently.
 - `tests/message_configuration.rs`: public-only command-limit consumer that
   reads the validated configuration active at dispatch through the existing
   message context. Its independent-package guide checks identical source,
@@ -363,6 +367,14 @@ the negative borrowing diagnostics and compile corrected counterparts as
 recorded in the [focused review](docs/verification/APPLICATION_INSPECTION_REVIEW.md).
 Shared inspection does not prevent application-defined interior mutation or
 provide mutable access, output draining, origin validation or recovery.
+
+When changing inbox inspection or its guidance, run
+`cargo test --locked --test inbox_inspection` and `cargo test --locked --doc`.
+Check, lint and test identical independent source following the
+[guide](docs/INBOX_INSPECTION.md). Inspect metadata, exact bytes and SHA256.
+Check both borrow diagnostics and compile corrected counterparts following
+the [focused review](docs/verification/INBOX_INSPECTION_REVIEW.md). Preserve
+the host-only shared borrow, FIFO order and owner-specific consumption.
 
 When changing start failure events or their guidance, run
 `cargo test --locked --test start_failure_events` and the independent-package

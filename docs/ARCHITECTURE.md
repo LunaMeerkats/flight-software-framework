@@ -3,6 +3,16 @@
 This document separates observed upstream responsibilities from proposed local
 design. Source details and adoption notes are in [the source register](research/SOURCES.md).
 
+## Host inbox inspection — 2026-12-17
+
+[ADR-0064](adr/0064-shared-inbox-head.md) lets a host borrow one inbox head
+through either messaging owner. The runtime delegates to the bus, which uses
+its existing checked endpoint lookup. The callback context stays unchanged.
+Ordinary dispatch still owns removal of runtime deliveries. The
+[two-channel recorder](INBOX_INSPECTION.md) uses the payload to select an
+output gate and ends the shared borrow before dispatch. A deferred head
+keeps its FIFO position and blocks later deliveries in that inbox.
+
 ## Returned-start failure events — 2026-12-04
 
 RFF-LIB-REQ-029 / [ADR-0055](adr/0055-returned-start-failure-events.md)

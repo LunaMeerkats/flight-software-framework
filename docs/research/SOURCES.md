@@ -1,5 +1,27 @@
 # Research sources and provenance
 
+## SRC-RFF-INBOX-FRONT — Borrowing the oldest queued delivery
+
+- Titles and organisations — Rust Flight Framework, lifecycle-owned
+  [inboxes](../adr/0011-runtime-owned-message-availability.md),
+  [dispatch](../adr/0012-application-message-dispatch.md) and
+  [retained output gates](../../tests/configuration_result_output.rs).
+  The Rust Project, [VecDeque::front](https://doc.rust-lang.org/std/collections/struct.VecDeque.html#method.front)
+  and [References and Borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html).
+- Versions — local input f7bf4a6a167204b40927e054f73ec4aa7e741b0f.
+  Standard library 1.100.1 (20ddd0171) and online Rust book accessed
+  2026-12-17. Local compiler 1.98.0.
+- Question — can the host check a payload-selected output gate without
+  consuming an input or duplicating the queue? Dispatch removes the oldest
+  message before invoking application code. The deque already supports
+  borrowing that element and distinguishes an empty queue. A later use
+  of the shared reference conflicts with intervening exclusive owner access.
+- Decision — [ADR-0064](../adr/0064-shared-inbox-head.md) adopts a shared
+  reference with the existing typed endpoint lookup. The host checks one
+  head before ordinary dispatch. Leave indexing, reservations and callback
+  access out of scope. These are local API decisions informed by Rust
+  semantics. No external implementation or upstream flight behavior is reused.
+
 ## SRC-RFF-CONFIGURATION-RESULT-OUTPUT — Retained output progress
 
 - Titles: Configuration-command handoff; event-output presenter; Rust standard

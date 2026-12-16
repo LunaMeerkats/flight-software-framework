@@ -1,45 +1,42 @@
 # Current bounded plan
 
-## Objective and context
+## Objective
 
-Demonstrate retained configuration-result output under RFF-LIB-REQ-035 /
-ADR-0063. The original file driver's tested error policy can lose a result
-following activation. A separate public-only serial host will retain its typed
-result and accepted-byte cursor for explicit later output turns.
+Let a serial host check which output slot the oldest queued sample needs
+before dispatch. Pending counts and subscriptions alone cannot distinguish
+two channels carried on one topic. RFF-LIB-REQ-036 / ADR-0064 select a
+shared inbox head on MessageBus and MessagingRuntime.
 
-## Acceptance and verification
+## Acceptance and evidence
 
-- One application request, one exact typed result, one owned writer and fixed
-  render buffer; gate dispatch/activation before consuming occupied state.
-- At most one write per turn; retain state on all errors and short writes,
-  move the result only after full acceptance; keep flush separate.
-- Verify exact suffix resume, original sources, zero/impossible counts,
-  semantic rejection, retained FIFO/lineage, healthy-peer work and later commands.
-- Preserve old sources; focused and full locked Cargo baseline, tool tests,
-  same-history pinned quality, independent identical-source package/metadata/hash,
-  source widths, links, rendered documents and complete independent diff review.
-- Ordinary main push only after acceptance; inspect both exact-revision CI jobs.
+- Add one query per owner in the existing messaging modules. Borrow the
+  current head without copying, consuming, invoking callbacks or allocating.
+  Preserve typed unknown-ID errors, lifecycle checks and owner cleanup.
+- Exercise a public-only two-channel consumer in tests/inbox_inspection.rs.
+  Check blocked heads, the other slot, peer progress, callback publication,
+  stop/restart, returned failure and a standalone bus. Check the borrow
+  boundary with negative and corrected compiler probes.
+- Run focused, locked workspace and independent identical-source checks.
+  Inspect metadata, exact bytes, SHA256, pinned quality at one history
+  revision, source form, rendered guidance, relative links and complete diff.
+  Record the decision, guide, traceability and actual review. Inspect both
+  hosted jobs after ordinary fast-forward publication on main.
 
 ## Risks and stopping point
 
-Write/callback/validator calls must return. Invalid writer reports cannot prove
-external progress; dropping the presenter abandons retained state. No automatic
-retry, durable replay or physical delivery is promised. Keep all existing
-library APIs, examples, dependencies, workflows and lint policy unchanged.
-Rollback removes only the new consumer and its documentation. Stop after this
-one coherent verified increment.
+A copied observation can become stale. Deferral blocks the whole selected
+FIFO. Leave policy and parsing with the host and preserve the existing
+dispatch-only delivery path. No callback access to queued messages.
+Rollback removes the two queries, their consumer and associated guidance.
+Stop after this single inspection increment.
 
 ## Status
 
-Resumed the prior run's plan, requirement and ADR on main at
-94076b7175f5a6800bdd54d46a58ec6192ca4a3a, matching refreshed origin/main.
-Fresh input locked baseline passes 439 tests, format/check/Clippy and
-warnings-denied rustdoc; eighteen tool tests and pinned quality pass. Input
-hosted run 49113794818 reports successful stable and Rust 1.98 jobs.
-Requirements and decision precede source implementation. Final locked baseline
-passes 446 tests; seven focused and identical-independent tests, independent
-metadata/bytes/SHA256 and same-history pinned quality pass. Root and independent
-Codex review accept source ownership, output/gate semantics and source form.
-Complete document/diff acceptance precedes ordinary main publication and both
-exact-revision hosted jobs. Record final revision/results in automation memory
-and the end-of-run report. Stop after this single retained-output increment.
+Clean main f7bf4a6a167204b40927e054f73ec4aa7e741b0f matches refreshed
+origin/main. Hosted run 49548221343 passed both jobs. Input locked checks,
+446 workspace tests, 18 tool tests and pinned quality pass on the local host.
+Requirement and decision recorded before implementation. Six focused
+histories pass locally and in a separate identical-source Cargo package.
+Both negative compiler probes give E0502 and corrected versions compile.
+Final locked checks pass 455 tests, 18 tool tests and pinned quality.
+Review the complete change before publication and inspect both hosted jobs.

@@ -19,6 +19,7 @@
 ## Schedule and observe work
 
 - [Inspect application-owned state](APPLICATION_INSPECTION.md) between callbacks, including retained failure diagnostics.
+- [Inspect the oldest queued message](INBOX_INSPECTION.md) to check the required output slot before dispatch.
 - [Inspect active configuration](HOST_CONFIGURATION.md) from the host without invoking a callback.
 - [Take ownership of application output](OWNED_OUTPUT.md) through a shared application method and retain rejected sink offers.
 - [Inspect finite scheduled work](FINITE_SCHEDULE.md) before choosing a wait or deferring occupied output.
