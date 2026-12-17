@@ -129,7 +129,9 @@ translate NASA C source.
 - `tests/inbox_inspection.rs` uses the oldest queued sample to gate recorder
   dispatch on one of two output slots. It checks shared inspection on the
   standalone bus and messaging owner, including callback publication and
-  lifecycle cleanup. The guide verifies identical source independently.
+  lifecycle cleanup. A queued relay waits for recorder startup, restart or
+  inbox space. A failed recorder leaves the input for explicit disposition.
+  The guide verifies identical source independently.
 - `tests/message_configuration.rs`: public-only command-limit consumer that
   reads the validated configuration active at dispatch through the existing
   message context. Its independent-package guide checks identical source,
@@ -375,6 +377,8 @@ Check, lint and test identical independent source following the
 Check both borrow diagnostics and compile corrected counterparts following
 the [focused review](docs/verification/INBOX_INSPECTION_REVIEW.md). Preserve
 the host-only shared borrow, FIFO order and owner-specific consumption.
+Check relay deferral against direct dispatch rejection. The serial host
+relies on one selected forward to a distinct subscribed recorder.
 
 When changing start failure events or their guidance, run
 `cargo test --locked --test start_failure_events` and the independent-package

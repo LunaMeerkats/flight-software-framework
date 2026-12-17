@@ -1,5 +1,93 @@
 # Shared inbox head review
 
+## Relay backpressure — 2026-12-18
+
+Codex reviewed RFF-LIB-REQ-036 revision 2 under
+[ADR-0065](../adr/0065-relay-backpressure.md). Clean main
+`1588c9ffd2f009c6f84b5138f6a0f143b9378204` matched the live origin.
+[Input run 49805666063](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/49805666063)
+passed both Windows jobs with the same 455 test names as the local input.
+The requirement, decision and plan preceded the implementation.
+
+### Reproduction and decision
+
+Before editing Rust, Codex appended a temporary test to an exact copy of
+the input consumer. Fill the recorder with two samples or stop it, queue
+one relay input and call the original `dispatch_if_ready` on the relay.
+After `cargo build --locked --lib`, the probe ran in the ignored directory
+`<dir>` = `target/review-2026-12-18`.
+
+```text
+rustc --edition=2024 --test -Dwarnings --extern rust_flight_framework=target/debug/librust_flight_framework.rlib --out-dir <dir> <dir>/original.rs
+<dir>/original.exe --exact observe_rejected_forward --nocapture
+```
+
+Both cases returned the relay's application error with the expected
+`InboxFull` or `Unavailable`. The relay was Failed and empty with zero
+queued discards because the callback had already consumed the input.
+The [five new tests](TRACEABILITY.md#stage-5-relay-backpressure--2026-12-18)
+include this direct dispatch control. The serial host now checks the
+destination stored in the relay only when the relay has input. The
+existing single slot retains the complete sample. One free recorder slot
+suffices regardless of its output occupancy. Failed is terminal, so the
+host receives the failed ID and can account for abandonment separately.
+
+### Local and independent checks
+
+The [local commands](#local-commands) below apply again, replacing
+`2026-12-17` in the two report paths with `2026-12-18`. HEAD for both
+reports was the input above. Codex also ran `cargo fmt --all` before
+the focused checks. Tool versions were unchanged. With RUSTDOCFLAGS set
+to `-D warnings`, 460 workspace tests passed including all 455 input names,
+11 focused tests and 12 doctests. Both [borrow probes](#borrow-checks)
+again produced only E0502 at the conflicting calls. The two corrected
+variants compiled. Format, check, Clippy, rustdoc and whitespace passed.
+
+The initial sandbox Python run had one error in
+`test_shallow_clone_labels_history_as_limited` when the temporary Git
+clone exited 128. The unchanged suite passed all 18 tests outside the
+sandbox at input and after editing. Initial focused test and Clippy runs
+passed with incremental cache hard-link warnings. Setting
+`CARGO_INCREMENTAL=0` for their repeat, the final Cargo baseline and the
+independent package yielded warning-free checks. No lint was suppressed.
+
+The [same independent commands](#independent-consumer) used the temporary
+package `$env:TEMP/rff-inbox-inspection-fdd8ondb/consumer`. The absolute
+path and metadata are recorded locally in `<dir>/consumer-summary.json`.
+All commands passed on the named 1.98.0 toolchain. The 11 integration
+test names matched, plus one generated smoke test. Metadata confirmed
+one independent edition-2024 library member, a sole path dependency on
+this checkout, two packages and no framework dependencies. Both source
+copies matched at 22,116 bytes and 618 lines with SHA256
+`7a20fa2604f8b655a5e20e4c5a0a6bf424c67a30681dea9d6a6d7664a4aba198`.
+
+### Source and evidence limits
+
+Both quality reports used the same 90-day history and four tool hashes.
+All 74 other Rust sources matched after LF normalization, as did their
+2,039 function and closure metrics and hotspot rows apart from byte hashes.
+The six original tests and callback bodies are unchanged. The final report
+covers 75 files, 1,785 functions and 280 closures, with no expression
+candidates or gate failures. The maximum Lizard cognitive estimate stays
+at 15. The consumer's estimate and attention score rose from five to ten.
+The dispatch function now has two explicit role branches under the shared
+head check, with maximum control nesting three. The separate recorder
+state and capacity check scores one. Three new token prompts (454, 395,
+325) keep the saturation, restart and failure histories in order. Clippy's
+60-line rule passes without a waiver. All 40,400 Rust lines including
+2,024 comment-only lines met the width policy. Three expectations remain.
+
+Codex inspected rendered text, tables, links, headings and code in all
+11 changed documents. Across 188 Markdown files, 1,356 relative paths,
+143 fragments and 412 exact test references resolved. This is structural
+and content review without a browser layout check.
+
+Only this fixed serial route is covered. No reservation, implicit retry,
+progress guarantee, transaction or processing acknowledgement is added.
+The original review below remains specific to revision 1.
+
+## Original inspection — 2026-12-17
+
 Codex reviewed RFF-LIB-REQ-036 revision 1 and
 [ADR-0064](../adr/0064-shared-inbox-head.md) on 2026-12-17.
 

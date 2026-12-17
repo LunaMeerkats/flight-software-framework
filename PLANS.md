@@ -2,45 +2,38 @@
 
 ## Objective
 
-Let a serial host check which output slot the oldest queued sample needs
-before dispatch. Pending counts and subscriptions alone cannot distinguish
-two channels carried on one topic. RFF-LIB-REQ-036 / ADR-0064 select a
-shared inbox head on MessageBus and MessagingRuntime.
+Keep the two-channel host's relay input queued when its recorder cannot
+accept a sample. Ordinary callback rejection consumes the input and fails
+the relay. RFF-LIB-REQ-036 revision 2 and
+[ADR-0065](docs/adr/0065-relay-backpressure.md) select a serial host check
+in tests/inbox_inspection.rs using the existing fixed subscription.
 
-## Acceptance and evidence
+## Acceptance and verification
 
-- Add one query per owner in the existing messaging modules. Borrow the
-  current head without copying, consuming, invoking callbacks or allocating.
-  Preserve typed unknown-ID errors, lifecycle checks and owner cleanup.
-- Exercise a public-only two-channel consumer in tests/inbox_inspection.rs.
-  Check blocked heads, the other slot, peer progress, callback publication,
-  stop/restart, returned failure and a standalone bus. Check the borrow
-  boundary with negative and corrected compiler probes.
-- Run focused, locked workspace and independent identical-source checks.
-  Inspect metadata, exact bytes, SHA256, pinned quality at one history
-  revision, source form, rendered guidance, relative links and complete diff.
-  Record the decision, guide, traceability and actual review. Inspect both
-  hosted jobs after ordinary fast-forward publication on main.
+- Preserve the six earlier histories and the callback. Check the recorder
+  only for a queued relay input. Distinguish start, restart, inbox space and
+  terminal failure. Recheck each turn. Show direct dispatch still fails on
+  rejection, and check both FIFO order and exact cleanup across transitions.
+- Update the guide, evidence, traceability and project state. Run focused
+  tests, borrow probes, independent package checks with identical source,
+  locked workspace checks and pinned quality at the same history revision.
+  Inspect rendered documents, links, source form and the complete diff.
+  Check both Windows jobs on the published revision.
 
-## Risks and stopping point
+## Limits and stopping point
 
-A copied observation can become stale. Deferral blocks the whole selected
-FIFO. Leave policy and parsing with the host and preserve the existing
-dispatch-only delivery path. No callback access to queued messages.
-Rollback removes the two queries, their consumer and associated guidance.
-Stop after this single inspection increment.
+No reservation, retry queue or framework change. A stalled relay can block
+indefinitely. Stop after this fixed-route policy. It can be removed with
+its tests and documentation without changing either messaging owner.
 
 ## Status
 
-Clean main f7bf4a6a167204b40927e054f73ec4aa7e741b0f matched refreshed
-origin/main. Hosted run 49548221343 passed both jobs. Input locked checks,
-446 workspace tests, 18 tool tests and pinned quality pass on the local host.
-Requirement and decision recorded before implementation. Six focused
-histories pass locally and in a separate identical-source Cargo package.
-Both negative compiler probes give E0502 and corrected versions compile.
-Final locked checks pass 455 tests, 18 tool tests and pinned quality.
-Codex accepted the source, rendered documentation and complete diff.
-Implementation 0f552039570a7e01765ced07fbe8dc1abd2c1d7a passed both
-Windows jobs in run 49805180233. The [review](docs/verification/INBOX_INSPECTION_REVIEW.md)
-records the exact patch and hosted checks. The documentation commit gets
-its own CI inspection. This completes the shared inbox inspection work item.
+Input main 1588c9ffd2f009c6f84b5138f6a0f143b9378204 matches origin/main.
+Run 49805666063 passed both jobs. Input locked checks passed 455 tests.
+The shallow clone fixture exited 128 in sandbox temporary storage. All
+18 tool tests passed unchanged outside the sandbox. Pinned quality passed.
+An input probe reproduced both terminal rejections. All 11 focused tests
+passed locally and in the independent package. Borrow probes matched the
+expected diagnostics and corrections. Final locked checks passed 460 tests,
+18 tool tests and pinned quality. The [review](docs/verification/INBOX_INSPECTION_REVIEW.md#relay-backpressure--2026-12-18)
+records the source, commands and limits.

@@ -1,5 +1,12 @@
 # Roadmap
 
+The 2026-12-18 increment extends the [inbox consumer](INBOX_INSPECTION.md#keep-relay-input-queued-under-backpressure)
+under RFF-LIB-REQ-036 revision 2 / [ADR-0065](adr/0065-relay-backpressure.md).
+The relay keeps its input until the recorder can accept a sample. The host
+distinguishes a terminal destination from a temporary wait. The
+[review](verification/INBOX_INSPECTION_REVIEW.md#relay-backpressure--2026-12-18)
+compares guarded and direct dispatch. The library remains unchanged.
+
 The 2026-12-17 increment adds host inspection of the oldest queued delivery
 under RFF-LIB-REQ-036 / [ADR-0064](adr/0064-shared-inbox-head.md). A
 [two-channel consumer](INBOX_INSPECTION.md) can defer dispatch when the

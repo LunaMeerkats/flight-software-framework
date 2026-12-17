@@ -1,5 +1,20 @@
 # Verification traceability
 
+## Stage 5 relay backpressure — 2026-12-18
+
+RFF-LIB-REQ-036 revision 2 / [ADR-0065](../adr/0065-relay-backpressure.md).
+The [review](INBOX_INSPECTION_REVIEW.md#relay-backpressure--2026-12-18)
+retains the six revision 1 histories and checks these five additions to
+the [same public consumer](../../tests/inbox_inspection.rs).
+
+| Contract | Evidence |
+| --- | --- |
+| Full destination | `full_recorder_holds_relay_input_until_one_slot_opens` repeats the wait, rejects a newer input, frees one slot and observes 20, 21, 12 in order. |
+| Lifecycle and cleanup | `relay_rechecks_start_stop_and_restart_without_replaying_cleared_samples` distinguishes both waits. Recorder stop clears one accepted copy while the next input stays with the relay. |
+| Terminal destination | `failed_recorder_leaves_relay_input_for_explicit_abandonment` checks the error ID, retained output, running relay and one discard on explicit relay stop. |
+| Empty relay | `empty_relay_checks_its_own_lifecycle_before_any_destination_wait` returns ordinary empty or stopped rejection even with a registered recorder. |
+| Bypassing the host check | `direct_relay_dispatch_consumes_input_and_fails_on_rejection` checks both full and unavailable callback errors, terminal relay, zero queued discards and unchanged recorder count. |
+
 ## Stage 5 shared inbox head inspection — 2026-12-17
 
 RFF-LIB-REQ-036 revision 1 / [ADR-0064](../adr/0064-shared-inbox-head.md).

@@ -42,13 +42,42 @@ publish to any remaining queue space. No second copy of the FIFO is needed.
 The host deliberately dispatches malformed samples. The recorder callback
 returns a typed error, so the attempted head is consumed, the recorder enters
 `Failed` and only its queued tail counts as discarded. An occupied output
-remains intact. The relay treats rejected forwarding as a terminal error.
-Choose a [command error policy](COMMAND_OUTCOMES.md) appropriate to your host
-before adopting either behavior.
+remains intact. Choose a [command error policy](COMMAND_OUTCOMES.md)
+appropriate to your host.
 
 Standalone hosts can still use `MessageBus::dequeue`. Runtime delivery
 continues through dispatch. The callback context gains no queue inspection.
 The query offers no reservation, acknowledgement, fairness or deadline.
+
+## Keep relay input queued under backpressure
+
+Suppose the recorder inbox holds temperatures 20 and 21. The relay has
+voltage 12 to forward. Calling `dispatch_one(relay)` now would remove 12
+before the relay learned the inbox was full. This callback treats a rejected
+publication as an error, so the relay would enter `Failed` and lose 12.
+
+Instead, call the consumer's `dispatch_if_ready`. When the relay has input,
+the host reads the recorder ID from `runtime.application(relay)` and checks
+that destination on every turn.
+
+| Recorder observation | Result for the relay | Next host action |
+| --- | --- | --- |
+| `Registered` | `WaitingForRecorder(Start)` | Start the recorder when ready. |
+| `Stopped` | `WaitingForRecorder(Restart)` | Restart it explicitly. Cleared copies stay discarded. |
+| `Running` with `pending >= inbox_capacity` | `WaitingForRecorder(InboxSpace)` | Free a slot by dispatching the recorder when its output allows. |
+| `Running` with space | Attempt one ordinary dispatch | Check the result. The recorder still has to process the sample. |
+| `Failed` | `RecorderFailed(id)` | The destination is terminal. Stopping the relay explicitly discards its queued input. |
+
+In this example, dispatching temperature 20 frees one inbox slot. The relay
+can now append 12 behind 21 even while the temperature output holds 20.
+The recorder must still wait for the host to take 20 before it can process
+21 and then 12. While the relay waits, its single slot stays occupied and a
+second input gets `InboxFull`. An empty relay follows ordinary dispatch rules.
+
+This check relies on one fixed, distinct subscriber, one forward and no
+intervening host mutation. The callback still checks `publish_to`. A route
+with multiple destinations or self-publication needs its own policy. See
+[the decision](adr/0065-relay-backpressure.md) for the assumptions.
 
 ## Verify identical source independently
 

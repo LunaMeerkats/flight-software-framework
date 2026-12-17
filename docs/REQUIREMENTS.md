@@ -1286,6 +1286,25 @@ corrected owner mutations. Check, lint and test identical consumer source
 independently and inspect metadata, exact bytes and SHA256. Inspection
 provides no reservation, dispatch guarantee or validation of ID origin.
 
+Revision 2 (2026-12-18) extends the two-channel host only. Retain revision
+1 and its six consumer histories. Before dispatching a queued relay input,
+the serial host shall check the relay's fixed, distinct, subscribed recorder.
+Report a wait for start, restart or inbox space when the recorder is
+Registered, Stopped or Running at capacity respectively. Report a Failed
+recorder as a terminal destination error. Leave the input, both lifecycles,
+all queued samples and outputs intact on each of these paths.
+
+Recheck on every explicit turn. A Running recorder with room shall allow
+one ordinary relay dispatch, even if an older recorder head awaits output.
+An empty relay shall retain ordinary empty and lifecycle outcomes. No extra
+retry slot, reservation or callback change is required.
+
+Acceptance requires repeated deferral under saturation, rejection of a
+second relay input, ordered resume after freeing one slot, start and restart
+with selected cleanup, terminal failure and explicit abandonment. Contrast
+direct dispatch without the host check. Verify the extended public consumer
+independently under the same source and borrowing checks as revision 1.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

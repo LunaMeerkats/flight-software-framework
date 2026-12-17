@@ -2,6 +2,7 @@
 //!
 //! The recorder accepts samples from the host and a relay callback. Both
 //! channels share a topic. Only the payload identifies the required slot.
+//! The relay needs room in the recorder inbox before it consumes input.
 
 use std::cell::Cell;
 use std::convert::Infallible;
@@ -46,8 +47,16 @@ enum Fault {
 }
 
 #[derive(Debug, Eq, PartialEq)]
+enum RecorderWait {
+    Start,
+    Restart,
+    InboxSpace,
+}
+
+#[derive(Debug, Eq, PartialEq)]
 enum Turn {
     Deferred(Channel),
+    WaitingForRecorder(RecorderWait),
     Attempted(MessageDispatchOutcome),
 }
 
@@ -55,22 +64,50 @@ enum Turn {
 enum TurnError {
     Inbox(InboxAccessError),
     Lookup(LifecycleError),
+    RecorderFailed(ApplicationId),
     Dispatch(MessagingOperationError<MessageDispatchError<Fault>>),
 }
 
 fn dispatch_if_ready(runtime: &mut Network, id: ApplicationId) -> Result<Turn, TurnError> {
-    // A malformed head still goes through ordinary callback failure policy.
-    if let Some(head) = runtime.inbox_front(id).map_err(TurnError::Inbox)?
-        && let Node::Recorder(outputs) = runtime.application(id).map_err(TurnError::Lookup)?
-        && let Ok((channel, _)) = decode(head)
-        && outputs.slot(channel).get().is_some()
-    {
-        return Ok(Turn::Deferred(channel));
+    if let Some(head) = runtime.inbox_front(id).map_err(TurnError::Inbox)? {
+        match runtime.application(id).map_err(TurnError::Lookup)? {
+            Node::Recorder(outputs) => {
+                // A malformed head still reaches ordinary callback failure.
+                if let Ok((channel, _)) = decode(head)
+                    && outputs.slot(channel).get().is_some()
+                {
+                    return Ok(Turn::Deferred(channel));
+                }
+            }
+            Node::Relay(recorder) => {
+                if let Some(reason) = recorder_wait(runtime, *recorder)? {
+                    return Ok(Turn::WaitingForRecorder(reason));
+                }
+            }
+        }
     }
     runtime
         .dispatch_one(id)
         .map(Turn::Attempted)
         .map_err(TurnError::Dispatch)
+}
+
+fn recorder_wait(
+    runtime: &Network,
+    recorder: ApplicationId,
+) -> Result<Option<RecorderWait>, TurnError> {
+    match runtime.state(recorder).map_err(TurnError::Lookup)? {
+        ApplicationState::Registered => return Ok(Some(RecorderWait::Start)),
+        ApplicationState::Stopped => return Ok(Some(RecorderWait::Restart)),
+        ApplicationState::Failed => return Err(TurnError::RecorderFailed(recorder)),
+        ApplicationState::Running => {}
+    }
+
+    // The relay forwards once to a distinct, fixed subscriber. Dequeuing
+    // the relay input cannot free a slot in that subscriber's inbox.
+    let pending = runtime.pending(recorder).map_err(TurnError::Inbox)?;
+    let capacity = runtime.inbox_capacity(recorder).map_err(TurnError::Inbox)?;
+    Ok((pending >= capacity).then_some(RecorderWait::InboxSpace))
 }
 
 impl MessagingApplication<(), 2> for Node {
@@ -405,4 +442,177 @@ fn malformed_head_still_fails_dispatch_and_discards_only_the_selected_tail() {
         runtime.inbox_front(relay).unwrap().unwrap().payload(),
         &[0, 20]
     );
+}
+
+#[test]
+fn full_recorder_holds_relay_input_until_one_slot_opens() {
+    let (mut runtime, recorder, relay) = network();
+    runtime.start(recorder).unwrap();
+    runtime.start(relay).unwrap();
+    enqueue(&mut runtime, recorder, &[0, 20]);
+    enqueue(&mut runtime, recorder, &[0, 21]);
+    enqueue(&mut runtime, relay, &[1, 12]);
+    let extra = Frame::try_new((), &[1, 13]).unwrap();
+
+    for _ in 0..2 {
+        assert_eq!(
+            dispatch_if_ready(&mut runtime, relay),
+            Ok(Turn::WaitingForRecorder(RecorderWait::InboxSpace))
+        );
+        assert_eq!(runtime.state(relay), Ok(ApplicationState::Running));
+        assert_eq!(
+            runtime.publish_to(relay, &extra),
+            Ok(DeliveryStatus::InboxFull)
+        );
+        assert_eq!(
+            runtime.inbox_front(relay).unwrap().unwrap().payload(),
+            &[1, 12]
+        );
+        assert_eq!(runtime.pending(recorder), Ok(2));
+        assert_eq!(outputs(&runtime, recorder).temperature.get(), None);
+    }
+
+    dispatch(&mut runtime, recorder);
+    assert_eq!(
+        dispatch_if_ready(&mut runtime, recorder),
+        Ok(Turn::Deferred(Channel::Temperature))
+    );
+    dispatch(&mut runtime, relay);
+    assert_eq!(runtime.pending(recorder), Ok(2));
+    assert_eq!(runtime.pending(relay), Ok(0));
+    assert_eq!(
+        dispatch_if_ready(&mut runtime, relay),
+        Ok(Turn::Attempted(MessageDispatchOutcome::InboxEmpty))
+    );
+    assert_eq!(outputs(&runtime, recorder).temperature.take(), Some(20));
+    dispatch(&mut runtime, recorder);
+    assert_eq!(outputs(&runtime, recorder).temperature.take(), Some(21));
+    dispatch(&mut runtime, recorder);
+    assert_eq!(outputs(&runtime, recorder).voltage.take(), Some(12));
+    assert_eq!(runtime.pending(recorder), Ok(0));
+}
+
+#[test]
+fn relay_rechecks_start_stop_and_restart_without_replaying_cleared_samples() {
+    let (mut runtime, recorder, relay) = network();
+    runtime.start(relay).unwrap();
+    enqueue(&mut runtime, relay, &[0, 20]);
+    assert_eq!(
+        dispatch_if_ready(&mut runtime, relay),
+        Ok(Turn::WaitingForRecorder(RecorderWait::Start))
+    );
+    assert_eq!(runtime.pending(recorder), Ok(0));
+    runtime.start(recorder).unwrap();
+    dispatch(&mut runtime, relay);
+    assert_eq!(
+        runtime.inbox_front(recorder).unwrap().unwrap().payload(),
+        &[0, 20]
+    );
+
+    enqueue(&mut runtime, relay, &[1, 12]);
+    assert_eq!(runtime.stop(recorder).unwrap().discarded_deliveries(), 1);
+    for _ in 0..2 {
+        assert_eq!(
+            dispatch_if_ready(&mut runtime, relay),
+            Ok(Turn::WaitingForRecorder(RecorderWait::Restart))
+        );
+        assert_eq!(runtime.state(recorder), Ok(ApplicationState::Stopped));
+        assert_eq!(runtime.state(relay), Ok(ApplicationState::Running));
+        assert_eq!(runtime.pending(recorder), Ok(0));
+        assert_eq!(
+            runtime.inbox_front(relay).unwrap().unwrap().payload(),
+            &[1, 12]
+        );
+    }
+    runtime.restart(recorder).unwrap();
+    dispatch(&mut runtime, relay);
+    assert_eq!(runtime.pending(relay), Ok(0));
+    dispatch(&mut runtime, recorder);
+    assert_eq!(outputs(&runtime, recorder).voltage.take(), Some(12));
+    assert_eq!(outputs(&runtime, recorder).temperature.get(), None);
+    assert_eq!(runtime.pending(recorder), Ok(0));
+}
+
+#[test]
+fn failed_recorder_leaves_relay_input_for_explicit_abandonment() {
+    let (mut runtime, recorder, relay) = network();
+    runtime.start(recorder).unwrap();
+    runtime.start(relay).unwrap();
+    enqueue(&mut runtime, recorder, &[1, 9]);
+    dispatch(&mut runtime, recorder);
+    enqueue(&mut runtime, recorder, &[2, 99]);
+    enqueue(&mut runtime, relay, &[0, 21]);
+    let Err(TurnError::Dispatch(error)) = dispatch_if_ready(&mut runtime, recorder) else {
+        panic!("expected the malformed channel to fail the recorder");
+    };
+    assert_eq!(error.discarded_deliveries(), 0);
+    assert_eq!(
+        dispatch_if_ready(&mut runtime, relay),
+        Err(TurnError::RecorderFailed(recorder))
+    );
+    assert_eq!(runtime.state(recorder), Ok(ApplicationState::Failed));
+    assert_eq!(runtime.pending(recorder), Ok(0));
+    assert_eq!(outputs(&runtime, recorder).voltage.get(), Some(9));
+    assert_eq!(runtime.state(relay), Ok(ApplicationState::Running));
+    assert_eq!(
+        runtime.inbox_front(relay).unwrap().unwrap().payload(),
+        &[0, 21]
+    );
+    assert_eq!(runtime.stop(relay).unwrap().discarded_deliveries(), 1);
+    runtime.restart(relay).unwrap();
+    assert_eq!(
+        dispatch_if_ready(&mut runtime, relay),
+        Ok(Turn::Attempted(MessageDispatchOutcome::InboxEmpty))
+    );
+}
+
+#[test]
+fn empty_relay_checks_its_own_lifecycle_before_any_destination_wait() {
+    let (mut runtime, _, relay) = network();
+    runtime.start(relay).unwrap();
+    assert_eq!(
+        dispatch_if_ready(&mut runtime, relay),
+        Ok(Turn::Attempted(MessageDispatchOutcome::InboxEmpty))
+    );
+    runtime.stop(relay).unwrap();
+    let Err(TurnError::Dispatch(error)) = dispatch_if_ready(&mut runtime, relay) else {
+        panic!("expected stopped relay dispatch rejection");
+    };
+    assert_eq!(
+        error.operation_error(),
+        &MessageDispatchError::Lifecycle(LifecycleError::NotRunning {
+            application_id: relay,
+            state: ApplicationState::Stopped,
+        })
+    );
+    assert_eq!(error.discarded_deliveries(), 0);
+}
+
+#[test]
+fn direct_relay_dispatch_consumes_input_and_fails_on_rejection() {
+    for expected in [DeliveryStatus::InboxFull, DeliveryStatus::Unavailable] {
+        let (mut runtime, recorder, relay) = network();
+        runtime.start(recorder).unwrap();
+        runtime.start(relay).unwrap();
+        if expected == DeliveryStatus::InboxFull {
+            enqueue(&mut runtime, recorder, &[0, 20]);
+            enqueue(&mut runtime, recorder, &[1, 12]);
+        } else {
+            runtime.stop(recorder).unwrap();
+        }
+        enqueue(&mut runtime, relay, &[0, 21]);
+        let before = runtime.pending(recorder).unwrap();
+        let error = runtime.dispatch_one(relay).unwrap_err();
+        assert_eq!(
+            error.operation_error(),
+            &MessageDispatchError::Application {
+                application_id: relay,
+                source: Fault::Rejected(expected),
+            }
+        );
+        assert_eq!(error.discarded_deliveries(), 0);
+        assert_eq!(runtime.state(relay), Ok(ApplicationState::Failed));
+        assert_eq!(runtime.pending(relay), Ok(0));
+        assert_eq!(runtime.pending(recorder), Ok(before));
+    }
 }

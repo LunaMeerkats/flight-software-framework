@@ -1,5 +1,24 @@
 # Research sources and provenance
 
+## SRC-RFF-RELAY — Deferring a single forward
+
+- Sources from Rust Flight Framework, revision
+  `1588c9ffd2f009c6f84b5138f6a0f143b9378204`, inspected 2026-12-18.
+  [Consumer and relay callback](../../tests/inbox_inspection.rs),
+  [lifecycle and dispatch order](../../src/messaging_runtime.rs),
+  [callback publication](../../src/application_messaging.rs) and
+  [endpoint enqueue](../../src/messaging.rs).
+- Question — can a serial host avoid consuming a relay input on destination
+  saturation or unavailability? A probe against this revision reproduced
+  both terminal rejections. Dispatch refreshes lifecycle state and removes
+  the input before the callback. The fixed peer's logical capacity and
+  pending count are observable separately from its output slots.
+- Decision — [ADR-0065](../adr/0065-relay-backpressure.md) uses these local
+  contracts to check the distinct recorder before a single forward. Keep
+  the callback's actual publication checks. A retry buffer or framework
+  reservation adds ownership this consumer does not need. This policy
+  uses existing public interfaces and no external design or source code.
+
 ## SRC-RFF-INBOX-FRONT — Borrowing the oldest queued delivery
 
 - Titles and organisations — Rust Flight Framework, lifecycle-owned
