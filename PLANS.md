@@ -28,7 +28,7 @@ its tests and documentation without changing either messaging owner.
 
 ## Status
 
-Input main 1588c9ffd2f009c6f84b5138f6a0f143b9378204 matches origin/main.
+Input main 1588c9ffd2f009c6f84b5138f6a0f143b9378204 matched origin/main.
 Run 49805666063 passed both jobs. Input locked checks passed 455 tests.
 The shallow clone fixture exited 128 in sandbox temporary storage. All
 18 tool tests passed unchanged outside the sandbox. Pinned quality passed.
@@ -36,4 +36,7 @@ An input probe reproduced both terminal rejections. All 11 focused tests
 passed locally and in the independent package. Borrow probes matched the
 expected diagnostics and corrections. Final locked checks passed 460 tests,
 18 tool tests and pinned quality. The [review](docs/verification/INBOX_INSPECTION_REVIEW.md#relay-backpressure--2026-12-18)
-records the source, commands and limits.
+records the source, commands and limits. Codex accepted the complete patch.
+Implementation 2ed8c119ff8b7cd9a1def11611725dcd2ba6f62e passed both
+Windows jobs in run 50061397418. The documentation record has its own
+publication checks. This completes the fixed-route relay work item.

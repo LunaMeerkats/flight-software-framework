@@ -17,6 +17,10 @@ and pinned quality pass on Rust/Cargo 1.98.0 and Python 3.14.5. The
 [focused review](verification/INBOX_INSPECTION_REVIEW.md#relay-backpressure--2026-12-18)
 records all 11 independent consumer tests, source identity, borrow probes
 and the local environment adjustments.
+Implementation 2ed8c119ff8b7cd9a1def11611725dcd2ba6f62e passed
+[run 50061397418](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50061397418).
+Both Windows jobs matched all 460 local test names. Stable also matched
+the 222-line input sample. Python quality checks remain local.
 
 ## Current architecture
 
@@ -28,8 +32,8 @@ when selected. Neither the library nor the callback contract changes.
 
 ## Work in progress
 
-Local implementation and consumer checks are complete. Hosted results
-are specific to each published revision.
+No open implementation work for this requirement. The three-document
+evidence commit receives separate hosted checks in the nightly report.
 
 ## Highest risks and uncertainties
 
@@ -46,9 +50,10 @@ decisions retain their separate gates.
 
 ## Most likely next task
 
-Assess whether the runnable application composition example needs a
-backpressure-aware path alongside its deliberate partial-delivery failure
-case. Check its broadcast topology before applying a single-peer policy.
+Assess whether the runnable application composition example needs an
+optional check for a full sink. Its existing broadcast has one subscriber.
+Preserve the direct failure test where the rejected forward fails the relay
+and clears its second command.
 
 ## Latest run
 

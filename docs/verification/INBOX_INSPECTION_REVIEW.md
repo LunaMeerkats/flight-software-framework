@@ -84,7 +84,30 @@ and content review without a browser layout check.
 
 Only this fixed serial route is covered. No reservation, implicit retry,
 progress guarantee, transaction or processing acknowledgement is added.
-The original review below remains specific to revision 1.
+
+### Relay implementation and hosted verification
+
+Codex reviewed the complete source and documentation diff and accepted
+tree `4e5c7316c55342e31a6e4c0008f77c6bf93ca266`. The staged patch and
+`git diff --no-ext-diff --full-index --binary` from the input to
+`2ed8c119ff8b7cd9a1def11611725dcd2ba6f62e` matched byte for byte with
+SHA256 `08bab5d048525bd01cdc49a847ccd7db8aca405c4ed45605efcc6910a7cccde4`.
+Committed whitespace passed `git show --format= --check --diff-merges=first-parent HEAD`.
+An ordinary push fast-forwarded origin/main to the reviewed implementation.
+
+[Run 50061397418](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50061397418)
+passed both Windows jobs. Full logs confirmed that checkout, the same 460
+workspace test names as the local run and warnings-denied rustdoc. Job
+154332827862 passed 11 steps on Rust/Cargo 1.98.0. Stable job 154332828178
+passed 20 steps on Rust/Cargo 1.100.1, rustfmt 1.11.0 and Clippy 0.1.100.
+It also passed 14 adapter and five sample tests separately. The 222 sample
+lines matched the input run. Both jobs used runner 2.338.2 and image
+20261213.340.1. Python checks ran locally only.
+
+This record changes documentation only. It also corrects the next-task
+description in project state. The composition example's one full subscriber
+produces `WhollyUndelivered`. The original review below remains specific
+to revision 1.
 
 ## Original inspection — 2026-12-17
 
