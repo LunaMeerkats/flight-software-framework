@@ -120,6 +120,29 @@ Local logs and temporary review aids are under ignored
 composition. It establishes no independent human review, general adoption,
 timing guarantee or operational suitability.
 
+### Burst publication and Windows verification
+
+Codex accepted the complete implementation diff at tree
+`d0f7b17d23055fbebe1a4106c0cbdf06882e9d31`. The staged and committed
+`git diff --no-ext-diff --full-index --binary` patches from input matched
+byte for byte with SHA256
+`1096118374ef6559d9803e7738e201455f99dde70fa4dcbcfc877a80eda85989`.
+All Rust fingerprints and `git show --format= --check --diff-merges=first-parent HEAD`
+passed. The ordinary push fast-forwarded origin/main to
+`fc81c84990b596e2a24d2459d261570c70acb4fa`.
+
+[Run 50302333395](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50302333395)
+passed both jobs. Their logs confirmed that checkout, all 466 local
+workspace test names and warnings-denied rustdoc. Job 155159221827 passed
+11 steps on Rust/Cargo 1.98.0. Job 155159222104 passed 20 steps on stable
+Rust/Cargo 1.100.1, rustfmt 1.11.0 and Clippy 0.1.100. Stable also passed
+14 adapter and five sample tests and reproduced all 222 sample lines from
+the input run. Both jobs used runner 2.338.2 and image 20261213.340.1.
+Independent binary checks and Python verification ran locally.
+
+This three-document evidence commit changes no tested source. Its own
+hosted result belongs to the nightly report.
+
 ## Command outcome guidance follow-up — 2026-12-08
 
 The guide links [command outcome policy](../COMMAND_OUTCOMES.md), preserving its

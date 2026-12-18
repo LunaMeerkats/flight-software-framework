@@ -17,6 +17,10 @@ all 460 input tests. Formatting, all-target check, Clippy, warnings-denied
 rustdoc, 18 Python tests and pinned quality pass with Rust/Cargo 1.98.0
 and Python 3.14.5. The [review](verification/COMPOSITION_REVIEW.md#composition-burst--2026-12-19)
 records ten matching independent tests, two transcripts and argument checks.
+Implementation fc81c84990b596e2a24d2459d261570c70acb4fa passed both
+Windows jobs in [run 50302333395](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50302333395).
+Each matched all 466 local tests. Stable also retained all 222 host sample
+lines. Python quality checks remain local.
 
 ## Current architecture
 
@@ -27,8 +31,8 @@ or output drain per turn. The framework and strict callbacks are unchanged.
 
 ## Work in progress
 
-Local verification is complete. Publication and both Windows jobs are
-checked separately against the pushed revision.
+The burst work is complete. The nightly report records the separate
+hosted results for the documentation commit.
 
 ## Highest risks and uncertainties
 
