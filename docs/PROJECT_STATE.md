@@ -2,60 +2,54 @@
 
 ## Current milestone
 
-Stage 5 practical-library development. RFF-LIB-REQ-036 revision 2 /
-[ADR-0065](adr/0065-relay-backpressure.md) lets the
-[two-channel host](INBOX_INSPECTION.md#keep-relay-input-queued-under-backpressure)
-keep a relay sample queued when the recorder cannot accept it.
+Stage 5 practical-library development. The
+[composition burst](COMPOSING_APPLICATIONS.md#run-a-burst-without-losing-queued-commands)
+implements RFF-LIB-REQ-002 revision 2 under
+[ADR-0066](adr/0066-composition-burst.md). A host can keep both applications
+running when all three message slots and the host output slot fill.
 
 ## Verified baseline
 
-Input main 1588c9ffd2f009c6f84b5138f6a0f143b9378204 matched origin/main.
-Both Windows jobs in [run 49805666063](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/49805666063)
-passed 455 tests. Local locked checks pass 460 tests after the change.
-Format, all-target check, Clippy, warnings-denied rustdoc, 18 Python tests
-and pinned quality pass on Rust/Cargo 1.98.0 and Python 3.14.5. The
-[focused review](verification/INBOX_INSPECTION_REVIEW.md#relay-backpressure--2026-12-18)
-records all 11 independent consumer tests, source identity, borrow probes
-and the local environment adjustments.
-Implementation 2ed8c119ff8b7cd9a1def11611725dcd2ba6f62e passed
-[run 50061397418](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50061397418).
-Both Windows jobs matched all 460 local test names. Stable also matched
-the 222-line input sample. Python quality checks remain local.
+Input main 9373cee203b7222ef7827039116a54c1b382dd6f matched origin/main.
+Both Windows jobs in [run 50061890261](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50061890261)
+passed 460 workspace tests. Local locked checks now pass 466 including
+all 460 input tests. Formatting, all-target check, Clippy, warnings-denied
+rustdoc, 18 Python tests and pinned quality pass with Rust/Cargo 1.98.0
+and Python 3.14.5. The [review](verification/COMPOSITION_REVIEW.md#composition-burst--2026-12-19)
+records ten matching independent tests, two transcripts and argument checks.
 
 ## Current architecture
 
 One unpublished package owns synchronous lifecycle and work, bounded messaging,
 clocks, finite and periodic schedules, events and validated configuration.
-The serial host inspects the queued input and the fixed peer's lifecycle and
-inbox capacity before forwarding. The recorder checks its own output slots
-when selected. Neither the library nor the callback contract changes.
+The optional composition host selects one relay callback, sink callback
+or output drain per turn. The framework and strict callbacks are unchanged.
 
 ## Work in progress
 
-No open implementation work for this requirement. The three-document
-evidence commit receives separate hosted checks in the nightly report.
+Local verification is complete. Publication and both Windows jobs are
+checked separately against the pushed revision.
 
 ## Highest risks and uncertainties
 
-The relay can remain full indefinitely. The host must select recorder turns
-and drain outputs. A failed recorder is terminal. Stopping the relay abandons
-its queued input, and stopping the recorder can discard an accepted copy.
-The observations reserve nothing. Application IDs remain caller-scoped.
+One serial host relies on a single fixed subscriber. A missed drain can
+stall both applications and delay validation. Callback errors remain
+terminal. Stop can clear accepted messages. A trace error can leave only
+a prefix after the application state has advanced.
 
 ## Important unresolved decisions
 
-Multiple destinations, self-publication, scheduling fairness and processing
-acknowledgements need their own policies. Release, platform and security
-decisions retain their separate gates.
+Longer streams need an explicit admission policy. Multiple subscribers,
+fairness and recoverable output remain separate decisions. Release,
+platform and security gates remain unchanged.
 
 ## Most likely next task
 
-Assess whether the runnable application composition example needs an
-optional check for a full sink. Its existing broadcast has one subscriber.
-Preserve the direct failure test where the rejected forward fails the relay
-and clears its second command.
+Assess how a host should pause command admission before reading a fifth
+value while both relay slots are occupied. Check the existing command
+session's input staging policy before adding any new storage or API.
 
 ## Latest run
 
-2026-12-18. Codex reproduced both rejection paths and verified relay waits,
-ordered resume, terminal destination handling and explicit abandonment.
+2026-12-19. Codex verified the twelve-turn burst and retained the default
+run and direct failure cases. No dependency, runtime or workflow changes.

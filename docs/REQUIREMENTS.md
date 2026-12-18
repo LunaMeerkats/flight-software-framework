@@ -227,6 +227,22 @@ resource limits and report handling. This verifies this composition only; it
 does not establish external adoption, dynamic registration, API stability or
 general application interoperability.
 
+Revision 2 (2026-12-19) adds an optional four-command burst to this
+composition. Keep the default transcript, both strict callbacks and all
+four revision 1 tests. In each serial turn the host shall dispatch at most
+one message or drain one output. Prefer the queued sink when its output
+slot is free. When both are occupied, request a host drain without
+consuming either inbox. With an empty sink inbox, allow one queued command
+to advance to the Running sink even while the host holds an older output.
+Report a nonrunning destination's state without consuming that command.
+
+Acceptance requires filling both inboxes and the slot, repeated deferral,
+ordered resume with no replay, and a final drain before idle. Check sink
+availability changes, ordinary typed failure and exact queue cleanup.
+Run the same source in the workspace and an independent binary. Verify the
+default and burst transcripts and reject unsupported arguments. This policy
+assumes one fixed subscriber and adds no retry storage or automatic recovery.
+
 ### RFF-LIB-REQ-003 — Ordinary-work output with explicit host transfer
 
 Revision 1 (2026-10-22). A public-only consumer shall produce an output value

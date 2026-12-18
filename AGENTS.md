@@ -109,7 +109,8 @@ translate NASA C source.
 - `examples/composition.rs`: a second public-only consumer with two independently
   implemented application types, mission enum delegation and typed message-error
   mapping. Its test-enabled target and independent-package verification retain
-  the same ownership and evidence boundary as the quickstart.
+  the same ownership and evidence boundary as the quickstart. The optional
+  `--burst` host chooses one callback or an explicit output drain per turn.
 - `examples/work_output.rs`: a public-only configured ordinary-work producer
   with a capacity-one pending slot and explicit host transfer to one subscriber.
   Its test-enabled target and independent-package recipe verify this mission
@@ -336,6 +337,9 @@ When changing the composition example or its guidance, likewise run
 commands in [the composition guide](docs/COMPOSING_APPLICATIONS.md). Check, lint,
 test and run that package, inspect metadata and compare source hashes. Record
 its path and exact results in the focused composition verification record.
+Also run `cargo run --locked --example composition -- --burst`. Compare both
+transcripts and reject unknown and extra arguments in both binaries. Preserve
+the direct saturation failures and the fixed single output subscriber.
 
 When changing the ordinary-work output example or its guidance, run
 `cargo test --locked --example work_output` and

@@ -3,6 +3,123 @@
 Date: **2026-10-21**
 Status: **Complete: consumer/review and exact published checkpoint CI passed**
 
+## Composition burst — 2026-12-19
+
+Codex reviewed RFF-LIB-REQ-002 revision 2 under
+[ADR-0066](../adr/0066-composition-burst.md). Clean main
+`9373cee203b7222ef7827039116a54c1b382dd6f` matched live origin/main.
+[Input run 50061890261](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50061890261)
+passed both Windows jobs with all 460 local input test names. The
+requirement, plan and decision preceded the Rust edits.
+
+### Behavior and review
+
+The original four tests passed before and after the change. Direct
+dispatch into a full sink still yields `WhollyUndelivered` with one
+`InboxFull` outcome. The relay fails and loses its second queued command.
+Direct sink dispatch with occupied output still fails and retains the
+earlier value. The [six additional tests](TRACEABILITY.md#stage-5-composition-burst--2026-12-19)
+exercise the host policy and both concrete error types.
+
+Only the example's entry point changed among existing Rust functions.
+The host reads the actual sink slot and checks the fixed subscriber's
+state before forwarding. With a queued sink it either selects that sink
+or requests a drain. No callback runs during the wait. The host takes
+one value outside the callback. Once forwarded, a command is never
+replayed even if stop clears the accepted copy. The driver checks four
+drains and zero stop discards before its final flush.
+
+The slot, both inbox bounds and the callbacks are unchanged. The command
+array is fixed input. There is no retry queue. A full slot may delay
+input validation. Allocation, callback and trace failures can still end
+the run. The short writer accepted seven bytes before returning
+`WriteZero`. That test covers a partial trace, with no flush fault
+injection or evidence of durable output.
+
+### Local checks
+
+Rust/Cargo 1.98.0, rustfmt 1.9.0-stable, Clippy 0.1.98 and Python 3.14.5.
+Set `CARGO_INCREMENTAL=0` and `RUSTDOCFLAGS=-D warnings`. The input and
+final local baselines used the commands below. Both quality reports
+used the input HEAD, the first with committed source and the second with
+working source.
+
+```text
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets --all-features
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
+cargo doc --locked --workspace --all-features --no-deps
+git diff --check
+git diff --cached --check
+python -m unittest discover -s tools/tests -v
+python tools/code_quality.py --source-ref HEAD --history-ref HEAD --output target/review-2026-12-19/quality-input --check
+python tools/code_quality.py --history-ref HEAD --output target/review-2026-12-19/quality-final --check
+cargo test --locked --example composition
+cargo clippy --locked --example composition -- -D warnings
+cargo run --locked --example composition
+cargo run --locked --example composition -- --burst
+```
+
+An intermediate format check flagged import wrapping. Running
+`rustfmt --edition 2024 examples/composition.rs` fixed it. The final
+commands passed. All 460 input tests remain in the 466 final passes,
+including 12 doctests. Both Python runs passed 18 tests. Git reported
+working-copy newline conversion notices on Windows. Neither whitespace
+check found a defect.
+
+### Identical independent binary
+
+The [independent commands](../COMPOSING_APPLICATIONS.md#verify-the-independent-package)
+ran with `cargo +1.98.0`, this checkout as the framework and
+`$env:TEMP/rff-composition-burst-sjr7pqko/consumer` as the package.
+The temporary verification script copied the exact source bytes in
+place of the guide's PowerShell copy. Locked offline all-target check,
+Clippy, ten matching tests, both runs and metadata passed. The package
+is an independent edition-2024 binary with the sole framework path
+dependency. Metadata showed two packages, Rust 1.98 on the framework
+and no further dependencies.
+
+Both copies matched at 30,599 bytes, 858 lines, Git blob
+`bd4c72c3408a039b47093dd2199e4df334c1948b` and SHA256
+`13fe7d0140592012f4078147f4b3cd48603532f695618cd6aa0b2e9fc250c769`.
+Running each executable directly with no arguments and with `--burst`
+returned zero with identical output and empty stderr. Default stdout
+matches the original 193 bytes. Burst stdout contains the two scope lines
+and twelve turns, 578 bytes with SHA256
+`9aa8d632aad0d661981dfc9ea441afa7a70b2f14c7f38dfcbe73a1b849654084`.
+Both `--unknown` and `--burst extra` returned one with empty stdout and
+the same usage error in both binaries.
+
+### Source quality and limits
+
+The 90-day history and four tool hashes match. The other 74 Rust files
+match after LF normalization, with unchanged hotspot and 2,029 function
+and closure rows apart from byte hashes. Across 75 files, 1,795 named
+functions and 280 closures, the maximum Lizard cognitive estimate remains
+15. No expression candidates or gate violations appeared. The example's
+maximum estimate and attention score moved from nine to ten.
+
+Codex reviewed CCN estimates of 22 for the driver and 13 for dispatch.
+These include early error propagation at each fallible call. Both have
+control nesting at most two. The driver's 353 tokens keep the bounded
+loop, count checks and shutdown together. The two additional test token
+prompts (402 and 324) keep the queue and sink failure histories in order.
+Clippy's 60-line rule passes. All 40,684 physical Rust lines including
+2,031 comment-only lines meet the width policy. Three previous lint
+expectations remain. No library API, dependency, workflow or lint changes.
+
+An interim link check flagged two references to this pending section.
+After adding it, all 1,376 relative paths, 151 fragments and 418 exact
+test references resolved across 189 Markdown documents. The eleven
+changed documents passed rendered text, structure, code, table and link
+checks. This inspection did not include browser layout or pixel checks.
+
+Local logs and temporary review aids are under ignored
+`target/review-2026-12-19`. This is Codex review of one downstream
+composition. It establishes no independent human review, general adoption,
+timing guarantee or operational suitability.
+
 ## Command outcome guidance follow-up — 2026-12-08
 
 The guide links [command outcome policy](../COMMAND_OUTCOMES.md), preserving its

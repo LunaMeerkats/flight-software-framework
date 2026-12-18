@@ -1,5 +1,28 @@
 # Research sources and provenance
 
+## SRC-RFF-COMPOSITION-BURST
+
+- Rust Flight Framework, [two-application example](../../examples/composition.rs),
+  [dispatch owner](../../src/messaging_runtime.rs), [callback publication](../../src/application_messaging.rs)
+  and [routing](../../src/messaging.rs). Inspected at
+  `9373cee203b7222ef7827039116a54c1b382dd6f` on 2026-12-19.
+- The two direct saturation tests reproduce terminal errors. Dispatch
+  consumes the selected head before calling the application. Broadcast
+  reserves report storage, then tests each subscriber's availability and
+  capacity. Here the only output subscriber has one slot. Sink dispatch
+  removes that input before the callback writes the separate host slot.
+- [ADR-0066](../adr/0066-composition-burst.md) uses these contracts to
+  select at most one callback or a host drain. It retains the original
+  report checks and avoids a second queue. The question concerns local
+  mission policy and uses no external design or code.
+- The Rust Project, [Write](https://doc.rust-lang.org/std/io/trait.Write.html)
+  and [format_args!](https://doc.rust-lang.org/std/macro.format_args.html),
+  online standard library accessed 2026-12-19. Use the borrowed turn label
+  within its local scope. Formatted output can make several writes and
+  return an error after accepting a prefix. Use a short mutable slice to
+  test `WriteZero`. Do not treat the turn count as a bound on I/O calls or
+  retry a partly written row.
+
 ## SRC-RFF-RELAY — Deferring a single forward
 
 - Sources from Rust Flight Framework, revision

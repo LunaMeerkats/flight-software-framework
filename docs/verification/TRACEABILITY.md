@@ -1,5 +1,22 @@
 # Verification traceability
 
+## Stage 5 composition burst — 2026-12-19
+
+RFF-LIB-REQ-002 revision 2 / [ADR-0066](../adr/0066-composition-burst.md).
+The [composition example](../../examples/composition.rs) retains the four
+[direct tests](#stage-5-independent-application-composition--2026-10-21).
+The [review](COMPOSITION_REVIEW.md#composition-burst--2026-12-19) covers
+both executable modes, argument rejection and the independent binary.
+
+| Contract | Additional evidence |
+| --- | --- |
+| Backpressure | `full_pipeline_waits_for_drain_then_resumes_in_order` checks repeated holds, unchanged counts and states, ordered resume, last drain and idle. |
+| Sink lifecycle | `burst_rechecks_the_sink_and_never_replays_stop_discarded_output` checks initial wait, stop clearing one accepted copy, restart and only the next output. |
+| Sink rejection | `deferred_invalid_sink_input_still_fails_and_blocks_the_relay` checks the typed error after drain, Failed sink and explicit relay abandonment. |
+| Relay rejection | `invalid_burst_command_fails_only_the_relay_and_clears_its_tail` checks the typed error, one discard, healthy sink and retained output. |
+| Complete run | `four_commands_use_twelve_turns_and_drain_each_value_once` checks every action, queue count and drain value. |
+| Trace failure | `burst_returns_the_writer_error_after_a_partial_trace` checks the accepted prefix and original I/O error kind. |
+
 ## Stage 5 relay backpressure — 2026-12-18
 
 RFF-LIB-REQ-036 revision 2 / [ADR-0065](../adr/0065-relay-backpressure.md).

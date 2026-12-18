@@ -2,6 +2,7 @@
 //!
 //! A mission enum stores both concrete application types inline. The host
 //! selects every callback and drains one bounded output slot outside callbacks.
+//! Run with `--burst` to see the host choose one action at a time under load.
 
 #![forbid(unsafe_code)]
 
@@ -12,9 +13,10 @@ use std::fmt;
 use std::io::{self, Write};
 
 use rust_flight_framework::{
-    Application, ApplicationId, ApplicationMessageContext, ApplicationWorkContext, DeliveryStatus,
-    Message, MessageCreateError, MessagingApplication, MessagingRuntime, PublishClassification,
-    PublishError, PublishReport, Runtime, RuntimeInboxConfig,
+    Application, ApplicationId, ApplicationMessageContext, ApplicationState,
+    ApplicationWorkContext, DeliveryStatus, Message, MessageCreateError, MessagingApplication,
+    MessagingRuntime, PublishClassification, PublishError, PublishReport, Runtime,
+    RuntimeInboxConfig,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -47,6 +49,15 @@ enum MissionApplication<'a> {
 }
 
 type MissionRuntime<'a> = MessagingRuntime<MissionApplication<'a>, Topic, 1>;
+
+#[derive(Debug, Eq, PartialEq)]
+enum BurstTurn {
+    Forwarded,
+    Staged,
+    DrainRequired,
+    SinkUnavailable(ApplicationState),
+    Idle,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum InputError {
@@ -290,8 +301,24 @@ impl Error for MissionError {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let values = run()?;
+    let mut arguments = std::env::args_os().skip(1);
     let mut output = io::stdout().lock();
+    match (arguments.next(), arguments.next()) {
+        (None, None) => {
+            let values = run()?;
+            write_scope(&mut output)?;
+            writeln!(output, "relay -> sink -> host output: {values:?}")?;
+        }
+        (Some(flag), None) if flag == "--burst" => {
+            write_scope(&mut output)?;
+            run_burst(&mut output)?;
+        }
+        _ => return Err("usage: composition [--burst]".into()),
+    }
+    Ok(())
+}
+
+fn write_scope(output: &mut impl Write) -> io::Result<()> {
     writeln!(
         output,
         "Experimental host composition; not flight-qualified or safety-certified."
@@ -299,9 +326,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     writeln!(
         output,
         "No NASA affiliation, demonstrated TRL, operational suitability, or compatibility."
-    )?;
-    writeln!(output, "relay -> sink -> host output: {values:?}")?;
-    Ok(())
+    )
 }
 
 fn run() -> Result<[u8; 2], Box<dyn Error>> {
@@ -333,6 +358,84 @@ fn run() -> Result<[u8; 2], Box<dyn Error>> {
         runtime.stop(id)?;
     }
     Ok([first, second])
+}
+
+fn run_burst(log: &mut impl Write) -> Result<(), Box<dyn Error>> {
+    let statuses = [ApplicationStatus::default(), ApplicationStatus::default()];
+    let output = Cell::new(None);
+    let (mut runtime, ids) = compose(&statuses, &output)?;
+    for id in ids {
+        runtime.start(id)?;
+    }
+
+    // Offer one command before each of the first four turns. Every command
+    // needs one relay callback, one sink callback and one host drain.
+    let commands = [9, 42, 7, 100];
+    let mut drained = 0;
+    for index in 0..3 * commands.len() {
+        if let Some(&value) = commands.get(index) {
+            publish(&mut runtime, ids[0], Topic::Command, value)?;
+        }
+        let action = dispatch_ready(&mut runtime, ids)?;
+        let relay = runtime.pending(ids[0])?;
+        let sink = runtime.pending(ids[1])?;
+        let turn = index + 1;
+        let status = format_args!("turn {turn:2}  relay={relay}  sink={sink}");
+        match action {
+            BurstTurn::Forwarded => writeln!(log, "{status}  forwarded")?,
+            BurstTurn::Staged => writeln!(log, "{status}  staged")?,
+            BurstTurn::DrainRequired => {
+                let value = output.take().ok_or("missing staged output")?;
+                drained += 1;
+                writeln!(log, "{status}  drained {value}")?;
+            }
+            unexpected => return Err(format!("unexpected burst turn {unexpected:?}").into()),
+        }
+    }
+    if drained != commands.len() {
+        return Err("incomplete burst".into());
+    }
+    for id in ids {
+        if runtime.stop(id)?.discarded_deliveries() != 0 {
+            return Err("unexpected queued message at shutdown".into());
+        }
+    }
+    log.flush()?;
+    Ok(())
+}
+
+// Use the IDs from compose in registration order. Each turn observes the
+// actual sink slot and selects at most one callback. The host drains it.
+fn dispatch_ready(
+    runtime: &mut MissionRuntime<'_>,
+    [relay, sink]: [ApplicationId; 2],
+) -> Result<BurstTurn, Box<dyn Error>> {
+    let MissionApplication::Sink(application) = runtime.application(sink)? else {
+        return Err("expected the composed sink".into());
+    };
+    let occupied = application.output.get().is_some();
+    if runtime.pending(sink)? > 0 {
+        if occupied {
+            return Ok(BurstTurn::DrainRequired);
+        }
+        runtime.dispatch_one(sink)?;
+        return Ok(BurstTurn::Staged);
+    }
+
+    // The only output subscriber now has space, even if its previous
+    // output is still with the host. Its lifecycle may have changed.
+    if runtime.pending(relay)? > 0 {
+        let state = runtime.state(sink)?;
+        if state != ApplicationState::Running {
+            return Ok(BurstTurn::SinkUnavailable(state));
+        }
+        runtime.dispatch_one(relay)?;
+        return Ok(BurstTurn::Forwarded);
+    }
+    if occupied {
+        return Ok(BurstTurn::DrainRequired);
+    }
+    Ok(BurstTurn::Idle)
 }
 
 fn compose<'a>(
@@ -398,9 +501,190 @@ fn percent(message: &Message<Topic, 1>) -> Result<u8, InputError> {
 
 #[cfg(test)]
 mod tests {
-    use rust_flight_framework::{ApplicationState, MessageDispatchError};
+    use rust_flight_framework::{MessageDispatchError, MessagingOperationError};
 
     use super::*;
+
+    fn expect_turn(runtime: &mut MissionRuntime<'_>, ids: [ApplicationId; 2], expected: BurstTurn) {
+        assert_eq!(dispatch_ready(runtime, ids).unwrap(), expected);
+    }
+
+    #[test]
+    fn full_pipeline_waits_for_drain_then_resumes_in_order() {
+        let statuses = [ApplicationStatus::default(), ApplicationStatus::default()];
+        let output = Cell::new(Some(9));
+        let (mut runtime, ids) = compose(&statuses, &output).unwrap();
+        let [relay, sink] = ids;
+        for id in ids {
+            runtime.start(id).unwrap();
+        }
+        publish(&mut runtime, relay, Topic::Command, 42).unwrap();
+        expect_turn(&mut runtime, ids, BurstTurn::Forwarded);
+        for command in [7, 100] {
+            publish(&mut runtime, relay, Topic::Command, command).unwrap();
+        }
+        for _ in 0..2 {
+            expect_turn(&mut runtime, ids, BurstTurn::DrainRequired);
+            assert_eq!(runtime.pending(relay), Ok(2));
+            assert_eq!(runtime.pending(sink), Ok(1));
+            assert_eq!(output.get(), Some(9));
+            for id in ids {
+                assert_eq!(runtime.state(id), Ok(ApplicationState::Running));
+            }
+        }
+
+        assert_eq!(output.take(), Some(9));
+        expect_turn(&mut runtime, ids, BurstTurn::Staged);
+        for value in [42, 7] {
+            expect_turn(&mut runtime, ids, BurstTurn::Forwarded);
+            expect_turn(&mut runtime, ids, BurstTurn::DrainRequired);
+            assert_eq!(output.take(), Some(value));
+            expect_turn(&mut runtime, ids, BurstTurn::Staged);
+        }
+        assert_eq!(runtime.pending(relay), Ok(0));
+        assert_eq!(runtime.pending(sink), Ok(0));
+        expect_turn(&mut runtime, ids, BurstTurn::DrainRequired);
+        assert_eq!(output.take(), Some(100));
+        expect_turn(&mut runtime, ids, BurstTurn::Idle);
+    }
+
+    #[test]
+    fn burst_rechecks_the_sink_and_never_replays_stop_discarded_output() {
+        let statuses = [ApplicationStatus::default(), ApplicationStatus::default()];
+        let output = Cell::new(None);
+        let (mut runtime, ids) = compose(&statuses, &output).unwrap();
+        let [relay, sink] = ids;
+        runtime.start(relay).unwrap();
+        for command in [42, 7] {
+            publish(&mut runtime, relay, Topic::Command, command).unwrap();
+        }
+        expect_turn(
+            &mut runtime,
+            ids,
+            BurstTurn::SinkUnavailable(ApplicationState::Registered),
+        );
+        assert_eq!(runtime.pending(relay), Ok(2));
+        runtime.start(sink).unwrap();
+        expect_turn(&mut runtime, ids, BurstTurn::Forwarded);
+        assert_eq!(runtime.stop(sink).unwrap().discarded_deliveries(), 1);
+        expect_turn(
+            &mut runtime,
+            ids,
+            BurstTurn::SinkUnavailable(ApplicationState::Stopped),
+        );
+        assert_eq!(runtime.pending(relay), Ok(1));
+        assert_eq!(output.get(), None);
+        runtime.restart(sink).unwrap();
+        expect_turn(&mut runtime, ids, BurstTurn::Forwarded);
+        expect_turn(&mut runtime, ids, BurstTurn::Staged);
+        assert_eq!(output.take(), Some(7));
+        expect_turn(&mut runtime, ids, BurstTurn::Idle);
+    }
+
+    #[test]
+    fn deferred_invalid_sink_input_still_fails_and_blocks_the_relay() {
+        let statuses = [ApplicationStatus::default(), ApplicationStatus::default()];
+        let output = Cell::new(Some(9));
+        let (mut runtime, ids) = compose(&statuses, &output).unwrap();
+        let [relay, sink] = ids;
+        for id in ids {
+            runtime.start(id).unwrap();
+        }
+        publish(&mut runtime, sink, Topic::Output, 101).unwrap();
+        publish(&mut runtime, relay, Topic::Command, 42).unwrap();
+        expect_turn(&mut runtime, ids, BurstTurn::DrainRequired);
+        assert_eq!(output.take(), Some(9));
+        let failure = dispatch_ready(&mut runtime, ids)
+            .unwrap_err()
+            .downcast::<MessagingOperationError<MessageDispatchError<MissionError>>>()
+            .unwrap();
+        assert_eq!(
+            failure.operation_error(),
+            &MessageDispatchError::Application {
+                application_id: sink,
+                source: MissionError::Sink(SinkError::Input(InputError::InvalidPercent {
+                    value: 101,
+                })),
+            }
+        );
+        assert_eq!(failure.discarded_deliveries(), 0);
+        expect_turn(
+            &mut runtime,
+            ids,
+            BurstTurn::SinkUnavailable(ApplicationState::Failed),
+        );
+        assert_eq!(runtime.pending(sink), Ok(0));
+        assert_eq!(output.get(), None);
+        assert_eq!(runtime.state(relay), Ok(ApplicationState::Running));
+        assert_eq!(runtime.stop(relay).unwrap().discarded_deliveries(), 1);
+    }
+
+    #[test]
+    fn invalid_burst_command_fails_only_the_relay_and_clears_its_tail() {
+        let statuses = [ApplicationStatus::default(), ApplicationStatus::default()];
+        let output = Cell::new(Some(9));
+        let (mut runtime, ids) = compose(&statuses, &output).unwrap();
+        let [relay, sink] = ids;
+        for id in ids {
+            runtime.start(id).unwrap();
+        }
+        for command in [101, 7] {
+            publish(&mut runtime, relay, Topic::Command, command).unwrap();
+        }
+        let failure = dispatch_ready(&mut runtime, ids)
+            .unwrap_err()
+            .downcast::<MessagingOperationError<MessageDispatchError<MissionError>>>()
+            .unwrap();
+        assert_eq!(
+            failure.operation_error(),
+            &MessageDispatchError::Application {
+                application_id: relay,
+                source: MissionError::Relay(RelayError::Input(InputError::InvalidPercent {
+                    value: 101,
+                })),
+            }
+        );
+        assert_eq!(failure.discarded_deliveries(), 1);
+        assert_eq!(runtime.state(relay), Ok(ApplicationState::Failed));
+        assert_eq!(runtime.state(sink), Ok(ApplicationState::Running));
+        assert_eq!(runtime.pending(relay), Ok(0));
+        assert_eq!(runtime.pending(sink), Ok(0));
+        expect_turn(&mut runtime, ids, BurstTurn::DrainRequired);
+        assert_eq!(output.take(), Some(9));
+    }
+
+    #[test]
+    fn four_commands_use_twelve_turns_and_drain_each_value_once() {
+        let mut log = Vec::new();
+        run_burst(&mut log).unwrap();
+        let trace = std::str::from_utf8(&log).unwrap();
+        assert_eq!(
+            trace.lines().collect::<Vec<_>>(),
+            [
+                "turn  1  relay=0  sink=1  forwarded",
+                "turn  2  relay=1  sink=0  staged",
+                "turn  3  relay=1  sink=1  forwarded",
+                "turn  4  relay=2  sink=1  drained 9",
+                "turn  5  relay=2  sink=0  staged",
+                "turn  6  relay=1  sink=1  forwarded",
+                "turn  7  relay=1  sink=1  drained 42",
+                "turn  8  relay=1  sink=0  staged",
+                "turn  9  relay=0  sink=1  forwarded",
+                "turn 10  relay=0  sink=1  drained 7",
+                "turn 11  relay=0  sink=0  staged",
+                "turn 12  relay=0  sink=0  drained 100",
+            ]
+        );
+    }
+
+    #[test]
+    fn burst_returns_the_writer_error_after_a_partial_trace() {
+        let mut bytes = [0; 7];
+        let failure = run_burst(&mut bytes.as_mut_slice()).unwrap_err();
+        let error = failure.downcast::<io::Error>().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::WriteZero);
+        assert_eq!(&bytes, b"turn  1");
+    }
 
     #[test]
     fn distinct_applications_forward_lifecycle_work_and_messages() {

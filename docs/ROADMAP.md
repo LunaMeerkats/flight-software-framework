@@ -1,5 +1,13 @@
 # Roadmap
 
+The 2026-12-19 [composition burst](COMPOSING_APPLICATIONS.md#run-a-burst-without-losing-queued-commands)
+extends RFF-LIB-REQ-002 to revision 2 under
+[ADR-0066](adr/0066-composition-burst.md). The host chooses between
+dispatch and output collection as space permits. The
+[review](verification/COMPOSITION_REVIEW.md#composition-burst--2026-12-19)
+also covers the default run and direct failure cases. No framework scheduling
+policy or delivery guarantee is added.
+
 The 2026-12-18 increment extends the [inbox consumer](INBOX_INSPECTION.md#keep-relay-input-queued-under-backpressure)
 under RFF-LIB-REQ-036 revision 2 / [ADR-0065](adr/0065-relay-backpressure.md).
 The relay keeps its input until the recorder can accept a sample. The host

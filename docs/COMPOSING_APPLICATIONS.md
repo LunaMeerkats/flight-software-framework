@@ -31,6 +31,61 @@ No NASA affiliation, demonstrated TRL, operational suitability, or compatibility
 relay -> sink -> host output: [42, 7]
 ```
 
+## Run a burst without losing queued commands
+
+Use the same two applications with a different host loop.
+
+```text
+cargo run --locked --example composition -- --burst
+```
+
+The host offers 9, 42, 7 and 100, one before each of the first four turns.
+Each row shows how many messages remain in each inbox after one action.
+These three turns show why the host needs to check two different places.
+
+```text
+turn  2  relay=1  sink=0  staged
+turn  3  relay=1  sink=1  forwarded
+turn  4  relay=2  sink=1  drained 9
+```
+
+On turn 2 the sink writes 9 to the host slot, freeing its inbox. On turn 3
+the relay can already forward 42 to that inbox. On turn 4 both inboxes
+are full and 9 still occupies the slot. Dispatching either head now
+would fail its application. The host takes 9. The queued commands 7 and 100
+stay in order behind the accepted 42.
+
+In the example, call `dispatch_ready` with the two IDs returned by
+`compose` in their original order. Both functions belong to the example.
+Handle the result before the next turn.
+
+| Result | What happened | Host action |
+| --- | --- | --- |
+| `Staged` | The sink moved its oldest input into the empty output slot. | Leave it for an explicit drain. |
+| `Forwarded` | The relay sent one command to the empty inbox of the Running sink. | Keep any earlier host output. |
+| `DrainRequired` | The slot is occupied and either the sink inbox is full or both inboxes are empty. Neither queue changed. | Take the output when ready. Rechecking alone makes no progress. |
+| `SinkUnavailable(state)` | The relay keeps its command because the sink is not Running. | Start a Registered sink or restart a Stopped one. A Failed sink needs an explicit decision about the remaining input. |
+| `Idle` | Both queues and the slot are empty. | End the burst or admit more input. |
+
+The host checks the actual slot borrowed by the sink. It gives queued
+sink input priority and checks lifecycle before forwarding. Validation
+still happens in the selected callback. A malformed head can wait behind
+an occupied slot, then fail normally. The original typed dispatch error
+and exact count of additional discarded messages pass through the host.
+
+The fixed run allows twelve turns for four forwards, four sink callbacks
+and four drains. The remaining drains produce 42, 7 and 100 on turns 7,
+10 and 12. The driver checks the drain count, stops both applications
+with empty inboxes and flushes the trace. An unexpected turn or error
+ends this run. A writer can accept a prefix before failing, and the host
+does not restore a value it already took. Unknown or extra arguments
+produce a usage error before startup.
+
+This works for one serial host, one distinct output subscriber, one send
+per valid command and a one-message sink inbox. The observations reserve
+nothing. A later stop can clear accepted input, and a host that never
+drains can stall both applications. See [ADR-0066](adr/0066-composition-burst.md).
+
 ## Keep reusable applications separate from mission policy
 
 `Runtime<A>` stores one concrete `A`. Each application struct implements
@@ -106,6 +161,7 @@ cargo check --manifest-path "$consumer/Cargo.toml" --locked --offline --all-targ
 cargo clippy --manifest-path "$consumer/Cargo.toml" --locked --offline --all-targets -- -D warnings
 cargo test --manifest-path "$consumer/Cargo.toml" --locked --offline
 cargo run --manifest-path "$consumer/Cargo.toml" --locked --offline
+cargo run --manifest-path "$consumer/Cargo.toml" --locked --offline -- --burst
 cargo metadata --manifest-path "$consumer/Cargo.toml" --locked --offline --format-version 1
 Get-FileHash -Algorithm SHA256 "$framework/examples/composition.rs", "$consumer/src/main.rs"
 ```
