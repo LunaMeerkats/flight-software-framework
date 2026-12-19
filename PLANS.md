@@ -36,3 +36,7 @@ Final locked checks passed 471 tests, 18 tool tests and pinned quality.
 Both binaries passed 15 focused tests and matched in 18 invocations.
 The [review](docs/verification/COMPOSITION_REVIEW.md#command-admission--2026-12-20)
 records the command traces, source identity and limits.
+Codex accepted the complete diff. Implementation
+300a3a632d9ec0e1e74bfc8ece18fb7deafbe028 passed both Windows jobs in
+run 50491923463. This completes the admission change. The evidence
+commit receives separate document, diff and hosted checks.

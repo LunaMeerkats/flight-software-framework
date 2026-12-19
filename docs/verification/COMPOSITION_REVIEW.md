@@ -115,6 +115,28 @@ Local logs and temporary review aids are under ignored
 `target/review-2026-12-20`. This is autonomous Codex review of a controlled
 consumer. It provides no evidence of human review or external adoption.
 
+### Admission publication and Windows verification
+
+Codex accepted the complete implementation diff at tree
+`df91bde908b5a508d04e7e7fdc827e5da28b3fd5`. Staged and committed
+`git diff --no-ext-diff --full-index --binary` patches from input matched
+byte for byte with SHA256
+`665715b10b173c74e87b9646a2d6d2b6e81a150c6f24caefabb143083a989f77`.
+All Rust source hashes matched and
+`git show --format= --check --diff-merges=first-parent HEAD` passed.
+The ordinary push advanced origin/main to
+`300a3a632d9ec0e1e74bfc8ece18fb7deafbe028`.
+
+[Run 50491923463](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50491923463)
+passed both Windows jobs at that logged checkout. Both matched all 471
+local test names and passed warnings-denied rustdoc. Job 155796206729
+passed 11 steps with Rust/Cargo 1.98.0. Job 155796206880 passed 20 steps
+with stable Rust/Cargo 1.100.1, rustfmt 1.11.0 and Clippy 0.1.100. Stable
+also passed 14 adapter tests and five sample tests and reproduced all
+222 sample lines from the input run. Runner 2.338.2 and image
+20261213.340.1 matched input. Python and independent consumer checks ran
+locally. The nightly report records the separate evidence commit's CI.
+
 ## Composition burst — 2026-12-19
 
 Codex reviewed RFF-LIB-REQ-002 revision 2 under

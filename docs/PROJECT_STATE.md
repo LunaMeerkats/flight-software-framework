@@ -16,6 +16,10 @@ including all 466. Formatting, all-target checking, Clippy, warnings-denied
 rustdoc, 18 Python tests and pinned quality pass with Rust/Cargo 1.98.0
 and Python 3.14.5. The [review](verification/COMPOSITION_REVIEW.md#command-admission--2026-12-20)
 records 15 matching independent tests and 18 paired executable cases.
+Implementation 300a3a632d9ec0e1e74bfc8ece18fb7deafbe028 passed both
+jobs in [Windows run 50491923463](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50491923463).
+Each matched all 471 local tests. Stable reproduced all 222 host sample
+lines. Python checks remain local.
 
 ## Current architecture
 
@@ -27,8 +31,8 @@ drains one output. Both strict application callbacks remain unchanged.
 
 ## Work in progress
 
-Local implementation and consumer verification are complete. Check both
-Windows jobs after publishing the reviewed source.
+Command admission is complete. The nightly report records the separate
+Windows results for the evidence commit.
 
 ## Highest risks and uncertainties
 
