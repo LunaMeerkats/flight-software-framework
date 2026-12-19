@@ -1,5 +1,26 @@
 # Research sources and provenance
 
+## SRC-RFF-COMPOSITION-ADMISSION
+
+- Rust Flight Framework at `98001adfe6929fb1fa915a738d83698706c71ff8`,
+  inspected 2026-12-20. The [composition](../../examples/composition.rs)
+  publishes before dispatch. The [messaging owner](../../src/messaging_runtime.rs)
+  exposes pending count and logical capacity separately. The
+  [bus](../../src/messaging.rs) keeps older entries on rejection.
+  [ADR-0067](../adr/0067-composition-admission.md) checks both counts
+  before requesting a value. The [command session](../../examples/command_session.rs)
+  needs a saved request for separate read and admission turns. Keep that
+  design local to its framed input.
+- The Rust Project, standard library 1.100.1, accessed 2026-12-20.
+  [ArgsOs](https://doc.rust-lang.org/std/env/struct.ArgsOs.html) supports
+  [exact remaining length](https://doc.rust-lang.org/std/iter/trait.ExactSizeIterator.html).
+  Use [checked multiplication](https://doc.rust-lang.org/std/primitive.usize.html#method.checked_mul)
+  for the finite turn budget. Use [lazy mapping](https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.map)
+  to defer parsing and [OsStr::to_str](https://doc.rust-lang.org/std/ffi/struct.OsStr.html#method.to_str)
+  to reject invalid text without lossy conversion. These contracts govern
+  iterator consumption. They do not establish lazy process argument storage.
+  No upstream source code was copied.
+
 ## SRC-RFF-COMPOSITION-BURST
 
 - Rust Flight Framework, [two-application example](../../examples/composition.rs),

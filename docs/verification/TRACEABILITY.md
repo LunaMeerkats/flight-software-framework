@@ -1,5 +1,21 @@
 # Verification traceability
 
+## Stage 5 composition admission — 2026-12-20
+
+RFF-LIB-REQ-002 revision 3 / [ADR-0067](../adr/0067-composition-admission.md).
+The [driver](../../examples/composition.rs) retains the
+[previous histories](#stage-5-composition-burst--2026-12-19).
+The [review](COMPOSITION_REVIEW.md#command-admission--2026-12-20)
+compares both binaries across all three modes and rejected inputs.
+
+| Contract | Additional evidence |
+| --- | --- |
+| No advance while full | `full_relay_pauses_the_iterator_until_after_forwarding` compares pull counts at every turn, including two pauses, and observes one flush. |
+| FIFO and budget | `finite_sequences_drain_in_order_across_repeated_pauses` checks 1 through 64 commands with duplicates, exact output order and three turns per value. |
+| Late rejection | `malformed_fifth_command_stops_before_the_next_argument` checks six prior turns, command position, error kind and one unconsumed argument. |
+| Input format | `percentage_arguments_accept_only_bounded_decimal_input` checks both endpoints, padding, signs, whitespace, length, character set and range. |
+| Arithmetic | `overflowing_turn_budget_never_pulls_a_command` checks rejection with no trace or iterator advancement. |
+
 ## Stage 5 composition burst — 2026-12-19
 
 RFF-LIB-REQ-002 revision 2 / [ADR-0066](../adr/0066-composition-burst.md).

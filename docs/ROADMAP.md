@@ -1,5 +1,12 @@
 # Roadmap
 
+The 2026-12-20 [composition example](COMPOSING_APPLICATIONS.md#try-your-own-commands)
+accepts caller-supplied percentages under RFF-LIB-REQ-002 revision 3 and
+[ADR-0067](adr/0067-composition-admission.md). When the relay fills,
+the host waits before parsing the next value and continues draining work.
+The [review](verification/COMPOSITION_REVIEW.md#command-admission--2026-12-20)
+covers repeated pauses and the effects of a late input error.
+
 The 2026-12-19 [composition burst](COMPOSING_APPLICATIONS.md#run-a-burst-without-losing-queued-commands)
 extends RFF-LIB-REQ-002 to revision 2 under
 [ADR-0066](adr/0066-composition-burst.md). The host chooses between

@@ -78,13 +78,54 @@ and four drains. The remaining drains produce 42, 7 and 100 on turns 7,
 10 and 12. The driver checks the drain count, stops both applications
 with empty inboxes and flushes the trace. An unexpected turn or error
 ends this run. A writer can accept a prefix before failing, and the host
-does not restore a value it already took. Unknown or extra arguments
-produce a usage error before startup.
+does not restore a value it already took. Unknown modes and extra arguments
+after `--burst` produce a usage error before startup.
 
 This works for one serial host, one distinct output subscriber, one send
 per valid command and a one-message sink inbox. The observations reserve
 nothing. A later stop can clear accepted input, and a host that never
 drains can stall both applications. See [ADR-0066](adr/0066-composition-burst.md).
+
+## Try your own commands
+
+Supply one or more percentages from 0 through 100. Use one to three ASCII
+digits per value. Leading zeros are fine.
+
+```text
+cargo run --locked --example composition -- --commands 9 42 7 100 53 0
+```
+
+Watch the relay count at the end of each turn.
+
+```text
+turn  4  relay=2  sink=1  drained 9
+turn  5  relay=2  sink=0  staged
+turn  6  relay=1  sink=1  forwarded
+turn  7  relay=2  sink=1  drained 42
+```
+
+Taking 9 frees the output slot. Staging 42 frees the sink inbox.
+Forwarding 7 finally frees a relay slot. Only then, at the start of
+turn 7, does the host take 53 from the iterator. The last argument, 0,
+waits until turn 10. All six values drain in input order over 18 turns.
+
+The same `run_commands` loop drives both modes. It reads the relay's
+fixed `inbox_capacity` once and checks `pending` before pulling a value.
+When full, skip intake and still run `dispatch_ready`. Skipping the whole
+turn would leave the relay full. Check the publication report even after
+observing space. This works because this host alone controls the runtime.
+The argument iterator supplies the count for the checked three-turn budget
+per command. The host keeps no extra parsed list or retry slot. The process
+may already hold all arguments in memory.
+
+**A bad value ends the run when the host reaches it.** Replace 53 with 101
+and the trace ends after turn 6 with an error naming command 5. The host
+has already drained 9. It abandons 42 in the slot, 7 in the sink inbox
+and 100 in the relay, without publishing 101 or parsing 0. There is no
+batch rollback or automatic retry. If your source must advance before
+space is available, see the [command session](COMMAND_SESSION.md) for
+an example that retains a pending command. [ADR-0067](adr/0067-composition-admission.md)
+explains the choice for this loop.
 
 ## Keep reusable applications separate from mission policy
 
@@ -162,6 +203,7 @@ cargo clippy --manifest-path "$consumer/Cargo.toml" --locked --offline --all-tar
 cargo test --manifest-path "$consumer/Cargo.toml" --locked --offline
 cargo run --manifest-path "$consumer/Cargo.toml" --locked --offline
 cargo run --manifest-path "$consumer/Cargo.toml" --locked --offline -- --burst
+cargo run --manifest-path "$consumer/Cargo.toml" --locked --offline -- --commands 9 42 7 100 53 0
 cargo metadata --manifest-path "$consumer/Cargo.toml" --locked --offline --format-version 1
 Get-FileHash -Algorithm SHA256 "$framework/examples/composition.rs", "$consumer/src/main.rs"
 ```

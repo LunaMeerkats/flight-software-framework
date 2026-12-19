@@ -243,6 +243,23 @@ Run the same source in the workspace and an independent binary. Verify the
 default and burst transcripts and reject unsupported arguments. This policy
 assumes one fixed subscriber and adds no retry storage or automatic recovery.
 
+Revision 3 (2026-12-20) adds a finite sequence of caller-supplied percentages
+to the same serial host. Keep both existing transcripts and all ten tests.
+With `--commands`, require at least one argument. Accept one to three ASCII
+digits per command, including leading zeros, in the range 0 through 100.
+Before each action, take and validate at most one argument, only when
+the relay has space. A full relay shall leave the iterator untouched
+while the host continues to dispatch or drain under revision 2.
+
+Acceptance requires observing the fifth command wait through two full
+turns, repeated stalls and ordered output including duplicate values.
+Use a checked budget of three actions per command. End a successful run
+with all outputs collected, zero stop discards and an explicit flush.
+Reject malformed input before publishing that command. Report its position,
+stop pulling input and preserve prior observable effects. Errors may
+abandon queued work. Verify both binaries and keep the callback failure
+contracts, queue limits and absence of a separate retry slot.
+
 ### RFF-LIB-REQ-003 — Ordinary-work output with explicit host transfer
 
 Revision 1 (2026-10-22). A public-only consumer shall produce an output value

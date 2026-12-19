@@ -6,7 +6,7 @@
 
 - [Plan resources and setup recovery](RESOURCE_BOUNDS.md) across queues, reports, configuration, schedules and host-owned slots.
 - [Choose command outcomes and error policy](COMMAND_OUTCOMES.md) before treating a negative response as terminal callback failure.
-- [Compose independent applications](COMPOSING_APPLICATIONS.md) and [handle a burst](COMPOSING_APPLICATIONS.md#run-a-burst-without-losing-queued-commands) when both inboxes fill.
+- [Compose independent applications](COMPOSING_APPLICATIONS.md), [handle a burst](COMPOSING_APPLICATIONS.md#run-a-burst-without-losing-queued-commands) and [try your own commands](COMPOSING_APPLICATIONS.md#try-your-own-commands) as the inboxes fill.
 - [Handle partial startup](STARTUP_CLEANUP.md) and retain every reverse cleanup result.
 - [Load bounded configuration input](CONFIGURATION_INPUT.md), validate before activation and observe later work.
 - [Apply configuration during message handling](MESSAGE_CONFIGURATION.md) using the policy active at dispatch.

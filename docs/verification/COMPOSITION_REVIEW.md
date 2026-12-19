@@ -3,6 +3,118 @@
 Date: **2026-10-21**
 Status: **Complete: consumer/review and exact published checkpoint CI passed**
 
+## Command admission — 2026-12-20
+
+Codex reviewed RFF-LIB-REQ-002 revision 3 under
+[ADR-0067](../adr/0067-composition-admission.md). Clean main
+`98001adfe6929fb1fa915a738d83698706c71ff8` matched live origin/main.
+[Run 50302671320](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50302671320)
+passed both Windows jobs with all 466 local input test names. A temporary
+copy of the example with just 53 appended to the burst exited 1 with
+`InboxFull` after four rows. The plan, requirement and decision preceded
+the tracked Rust changes.
+
+### Intake behavior
+
+Only `main` and `run_burst` changed among existing Rust functions.
+Both sequence modes use `run_commands`. A full relay still permits
+downstream work. Each successful action completes one of three steps
+per command. With both applications Running and one fixed subscriber,
+a full relay implies outstanding work. With an empty pipeline and
+input remaining, the host can admit one command before dispatch.
+The driver checks the drain total and both stop discard counts.
+
+One of the [five additional tests](TRACEABILITY.md#stage-5-composition-admission--2026-12-20)
+observes the pull count whenever a trace row ends. In the six-command
+case the iterator advances on turns 1, 2, 3, 4, 7 and 10. The trace writer
+observes one flush. The 64 lengths use prefixes of a repeating sequence,
+including equal neighbours and both endpoints. The overflow case uses
+a synthetic iterator length with an immediate error if polled.
+
+An invalid fifth value returns `InvalidInput` before publication, after
+six rows and one drain. The sixth argument remains unconsumed. Three
+older commands are abandoned. A caller needing whole-batch validation
+or recovery must choose another policy. The CLI may already own the
+arguments. No bound on process memory, blocking time or durable output
+follows. The original short-writer test still passes.
+
+### Local verification
+
+Rust/Cargo 1.98.0, rustfmt 1.9.0-stable, Clippy 0.1.98 and Python 3.14.5.
+Set `CARGO_INCREMENTAL=0` and `RUSTDOCFLAGS=-D warnings`. The input and
+final baselines used the same input HEAD for history.
+
+```text
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets --all-features
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
+cargo doc --locked --workspace --all-features --no-deps
+git diff --check
+git diff --cached --check
+python -m unittest discover -s tools/tests -v
+python tools/code_quality.py --source-ref HEAD --history-ref HEAD --output target/review-2026-12-20/quality-input --check
+python tools/code_quality.py --history-ref HEAD --output target/review-2026-12-20/quality-final --check
+cargo test --locked --example composition
+cargo clippy --locked --example composition -- -D warnings
+cargo run --locked --example composition
+cargo run --locked --example composition -- --burst
+cargo run --locked --example composition -- --commands 9 42 7 100 53 0
+```
+
+All passed. The final 471 workspace passes retain all 466 input tests,
+including 12 doctests. Both Python runs passed 18 tests. Git emitted
+working-copy line-ending notices on Windows.
+
+### Independent consumer and command lines
+
+The [independent commands](../COMPOSING_APPLICATIONS.md#verify-the-independent-package)
+ran with `cargo +1.98.0` and `$env:TEMP/rff-composition-intake-xj71acbc/consumer`.
+The verification script copied the source byte for byte. Locked offline
+all-target check, Clippy, 15 matching tests, three runs and metadata
+passed. The edition-2024 binary was the only workspace member. Its sole
+dependency was this checkout. Metadata and the lockfile showed two
+packages and no framework dependencies.
+
+Both copies matched at 35,724 bytes and 995 lines. Git blob
+`b0e118518e2f9144b941e2e636fe45492199c8fa`, SHA256
+`e88d0d5caeebf3205b1e1a7f5723e2bf9447691a0339bc23f5e73682dcf62c23`.
+Direct execution matched stdout, stderr and status across 18 cases.
+
+| Cases | Result in each binary |
+| --- | --- |
+| Default and fixed burst | Exit 0, original 193 and 578 bytes unchanged. |
+| One padded value, five and six values, duplicates, all percentages 0 through 100 | Exit 0, three rows per value, exact drain order and empty final queues. Six values produced 789 bytes. |
+| Unknown mode, extra burst argument, missing percentages | Exit 1 with usage and empty stdout. |
+| Empty, space-prefixed, negative, plus-prefixed, 101, four digits, flag as first percentage | Exit 1 naming command 1, only the two scope lines on stdout. |
+| 101 in position five | Exit 1 naming command 5, exact six-row prefix after scope. |
+
+### Source review
+
+The 90-day history and four tool hashes match. The other 74 Rust files
+match after LF normalization, with unchanged hotspot and 2,029 function
+and closure rows apart from byte hashes. The final report covers 75 files,
+1,804 named functions and 291 closures. Maximum Lizard cognitive estimate
+15, no gate violations or expression candidates. The example's maximum
+moved from 10 to 11 and its attention score from 20 to 22.
+
+Codex reviewed the CCN estimates for `main` (15) and `run_commands` (28).
+They include linear error propagation. The latter's 397 tokens and 46
+Lizard code lines keep admission, action, drain count and shutdown in
+one sequence with control nesting at most two. Extracting the trace
+match would separate the counted drain from the slot transfer. Clippy's
+60-line check passed. No new waivers, dependencies or workflow changes.
+
+All 40,821 Rust lines including 2,033 comment-only lines met the width
+policy. Three previous expectations remain. Across 190 Markdown files,
+1,399 relative paths, 161 fragments and 423 exact test references resolved.
+All 11 changed documents passed rendered text, heading, link, code block,
+table and nesting inspection. This check covers content and structure only.
+
+Local logs and temporary review aids are under ignored
+`target/review-2026-12-20`. This is autonomous Codex review of a controlled
+consumer. It provides no evidence of human review or external adoption.
+
 ## Composition burst — 2026-12-19
 
 Codex reviewed RFF-LIB-REQ-002 revision 2 under

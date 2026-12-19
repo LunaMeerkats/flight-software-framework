@@ -111,6 +111,8 @@ translate NASA C source.
   mapping. Its test-enabled target and independent-package verification retain
   the same ownership and evidence boundary as the quickstart. The optional
   `--burst` host chooses one callback or an explicit output drain per turn.
+  The same loop accepts `--commands` percentages and waits for relay space
+  before advancing the argument iterator.
 - `examples/work_output.rs`: a public-only configured ordinary-work producer
   with a capacity-one pending slot and explicit host transfer to one subscriber.
   Its test-enabled target and independent-package recipe verify this mission
@@ -337,9 +339,12 @@ When changing the composition example or its guidance, likewise run
 commands in [the composition guide](docs/COMPOSING_APPLICATIONS.md). Check, lint,
 test and run that package, inspect metadata and compare source hashes. Record
 its path and exact results in the focused composition verification record.
-Also run `cargo run --locked --example composition -- --burst`. Compare both
-transcripts and reject unknown and extra arguments in both binaries. Preserve
-the direct saturation failures and the fixed single output subscriber.
+Also run `cargo run --locked --example composition -- --burst` and
+`cargo run --locked --example composition -- --commands 9 42 7 100 53 0`.
+Compare all three transcripts in both binaries. Check unknown modes, extra
+burst arguments, missing values and a malformed fifth percentage. Preserve
+the pauses before iterator advancement, direct saturation failures and
+the fixed single output subscriber.
 
 When changing the ordinary-work output example or its guidance, run
 `cargo test --locked --example work_output` and

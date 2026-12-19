@@ -3,12 +3,14 @@
 //! A mission enum stores both concrete application types inline. The host
 //! selects every callback and drains one bounded output slot outside callbacks.
 //! Run with `--burst` to see the host choose one action at a time under load.
+//! Use `--commands 9 42 7 100 53` to see intake pause until the relay has room.
 
 #![forbid(unsafe_code)]
 
 use std::cell::Cell;
 use std::convert::Infallible;
 use std::error::Error;
+use std::ffi::OsStr;
 use std::fmt;
 use std::io::{self, Write};
 
@@ -303,17 +305,24 @@ impl Error for MissionError {
 fn main() -> Result<(), Box<dyn Error>> {
     let mut arguments = std::env::args_os().skip(1);
     let mut output = io::stdout().lock();
-    match (arguments.next(), arguments.next()) {
-        (None, None) => {
+    match arguments.next() {
+        None => {
             let values = run()?;
             write_scope(&mut output)?;
             writeln!(output, "relay -> sink -> host output: {values:?}")?;
         }
-        (Some(flag), None) if flag == "--burst" => {
+        Some(flag) if flag == "--burst" && arguments.len() == 0 => {
             write_scope(&mut output)?;
             run_burst(&mut output)?;
         }
-        _ => return Err("usage: composition [--burst]".into()),
+        Some(flag) if flag == "--commands" && arguments.len() > 0 => {
+            let commands = arguments
+                .enumerate()
+                .map(|(index, argument)| parse_percentage(index + 1, &argument));
+            write_scope(&mut output)?;
+            run_commands(commands, &mut output)?;
+        }
+        _ => return Err("usage: composition [--burst | --commands PERCENT ...]".into()),
     }
     Ok(())
 }
@@ -361,25 +370,49 @@ fn run() -> Result<[u8; 2], Box<dyn Error>> {
 }
 
 fn run_burst(log: &mut impl Write) -> Result<(), Box<dyn Error>> {
+    run_commands([9, 42, 7, 100].into_iter().map(Ok), log)
+}
+
+fn parse_percentage(position: usize, argument: &OsStr) -> io::Result<u8> {
+    argument
+        .to_str()
+        .filter(|text| (1..=3).contains(&text.len()) && text.bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|text| text.parse::<u8>().ok())
+        .filter(|&value| value <= 100)
+        .ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("command {position} must be 0 to 100 in 1 to 3 ASCII digits"),
+            )
+        })
+}
+
+fn run_commands(
+    mut commands: impl ExactSizeIterator<Item = io::Result<u8>>,
+    log: &mut impl Write,
+) -> Result<(), Box<dyn Error>> {
+    // Each command needs a forward, a sink callback and a host drain.
+    let count = commands.len();
+    let turns = count.checked_mul(3).ok_or("command turn count overflow")?;
     let statuses = [ApplicationStatus::default(), ApplicationStatus::default()];
     let output = Cell::new(None);
     let (mut runtime, ids) = compose(&statuses, &output)?;
+    let [relay_id, sink_id] = ids;
+    let relay_capacity = runtime.inbox_capacity(relay_id)?;
     for id in ids {
         runtime.start(id)?;
     }
 
-    // Offer one command before each of the first four turns. Every command
-    // needs one relay callback, one sink callback and one host drain.
-    let commands = [9, 42, 7, 100];
     let mut drained = 0;
-    for index in 0..3 * commands.len() {
-        if let Some(&value) = commands.get(index) {
-            publish(&mut runtime, ids[0], Topic::Command, value)?;
+    for turn in 1..=turns {
+        // A drain frees the host slot. Only forwarding frees a relay slot.
+        if commands.len() > 0 && runtime.pending(relay_id)? < relay_capacity {
+            let command = commands.next().ok_or("missing command")?;
+            publish(&mut runtime, relay_id, Topic::Command, command?)?;
         }
         let action = dispatch_ready(&mut runtime, ids)?;
-        let relay = runtime.pending(ids[0])?;
-        let sink = runtime.pending(ids[1])?;
-        let turn = index + 1;
+        let relay = runtime.pending(relay_id)?;
+        let sink = runtime.pending(sink_id)?;
         let status = format_args!("turn {turn:2}  relay={relay}  sink={sink}");
         match action {
             BurstTurn::Forwarded => writeln!(log, "{status}  forwarded")?,
@@ -392,7 +425,7 @@ fn run_burst(log: &mut impl Write) -> Result<(), Box<dyn Error>> {
             unexpected => return Err(format!("unexpected burst turn {unexpected:?}").into()),
         }
     }
-    if drained != commands.len() {
+    if drained != count {
         return Err("incomplete burst".into());
     }
     for id in ids {
@@ -505,8 +538,112 @@ mod tests {
 
     use super::*;
 
+    struct IntakeTrace<'a> {
+        pulled: &'a Cell<usize>,
+        counts: Vec<usize>,
+        flushes: usize,
+    }
+
+    impl Write for IntakeTrace<'_> {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            // One completed row per turn, independent of write boundaries.
+            for &byte in bytes {
+                if byte == b'\n' {
+                    self.counts.push(self.pulled.get());
+                }
+            }
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            self.flushes += 1;
+            Ok(())
+        }
+    }
+
     fn expect_turn(runtime: &mut MissionRuntime<'_>, ids: [ApplicationId; 2], expected: BurstTurn) {
         assert_eq!(dispatch_ready(runtime, ids).unwrap(), expected);
+    }
+
+    #[test]
+    fn full_relay_pauses_the_iterator_until_after_forwarding() {
+        let pulled = Cell::new(0);
+        let commands = [9, 42, 7, 100, 53, 0].into_iter().map(|value| {
+            pulled.set(pulled.get() + 1);
+            Ok(value)
+        });
+        let mut trace = IntakeTrace {
+            pulled: &pulled,
+            counts: Vec::new(),
+            flushes: 0,
+        };
+        run_commands(commands, &mut trace).unwrap();
+        assert_eq!(
+            trace.counts,
+            [1, 2, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6]
+        );
+        assert_eq!(trace.flushes, 1);
+    }
+
+    #[test]
+    fn finite_sequences_drain_in_order_across_repeated_pauses() {
+        let values = [0, 100, 42, 42, 7, 1];
+        for count in 1..=64 {
+            let input: Vec<_> = values.into_iter().cycle().take(count).collect();
+            let mut log = Vec::new();
+            run_commands(input.iter().copied().map(Ok), &mut log).unwrap();
+            let trace = std::str::from_utf8(&log).unwrap();
+            let outputs: Vec<u8> = trace
+                .lines()
+                .filter_map(|row| row.split_once("drained "))
+                .map(|(_, value)| value.parse().unwrap())
+                .collect();
+            assert_eq!(outputs, input);
+            assert_eq!(trace.lines().count(), 3 * count);
+        }
+    }
+
+    #[test]
+    fn malformed_fifth_command_stops_before_the_next_argument() {
+        let mut commands = ["9", "42", "7", "100", "101", "53"]
+            .into_iter()
+            .enumerate()
+            .map(|(index, text)| parse_percentage(index + 1, OsStr::new(text)));
+        let mut log = Vec::new();
+        let error = run_commands(&mut commands, &mut log)
+            .unwrap_err()
+            .downcast::<io::Error>()
+            .unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert!(error.to_string().contains("command 5"));
+        assert_eq!(commands.len(), 1);
+        let trace = std::str::from_utf8(&log).unwrap();
+        assert_eq!(trace.lines().count(), 6);
+        assert!(trace.contains("drained 9\n"));
+        assert!(trace.ends_with("turn  6  relay=1  sink=1  forwarded\n"));
+    }
+
+    #[test]
+    fn percentage_arguments_accept_only_bounded_decimal_input() {
+        for (text, expected) in [("0", 0), ("007", 7), ("42", 42), ("100", 100)] {
+            assert_eq!(parse_percentage(1, OsStr::new(text)).unwrap(), expected);
+        }
+        for text in [
+            "", "0000", "-1", "+1", " 1", "1 ", "１", "1.0", "101", "256",
+        ] {
+            let error = parse_percentage(1, OsStr::new(text)).unwrap_err();
+            assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        }
+    }
+
+    #[test]
+    fn overflowing_turn_budget_never_pulls_a_command() {
+        let mut commands = (0..usize::MAX).map(|_| Err(io::Error::other("unexpected input pull")));
+        let mut log = Vec::new();
+        let error = run_commands(&mut commands, &mut log).unwrap_err();
+        assert_eq!(error.to_string(), "command turn count overflow");
+        assert_eq!(commands.len(), usize::MAX);
+        assert!(log.is_empty());
     }
 
     #[test]
