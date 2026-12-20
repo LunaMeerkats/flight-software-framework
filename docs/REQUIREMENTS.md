@@ -1338,6 +1338,26 @@ with selected cleanup, terminal failure and explicit abandonment. Contrast
 direct dispatch without the host check. Verify the extended public consumer
 independently under the same source and borrowing checks as revision 1.
 
+### RFF-LIB-REQ-037 — Inspect inbox fullness
+
+Revision 1 (2026-12-20). A host shall be able to ask MessageBus or
+MessagingRuntime whether one inbox has reached its configured delivery
+limit in one checked lookup. Return Ok(true) exactly when all logical
+slots are occupied, Ok(false) otherwise, and InboxAccessError with the
+supplied ID for an unknown position. Use the same limit as enqueue.
+
+Inspection shall leave every queue and lifecycle state unchanged, allocate
+nothing, copy no messages and invoke neither topic comparisons nor callbacks.
+It shall reserve no slot and make no claim about subscription, lifecycle
+availability or acceptance of a later publication.
+
+Check both owners against their existing independent occupancy histories.
+Exercise unknown IDs, stale observations, rejection, refill, callback
+publication, stop, restart and terminal failure. Use the query in the
+composition driver and recorder relay. Preserve their distinct waits,
+failure handling, transcripts and all existing tests. Verify both consumers
+in independent packages with identical source.
+
 ## Source-quality tooling requirements
 
 ### RFF-QUALITY-REQ-001 — Reproducible Rust quality review

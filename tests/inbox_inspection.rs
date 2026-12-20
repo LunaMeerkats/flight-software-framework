@@ -105,9 +105,8 @@ fn recorder_wait(
 
     // The relay forwards once to a distinct, fixed subscriber. Dequeuing
     // the relay input cannot free a slot in that subscriber's inbox.
-    let pending = runtime.pending(recorder).map_err(TurnError::Inbox)?;
-    let capacity = runtime.inbox_capacity(recorder).map_err(TurnError::Inbox)?;
-    Ok((pending >= capacity).then_some(RecorderWait::InboxSpace))
+    let full = runtime.is_inbox_full(recorder).map_err(TurnError::Inbox)?;
+    Ok(full.then_some(RecorderWait::InboxSpace))
 }
 
 impl MessagingApplication<(), 2> for Node {
@@ -244,7 +243,14 @@ fn standalone_front_preserves_full_fifo_across_dequeue_and_refill() {
     let third = Message::try_new(4, &[33]).unwrap();
 
     assert_eq!(bus.inbox_front(id), Ok(None));
+    assert_eq!(
+        bus.is_inbox_full(unknown),
+        Err(InboxAccessError::UnknownApplication {
+            application_id: unknown
+        })
+    );
     assert_eq!(bus.publish_to(id, &first), Ok(DeliveryStatus::Delivered));
+    assert_eq!(bus.is_inbox_full(id), Ok(false));
     assert_eq!(bus.publish_to(id, &second), Ok(DeliveryStatus::Delivered));
     assert_eq!(
         bus.inbox_front(unknown),
@@ -255,10 +261,13 @@ fn standalone_front_preserves_full_fifo_across_dequeue_and_refill() {
     let head: &Message<u8, 2> = bus.inbox_front(id).unwrap().unwrap();
     assert_eq!(head, &first);
     assert_eq!(bus.inbox_front(id), Ok(Some(head)));
+    assert_eq!(bus.is_inbox_full(id), Ok(true));
     assert_eq!(bus.pending(id), Ok(2));
     assert_eq!(bus.publish_to(id, &third), Ok(DeliveryStatus::InboxFull));
     assert_eq!(bus.dequeue(id), Ok(Some(first)));
+    assert_eq!(bus.is_inbox_full(id), Ok(false));
     assert_eq!(bus.publish_to(id, &third), Ok(DeliveryStatus::Delivered));
+    assert_eq!(bus.is_inbox_full(id), Ok(true));
     assert_eq!(bus.inbox_front(id), Ok(Some(&second)));
     assert_eq!(bus.dequeue(id), Ok(Some(second)));
     assert_eq!(bus.inbox_front(id), Ok(Some(&third)));
@@ -284,6 +293,7 @@ fn routing_compares_topics_but_inspection_borrows_without_comparison() {
     );
     assert!(comparisons.replace(0) > 0);
     let head = runtime.inbox_front(id).unwrap().unwrap();
+    assert_eq!(runtime.is_inbox_full(id), Ok(true));
     assert!(head.payload().is_empty());
     assert!(std::ptr::eq(head.topic().0, &comparisons));
     assert_eq!(comparisons.get(), 0);
@@ -364,6 +374,71 @@ fn relay_callback_can_append_behind_a_deferred_voltage_head() {
 }
 
 #[test]
+fn a_relay_can_fill_the_last_slot_after_the_host_observes_space() {
+    let (mut runtime, recorder, relay) = network();
+    runtime.start(recorder).unwrap();
+    runtime.start(relay).unwrap();
+    enqueue(&mut runtime, recorder, &[0, 20]);
+    enqueue(&mut runtime, relay, &[1, 12]);
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(false));
+    assert_eq!(runtime.is_inbox_full(relay), Ok(true));
+
+    dispatch(&mut runtime, relay);
+    assert_eq!(runtime.is_inbox_full(relay), Ok(false));
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(true));
+    let late = Frame::try_new((), &[0, 21]).unwrap();
+    assert_eq!(
+        runtime.publish_to(recorder, &late),
+        Ok(DeliveryStatus::InboxFull)
+    );
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(true));
+    dispatch(&mut runtime, recorder);
+    assert_eq!(outputs(&runtime, recorder).temperature.take(), Some(20));
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(false));
+    dispatch(&mut runtime, recorder);
+    assert_eq!(outputs(&runtime, recorder).voltage.take(), Some(12));
+    assert_eq!(runtime.pending(recorder), Ok(0));
+}
+
+#[test]
+fn nonrunning_inboxes_have_space_but_reject_delivery() {
+    let (mut runtime, recorder, relay) = network();
+    let sample = Frame::try_new((), &[0, 20]).unwrap();
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(false));
+    assert_eq!(
+        runtime.publish_to(recorder, &sample),
+        Ok(DeliveryStatus::Unavailable)
+    );
+    runtime.start(recorder).unwrap();
+    runtime.start(relay).unwrap();
+    enqueue(&mut runtime, relay, &[1, 12]);
+    enqueue(&mut runtime, recorder, &[0, 20]);
+    enqueue(&mut runtime, recorder, &[0, 21]);
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(true));
+    assert_eq!(runtime.stop(recorder).unwrap().discarded_deliveries(), 2);
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(false));
+    assert_eq!(
+        runtime.publish_to(recorder, &sample),
+        Ok(DeliveryStatus::Unavailable)
+    );
+
+    runtime.restart(recorder).unwrap();
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(false));
+    enqueue(&mut runtime, recorder, &[2, 99]);
+    enqueue(&mut runtime, recorder, &[0, 22]);
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(true));
+    let error = runtime.dispatch_one(recorder).unwrap_err();
+    assert_eq!(error.discarded_deliveries(), 1);
+    assert_eq!(runtime.state(recorder), Ok(ApplicationState::Failed));
+    assert_eq!(runtime.is_inbox_full(recorder), Ok(false));
+    assert_eq!(
+        runtime.publish_to(recorder, &sample),
+        Ok(DeliveryStatus::Unavailable)
+    );
+    assert_eq!(runtime.is_inbox_full(relay), Ok(true));
+}
+
+#[test]
 fn runtime_inspection_distinguishes_unknown_from_empty_and_reserves_nothing() {
     let (mut runtime, recorder, relay) = network();
     let mut ids = LifecycleRegistry::new(3).unwrap();
@@ -377,6 +452,12 @@ fn runtime_inspection_distinguishes_unknown_from_empty_and_reserves_nothing() {
     enqueue(&mut runtime, recorder, &[0, 17]);
     enqueue(&mut runtime, recorder, &[1, 9]);
     enqueue(&mut runtime, relay, &[0, 18]);
+    assert_eq!(
+        runtime.is_inbox_full(unknown),
+        Err(InboxAccessError::UnknownApplication {
+            application_id: unknown
+        })
+    );
     assert_eq!(
         runtime.inbox_front(unknown),
         Err(InboxAccessError::UnknownApplication {

@@ -3,6 +3,25 @@
 Date: **2026-10-21**
 Status: **Complete: consumer/review and exact published checkpoint CI passed**
 
+## Shared inbox limit — 2026-12-21
+
+RFF-LIB-REQ-037 replaces the saved relay capacity and the pre-intake
+count comparison with `!runtime.is_inbox_full(relay_id)?`. This is the
+only change to the example. All 15 tests passed in both packages.
+The [independent commands](../COMPOSING_APPLICATIONS.md#verify-the-independent-package)
+ran with `cargo +1.98.0` and `$env:TEMP/rff-composition-full-xf9fddrt/consumer`.
+The binary was the sole edition-2024 workspace member. Its only dependency
+was this checkout. The two-package graph had no further dependencies.
+
+Both source copies matched at 35,654 bytes, 994 lines, Git blob
+`96a6e57b8263dde10e3f6038e1bcdd42026e4add`, SHA256
+`760f90304a4dfa4f2d8067801ccde9faae59575ef3ce21c1e341524b4384437f`.
+The default, burst and six-command stdout matched the input revision
+exactly at 193, 578 and 789 bytes. The same 18 cases in the table below
+matched across the new binaries, including exit status and stderr.
+The [joint review](INBOX_INSPECTION_REVIEW.md#inbox-fullness--2026-12-21)
+records the revision, checks, command paths and scope.
+
 ## Command admission — 2026-12-20
 
 Codex reviewed RFF-LIB-REQ-002 revision 3 under

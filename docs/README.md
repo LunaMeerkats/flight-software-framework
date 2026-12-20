@@ -19,7 +19,7 @@
 ## Schedule and observe work
 
 - [Inspect application-owned state](APPLICATION_INSPECTION.md) between callbacks, including retained failure diagnostics.
-- [Inspect the oldest queued message](INBOX_INSPECTION.md) to check output slots or [defer a relay](INBOX_INSPECTION.md#keep-relay-input-queued-under-backpressure) before dispatch.
+- [Inspect the oldest message](INBOX_INSPECTION.md), [check for a full inbox](INBOX_INSPECTION.md#check-for-a-full-inbox) or [defer a relay](INBOX_INSPECTION.md#keep-relay-input-queued-under-backpressure) before dispatch.
 - [Inspect active configuration](HOST_CONFIGURATION.md) from the host without invoking a callback.
 - [Take ownership of application output](OWNED_OUTPUT.md) through a shared application method and retain rejected sink offers.
 - [Inspect finite scheduled work](FINITE_SCHEDULE.md) before choosing a wait or deferring occupied output.

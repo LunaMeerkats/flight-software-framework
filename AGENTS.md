@@ -111,7 +111,7 @@ translate NASA C source.
   mapping. Its test-enabled target and independent-package verification retain
   the same ownership and evidence boundary as the quickstart. The optional
   `--burst` host chooses one callback or an explicit output drain per turn.
-  The same loop accepts `--commands` percentages and waits for relay space
+  The same loop accepts `--commands` percentages and checks `is_inbox_full`
   before advancing the argument iterator.
 - `examples/work_output.rs`: a public-only configured ordinary-work producer
   with a capacity-one pending slot and explicit host transfer to one subscriber.
@@ -388,6 +388,12 @@ the [focused review](docs/verification/INBOX_INSPECTION_REVIEW.md). Preserve
 the host-only shared borrow, FIFO order and owner-specific consumption.
 Check relay deferral against direct dispatch rejection. The serial host
 relies on one selected forward to a distinct subscribed recorder.
+
+For changes to `is_inbox_full`, verify both the inbox and composition
+consumers above. Also run `cargo test --locked --lib messaging::tests`
+and `cargo test --locked --test message_bus_sequences --test runtime_messaging_sequences`.
+Check that inspection and enqueue share the configured limit even with
+spare storage. A free slot guarantees neither availability nor acceptance.
 
 When changing start failure events or their guidance, run
 `cargo test --locked --test start_failure_events` and the independent-package

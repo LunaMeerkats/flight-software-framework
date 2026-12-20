@@ -3,6 +3,16 @@
 This document separates observed upstream responsibilities from proposed local
 design. Source details and adoption notes are in [the source register](research/SOURCES.md).
 
+## Inbox fullness — 2026-12-21
+
+[ADR-0068](adr/0068-inbox-fullness.md) gives both messaging owners
+`is_inbox_full(id)`. The bus reads the selected endpoint's queued length
+and configured limit through the same predicate as enqueue. One host
+can [pause command intake](COMPOSING_APPLICATIONS.md#try-your-own-commands)
+while another can [defer a relay](INBOX_INSPECTION.md#keep-relay-input-queued-under-backpressure).
+Each decides when to try again. Availability and subscription remain
+separate checks. The boolean reserves no space.
+
 ## Host inbox inspection — 2026-12-17
 
 [ADR-0064](adr/0064-shared-inbox-head.md) lets a host borrow one inbox head

@@ -598,6 +598,25 @@ impl<A, Topic: Copy + Eq, const MAX_PAYLOAD_BYTES: usize, E, const MAX_CONFIGURA
     pub fn inbox_capacity(&self, application_id: ApplicationId) -> Result<usize, InboxAccessError> {
         self.message_bus.inbox_capacity(application_id)
     }
+
+    /// Returns whether every configured slot in this inbox is occupied.
+    ///
+    /// This host query delegates to [`MessageBus::is_inbox_full`] without
+    /// invoking callbacks or changing lifecycle state. An empty inbox
+    /// returns `Ok(false)` even when its application cannot receive messages.
+    /// Check [`Self::state`] and [`Self::subscribes_to`] separately as needed.
+    ///
+    /// No slot is reserved. Recheck after intervening work and always
+    /// handle the publication result. Dispatch removes a head before the
+    /// callback runs, so even a full inbox can accept a self-publication.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InboxAccessError::UnknownApplication`] for an unconfigured
+    /// position. Same-position keys from other runtimes cannot be detected.
+    pub fn is_inbox_full(&self, application_id: ApplicationId) -> Result<bool, InboxAccessError> {
+        self.message_bus.is_inbox_full(application_id)
+    }
 }
 
 impl<

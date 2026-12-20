@@ -109,8 +109,9 @@ Forwarding 7 finally frees a relay slot. Only then, at the start of
 turn 7, does the host take 53 from the iterator. The last argument, 0,
 waits until turn 10. All six values drain in input order over 18 turns.
 
-The same `run_commands` loop drives both modes. It reads the relay's
-fixed `inbox_capacity` once and checks `pending` before pulling a value.
+The same `run_commands` loop drives both modes. It checks
+[`is_inbox_full(relay_id)`](INBOX_INSPECTION.md#check-for-a-full-inbox)
+before pulling a value. The trace still uses `pending` after each action.
 When full, skip intake and still run `dispatch_ready`. Skipping the whole
 turn would leave the relay full. Check the publication report even after
 observing space. This works because this host alone controls the runtime.

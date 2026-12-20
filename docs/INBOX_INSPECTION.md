@@ -17,6 +17,30 @@ Finish using the reference before mutating the owner. If another operation
 intervenes, inspect again. A copied observation can outlive a stop that
 clears the queue. Budget any copies separately from the inbox.
 
+## Check for a full inbox
+
+Use `is_inbox_full(id)` on either owner when you need room for one message.
+It checks the same slot limit as enqueue. All topics share the inbox.
+For example, an inbox with a limit of two is full with one temperature
+sample and one voltage sample. Use `pending(id)` for the count and
+`inbox_capacity(id)` for the configured limit.
+
+- `Ok(true)` means every slot is occupied. A host can leave the next
+  input at its source and keep other work moving, as in the
+  [command driver](COMPOSING_APPLICATIONS.md#try-your-own-commands).
+- `Ok(false)` means there is space now. Check `state(id)` on the runtime
+  and `subscribes_to(id, &topic)` on either owner if the route is uncertain.
+  A stopped application has an empty inbox and rejects delivery.
+- `Err(InboxAccessError::UnknownApplication { .. })` means the position
+  has no inbox. Use IDs from this owner.
+
+The check reserves nothing. If a relay fills the last slot after the
+host saw space, the next offer can still return `InboxFull`. Always handle
+the actual result. When sending to yourself, remember that dispatch frees
+one slot before the callback runs. A full inbox alone is no reason to
+block that dispatch. [ADR-0068](adr/0068-inbox-fullness.md) explains the
+scope of this check.
+
 ## Gate one of two output slots
 
 Run the [complete public consumer](../tests/inbox_inspection.rs) with
@@ -64,7 +88,7 @@ that destination on every turn.
 | --- | --- | --- |
 | `Registered` | `WaitingForRecorder(Start)` | Start the recorder when ready. |
 | `Stopped` | `WaitingForRecorder(Restart)` | Restart it explicitly. Cleared copies stay discarded. |
-| `Running` with `pending >= inbox_capacity` | `WaitingForRecorder(InboxSpace)` | Free a slot by dispatching the recorder when its output allows. |
+| `Running` and `is_inbox_full(recorder)` returns `Ok(true)` | `WaitingForRecorder(InboxSpace)` | Free a slot by dispatching the recorder when its output allows. |
 | `Running` with space | Attempt one ordinary dispatch | Check the result. The recorder still has to process the sample. |
 | `Failed` | `RecorderFailed(id)` | The destination is terminal. Stopping the relay explicitly discards its queued input. |
 

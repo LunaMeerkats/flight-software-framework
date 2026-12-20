@@ -536,6 +536,44 @@ impl<Topic: Copy + Eq, const MAX_PAYLOAD_BYTES: usize> MessageBus<Topic, MAX_PAY
         Ok(self.endpoint(application_id)?.messages.len())
     }
 
+    /// Returns whether all configured delivery slots in one inbox are in use.
+    ///
+    /// This uses the same logical limit as enqueue, across all topics.
+    /// Inspection allocates nothing, compares no topics and leaves every
+    /// inbox unchanged. It reserves no slot. Check the publication result
+    /// even after observing space.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InboxAccessError::UnknownApplication`] for an unconfigured
+    /// position. Same-position keys from other issuers cannot be detected.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rust_flight_framework::{
+    ///     ApplicationInboxConfig, DeliveryStatus, LifecycleRegistry,
+    ///     Message, MessageBus,
+    /// };
+    ///
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+    /// let mut ids = LifecycleRegistry::new(1)?;
+    /// let id = ids.register()?;
+    /// let inbox = ApplicationInboxConfig::new(id, 1, &[3, 4]);
+    /// let mut bus = MessageBus::<u8, 1>::new(&[inbox])?;
+    /// let sample = Message::try_new(3, &[42])?;
+    /// assert!(!bus.is_inbox_full(id)?);
+    /// assert_eq!(bus.publish_to(id, &sample)?, DeliveryStatus::Delivered);
+    /// assert!(bus.is_inbox_full(id)?);
+    /// assert_eq!(bus.dequeue(id)?, Some(sample));
+    /// assert!(!bus.is_inbox_full(id)?);
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn is_inbox_full(&self, application_id: ApplicationId) -> Result<bool, InboxAccessError> {
+        Ok(self.endpoint(application_id)?.is_full())
+    }
+
     /// Borrows the oldest queued message, or returns `Ok(None)` if empty.
     ///
     /// Inspection leaves every inbox unchanged. It allocates no storage,
@@ -712,6 +750,10 @@ impl<Topic: Eq, const MAX_PAYLOAD_BYTES: usize> ApplicationEndpoint<Topic, MAX_P
         self.topics.contains(topic)
     }
 
+    fn is_full(&self) -> bool {
+        self.messages.len() >= self.capacity
+    }
+
     fn enqueue(
         &mut self,
         message: Message<Topic, MAX_PAYLOAD_BYTES>,
@@ -720,7 +762,7 @@ impl<Topic: Eq, const MAX_PAYLOAD_BYTES: usize> ApplicationEndpoint<Topic, MAX_P
         if !is_available {
             return DeliveryStatus::Unavailable;
         }
-        if self.messages.len() >= self.capacity {
+        if self.is_full() {
             return DeliveryStatus::InboxFull;
         }
 
@@ -826,4 +868,26 @@ fn create_endpoint<Topic: Copy, const MAX_PAYLOAD_BYTES: usize>(
         topics,
         messages,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ApplicationId, ApplicationInboxConfig, DeliveryStatus, Message, MessageBus};
+
+    #[test]
+    fn spare_storage_does_not_raise_the_inbox_limit() {
+        let id = ApplicationId::from_index(0);
+        let inbox = ApplicationInboxConfig::new(id, 1, &[()]);
+        let mut bus = MessageBus::<(), 1>::new(&[inbox]).unwrap();
+        // Force spare storage independently of the allocator's rounding.
+        bus.endpoints[0].messages.reserve_exact(2);
+        let first = Message::try_new((), &[1]).unwrap();
+        let second = Message::try_new((), &[2]).unwrap();
+
+        assert_eq!(bus.publish_to(id, &first), Ok(DeliveryStatus::Delivered));
+        assert_eq!(bus.is_inbox_full(id), Ok(true));
+        assert_eq!(bus.publish_to(id, &second), Ok(DeliveryStatus::InboxFull));
+        assert_eq!(bus.dequeue(id), Ok(Some(first)));
+        assert_eq!(bus.is_inbox_full(id), Ok(false));
+    }
 }

@@ -2,41 +2,37 @@
 
 ## Objective
 
-Let a caller feed a longer sequence through the
-[composition](examples/composition.rs) without consuming the next command
-while the relay is full. RFF-LIB-REQ-002 revision 3 and
-[ADR-0067](docs/adr/0067-composition-admission.md) define this serial host
-policy. The framework, callbacks and mailbox limits stay fixed.
+Give two serial hosts one way to check whether the next message would
+exceed an inbox's logical limit. [RFF-LIB-REQ-037](docs/REQUIREMENTS.md#rff-lib-req-037--inspect-inbox-fullness)
+and [ADR-0068](docs/adr/0068-inbox-fullness.md) keep lifecycle, route
+selection and retries with the host.
 
 ## Acceptance and verification
 
-- Share the burst driver. Check finite turn arithmetic, admission before
-  each action, repeated pauses, malformed input, ordered drains, empty
-  shutdown and output failures. Retain both transcripts and all ten tests.
-- Run the locked baseline, Python tests and pinned quality at the input
-  history. Check, lint, test and run identical independent source. Compare
-  outputs and invalid invocations. Inspect metadata, hashes and source form.
-- Update the guide, traceability, state, roadmap and review. Inspect rendered
-  documents, links and the complete diff. Verify both Windows jobs on the
-  exact pushed revision.
+- Share the endpoint check with enqueue. Use it through MessageBus and
+  MessagingRuntime, in the recorder's relay wait and in command intake.
+  Preserve the order of availability, capacity and actual publication.
+- Compare both owners with the existing finite reference histories. Check
+  stale results, unknown positions, callback effects, cleanup and FIFO.
+- Run the locked baseline and local quality checks at the input history.
+  Check both identical independent consumers, borrow probes, all three
+  transcripts and rejected inputs. Inspect rustdoc, rendered Markdown,
+  source form, links, traceability, the full diff and exact Windows jobs.
 
 ## Limits and stopping point
 
-One fixed route with a pausable finite iterator. Late errors can abandon
-queued work. Stop with this example. Its optional input and evidence can
-be removed without changing the library or earlier application contracts.
+Stop with one observation and its two callers. A snapshot cannot reserve
+space. Removing the methods and restoring the local comparisons reverses
+the change without migrating any state.
 
 ## Status
 
-Input main 98001adfe6929fb1fa915a738d83698706c71ff8 matched live origin.
-Both jobs in run 50302671320 and the local locked baseline passed all 466
-tests. The 18 tool tests and quality report passed. Appending 53 to a
-temporary copy of the original burst reproduced InboxFull before turn 5.
-Final locked checks passed 471 tests, 18 tool tests and pinned quality.
-Both binaries passed 15 focused tests and matched in 18 invocations.
-The [review](docs/verification/COMPOSITION_REVIEW.md#command-admission--2026-12-20)
-records the command traces, source identity and limits.
-Codex accepted the complete diff. Implementation
-300a3a632d9ec0e1e74bfc8ece18fb7deafbe028 passed both Windows jobs in
-run 50491923463. This completes the admission change. The evidence
-commit receives separate document, diff and hosted checks.
+Clean main 0c520d4f90f35f4eabc823ced604441de0109d86 matched live origin.
+The input baseline and both Windows jobs in run 50492112463 passed 471
+tests. Local quality and all 18 tool tests passed. Saved the default,
+burst and six-command transcripts before editing Rust.
+Final local checks passed 475 tests, 18 tool tests and pinned quality.
+Both independent consumers and all 18 paired invocations passed. An
+isolated copy using allocator capacity failed the new limit test as
+expected. The [review](docs/verification/INBOX_INSPECTION_REVIEW.md#inbox-fullness--2026-12-21)
+records the evidence and limits.

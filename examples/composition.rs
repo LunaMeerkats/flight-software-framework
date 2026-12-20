@@ -398,7 +398,6 @@ fn run_commands(
     let output = Cell::new(None);
     let (mut runtime, ids) = compose(&statuses, &output)?;
     let [relay_id, sink_id] = ids;
-    let relay_capacity = runtime.inbox_capacity(relay_id)?;
     for id in ids {
         runtime.start(id)?;
     }
@@ -406,7 +405,7 @@ fn run_commands(
     let mut drained = 0;
     for turn in 1..=turns {
         // A drain frees the host slot. Only forwarding frees a relay slot.
-        if commands.len() > 0 && runtime.pending(relay_id)? < relay_capacity {
+        if commands.len() > 0 && !runtime.is_inbox_full(relay_id)? {
             let command = commands.next().ok_or("missing command")?;
             publish(&mut runtime, relay_id, Topic::Command, command?)?;
         }

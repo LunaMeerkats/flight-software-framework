@@ -2,57 +2,55 @@
 
 ## Current milestone
 
-Stage 5 practical-library development. The [composition host](COMPOSING_APPLICATIONS.md#try-your-own-commands)
-accepts a finite sequence of percentages under RFF-LIB-REQ-002 revision 3
-and [ADR-0067](adr/0067-composition-admission.md). Intake pauses when the
-relay fills, while dispatch and output collection continue.
+Stage 5 practical-library development. [RFF-LIB-REQ-037](REQUIREMENTS.md#rff-lib-req-037--inspect-inbox-fullness)
+and [ADR-0068](adr/0068-inbox-fullness.md) give two consumers a shared
+check for a full inbox.
 
 ## Verified baseline
 
-Input main 98001adfe6929fb1fa915a738d83698706c71ff8 matched origin/main.
-[Windows run 50302671320](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50302671320)
-passed 466 tests on each toolchain. Local locked checks now pass 471
-including all 466. Formatting, all-target checking, Clippy, warnings-denied
-rustdoc, 18 Python tests and pinned quality pass with Rust/Cargo 1.98.0
-and Python 3.14.5. The [review](verification/COMPOSITION_REVIEW.md#command-admission--2026-12-20)
-records 15 matching independent tests and 18 paired executable cases.
-Implementation 300a3a632d9ec0e1e74bfc8ece18fb7deafbe028 passed both
-jobs in [Windows run 50491923463](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50491923463).
-Each matched all 471 local tests. Stable reproduced all 222 host sample
-lines. Python checks remain local.
+Input main `0c520d4f90f35f4eabc823ced604441de0109d86` matched origin/main.
+[Windows run 50492112463](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50492112463)
+passed all 471 input tests on both toolchains. Local locked checks now
+pass 475 including those 471. Formatting, all-target checking, Clippy,
+warnings-denied rustdoc, 18 Python tests and pinned quality pass with
+Rust/Cargo 1.98.0 and Python 3.14.5. The
+[review](verification/INBOX_INSPECTION_REVIEW.md#inbox-fullness--2026-12-21)
+covers the independent packages and both finite history tests.
 
 ## Current architecture
 
 One unpublished package owns synchronous lifecycle and work, bounded messaging,
 clocks, finite and periodic schedules, events and validated configuration.
-The serial example checks the relay's pending count against its fixed
-capacity before pulling a value. Each turn then dispatches one message or
-drains one output. Both strict application callbacks remain unchanged.
+MessageBus and MessagingRuntime expose `is_inbox_full(id)` through the
+same limit check as enqueue. The [recorder relay](INBOX_INSPECTION.md)
+checks state before forwarding. The [command driver](COMPOSING_APPLICATIONS.md#try-your-own-commands)
+waits before taking its next argument. Both handle publication outcomes.
 
 ## Work in progress
 
-Command admission is complete. The nightly report records the separate
-Windows results for the evidence commit.
+The implementation and independent consumers pass local checks. Exact
+hosted results follow publication.
 
 ## Highest risks and uncertainties
 
-A bad argument can arrive after earlier commands have advanced. The driver
-drops remaining work on error. A writer can accept a prefix. One host owns
-this fixed route and must keep draining it. Inspection reserves no space.
+A free slot can disappear before a send. Stopped or failed applications
+reject delivery even when empty. Blocking on a full self-addressed inbox
+can prevent the very dispatch that would free space.
 
 ## Important unresolved decisions
 
-Finishing queued work after invalid input, multiple subscribers and reliable
-output need explicit policies. Release, platform and security gates remain.
+Multi-subscriber progress and the disposition of retained records depend
+on host policy. Release, platform and security decisions remain separate.
 
 ## Most likely next task
 
-Compare the admission checks here and in the [recorder relay](INBOX_INSPECTION.md#keep-relay-input-queued-under-backpressure).
-Assess whether a single query for free slots would simplify both callers
-while keeping lifecycle and retry choices with the host. Revisit
-[ADR-0065](adr/0065-relay-backpressure.md) only with a concrete benefit.
+Assess the [two-subscriber work consumer](WORK_OUTPUT_FANOUT.md) when one
+target fails before accepting a retained record. Distinguish temporary
+backpressure from terminal failure and preserve the other target's
+acceptance history.
 
 ## Latest run
 
-2026-12-20. Codex verified intake pauses and ordered output with caller
-input. No library API, dependency, lint or workflow changes.
+2026-12-21. Codex verified inbox fullness across both owners and consumers.
+All three composition transcripts are unchanged. No dependency, lint or
+workflow changes.

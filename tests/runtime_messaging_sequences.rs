@@ -293,6 +293,11 @@ impl SequenceComparison {
                 Ok(outstanding),
                 "trace {sequence:?}"
             );
+            assert_eq!(
+                self.owner.is_inbox_full(application_id),
+                Ok(outstanding == capacity),
+                "inbox {inbox}, trace {sequence:?}"
+            );
             assert!(observed.received.is_empty(), "trace {sequence:?}");
             if self.reference.states[inbox] == State::Paused {
                 assert_eq!(outstanding, 0, "inbox {inbox}, trace {sequence:?}");

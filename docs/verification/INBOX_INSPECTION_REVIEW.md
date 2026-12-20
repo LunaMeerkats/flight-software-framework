@@ -1,5 +1,141 @@
 # Shared inbox head review
 
+## Inbox fullness — 2026-12-21
+
+Codex reviewed RFF-LIB-REQ-037 revision 1 under
+[ADR-0068](../adr/0068-inbox-fullness.md). Clean main
+`0c520d4f90f35f4eabc823ced604441de0109d86` matched the live origin.
+[Run 50492112463](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50492112463)
+passed both Windows jobs with the same 471 names as the local input.
+The requirement, plan and decision preceded the Rust changes.
+
+### Behavior and coverage
+
+The recorder now performs one checked inbox lookup after the lifecycle
+match. Command intake no longer saves a capacity before startup. Both
+ask whether one more message would exceed the limit. The private predicate
+uses queued length and the configured limit. Enqueue still rejects an
+unavailable destination first. Shared inspection cannot dequeue, compare
+topics, allocate or invoke callbacks along this path. Allocation and
+message copying were checked by source review.
+
+- The [tests](TRACEABILITY.md#stage-5-inbox-fullness--2026-12-21) force
+  spare deque storage at a one-slot limit. Two topics share a separate
+  two-slot inbox. Both owners preserve the error ID on unknown positions.
+- The two existing reference histories now compare fullness to independent
+  outstanding counts at construction and after each generated operation.
+  The standalone model covers 55,987 traces and 324,726 operations.
+  The runtime model covers 19,531 traces and 112,305 operations.
+  Their alphabets, length bounds, oracles and final drains are unchanged.
+- A relay fills the recorder's last slot after a host saw room. The
+  subsequent offer returns InboxFull. The recorder processes 20 then 12.
+  Registered, Stopped and Failed inboxes report space while rejecting
+  offers. Stop clears two copies. After restart a malformed head fails
+  dispatch and clears one more copy while the peer remains full.
+
+### Local checks
+
+Rust/Cargo 1.98.0, rustfmt 1.9.0-stable, Clippy 0.1.98 and Python 3.14.5.
+Set `RUSTDOCFLAGS=-D warnings` and `CARGO_INCREMENTAL=0`. Both reports used
+the input HEAD. Run the first block at input and on the change.
+
+```text
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets --all-features
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
+cargo doc --locked --workspace --all-features --no-deps
+python -m unittest discover -s tools/tests -v
+git diff --check
+git diff --cached --check
+```
+
+The first quality command measures the input commit. The second measures
+the working source. The remaining commands check the affected targets.
+
+```text
+python tools/code_quality.py --source-ref HEAD --history-ref HEAD --output target/review-2026-12-20-nightly/quality-input --check
+python tools/code_quality.py --history-ref HEAD --output target/review-2026-12-20-nightly/quality-final --check
+cargo test --locked --lib messaging::tests
+cargo test --locked --test inbox_inspection
+cargo test --locked --test message_bus_sequences --test runtime_messaging_sequences
+cargo test --locked --doc
+cargo build --locked --lib
+cargo clippy --locked --test inbox_inspection --example composition -- -D warnings
+cargo test --locked --example composition
+cargo run --locked --example composition
+cargo run --locked --example composition -- --burst
+cargo run --locked --example composition -- --commands 9 42 7 100 53 0
+```
+
+All passed. The 475 workspace passes include 13 doctests and preserve all
+471 input tests after removing rustdoc line numbers. The additions are
+one private limit test, two public histories and one runnable bus example.
+Both Python runs passed 18 tests. The [borrow probes](#borrow-checks)
+again gave only E0502 for the overlapping calls. Both fixes compiled.
+Codex inspected both generated method entries. Local aids and logs use
+`target/review-2026-12-20-nightly` as the probe directory. Git printed
+working-copy line-ending notices.
+
+To check that the spare-storage test can detect the wrong bound, Codex
+copied the library sources into an ignored `allocator-limit` directory
+under the probe directory. The only edit there replaced `self.capacity`
+with `self.messages.capacity()` inside the shared predicate. From that
+directory the equivalent commands are
+
+```text
+rustc --edition=2024 --test -Dwarnings src/lib.rs -o allocator_limit.exe
+./allocator_limit.exe --exact messaging::tests::spare_storage_does_not_raise_the_inbox_limit
+```
+
+Compilation passed. The isolated test failed as intended with exit 101.
+It observed Ok(false) where the configured limit required Ok(true).
+The tracked source stayed unchanged.
+
+### Independent packages
+
+The [inbox recipe](../INBOX_INSPECTION.md#verify-identical-source-independently)
+and [composition recipe](../COMPOSING_APPLICATIONS.md#verify-the-independent-package)
+passed with `cargo +1.98.0`. Each copied the exact source to a new
+edition-2024 package outside the checkout. Locked offline check, Clippy,
+test and metadata passed for both. Each had one workspace member, this
+library as its sole path dependency and no further dependencies.
+
+The inbox package at `$env:TEMP/rff-inbox-inspection-_887z6bm/consumer`
+passed the same 13 integration tests and one generated smoke test.
+The two files matched at 25,225 bytes and 699 lines, Git blob
+`ff537d342276e3436c76173fea99bc603d0db576`, SHA256
+`26f5a0abeeb620bdbed05ad43cf322a51acc6d6ed13b585ef2ea9a153aed6d3f`.
+The [binary record](COMPOSITION_REVIEW.md#shared-inbox-limit--2026-12-21)
+includes its path, hashes, 15 tests, three runs and 18 paired cases.
+
+### Source review and limits
+
+The quality reports used the same 90-day history and four tool hashes.
+All 69 other sources matched after LF normalization. Their 1,857 function
+and closure rows matched apart from source hashes. The final report covers
+75 files, 1,810 named functions and 291 closures. All file maxima and
+attention scores were unchanged. The highest Lizard cognitive estimate
+was 15, with zero gate violations or expression candidates.
+
+The three new methods each scored zero. The recorder check went from
+144 to 122 tokens. Command intake went from 397 to 385 with a CCN
+estimate of 27 including error propagation. Its admission and drain
+sequence stays together at nesting two. The four touched test histories
+above 300 tokens (302, 395, 472, 536) keep related state transitions
+and assertions adjacent. Clippy passed the 60-line policy. All 40,994
+Rust lines including 2,083 comment-only lines met the width policy.
+Three existing expectations remain. No dependency or workflow changed.
+
+The temporary comparison script initially assumed function names were
+unique. It now distinguishes the two existing error formatting methods
+by source order. An early link scan found four references to this section
+while it was being written. The completed document checks passed.
+
+These checks cover serial callers with fixed routes. Fullness can
+change before publication. The query makes no reservation and cannot
+predict self-publication after dequeue. Review was by Codex alone.
+
 ## Relay backpressure — 2026-12-18
 
 Codex reviewed RFF-LIB-REQ-036 revision 2 under

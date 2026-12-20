@@ -1,5 +1,21 @@
 # Verification traceability
 
+## Stage 5 inbox fullness — 2026-12-21
+
+RFF-LIB-REQ-037 revision 1 / [ADR-0068](../adr/0068-inbox-fullness.md).
+The [review](INBOX_INSPECTION_REVIEW.md#inbox-fullness--2026-12-21) covers
+the original domains, independent consumers and executable rustdoc example.
+
+| Contract | Evidence |
+| --- | --- |
+| Logical limit | `spare_storage_does_not_raise_the_inbox_limit` forces spare backing storage at a one-message limit and checks rejection and reuse. |
+| Independent occupancy | `all_bounded_publication_dequeue_sequences_match_reference_history` and `all_bounded_publication_stop_restart_sequences_match_reference_history` compare fullness with outstanding deliveries at each existing state check. |
+| Shared limit and lookup | `standalone_front_preserves_full_fifo_across_dequeue_and_refill` checks two topics, unknown ID and reuse. `runtime_inspection_distinguishes_unknown_from_empty_and_reserves_nothing` checks the runtime error ID. |
+| Shared access | `routing_compares_topics_but_inspection_borrows_without_comparison` checks fullness during a live head borrow with zero additional comparisons. |
+| No reservation | `a_relay_can_fill_the_last_slot_after_the_host_observes_space` checks a stale observation, a rejected offer and both earlier samples in FIFO order. |
+| Lifecycle | `nonrunning_inboxes_have_space_but_reject_delivery` checks Registered, stop, restart, failure, exact discards and a full peer. |
+| Consumer decisions | `full_recorder_holds_relay_input_until_one_slot_opens` and `full_relay_pauses_the_iterator_until_after_forwarding` exercise the query under repeated deferral. |
+
 ## Stage 5 composition admission — 2026-12-20
 
 RFF-LIB-REQ-002 revision 3 / [ADR-0067](../adr/0067-composition-admission.md).

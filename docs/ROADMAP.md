@@ -1,5 +1,12 @@
 # Roadmap
 
+The 2026-12-21 [inbox fullness query](INBOX_INSPECTION.md#check-for-a-full-inbox)
+implements RFF-LIB-REQ-037 under [ADR-0068](adr/0068-inbox-fullness.md).
+Command intake and relay dispatch share the enqueue limit check. Both
+hosts keep their own lifecycle and retry decisions. The
+[review](verification/INBOX_INSPECTION_REVIEW.md#inbox-fullness--2026-12-21)
+covers stale observations, cleanup and the two independent consumers.
+
 The 2026-12-20 [composition example](COMPOSING_APPLICATIONS.md#try-your-own-commands)
 accepts caller-supplied percentages under RFF-LIB-REQ-002 revision 3 and
 [ADR-0067](adr/0067-composition-admission.md). When the relay fills,

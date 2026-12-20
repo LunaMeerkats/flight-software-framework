@@ -1,5 +1,20 @@
 # Research sources and provenance
 
+## SRC-RFF-INBOX-FULLNESS
+
+- Rust Flight Framework at `0c520d4f90f35f4eabc823ced604441de0109d86`,
+  inspected 2026-12-20. The [recorder relay](../../tests/inbox_inspection.rs)
+  and [command driver](../../examples/composition.rs) compare pending
+  deliveries and logical capacity. The [bus](../../src/messaging.rs)
+  checks availability before that same limit. [ADR-0068](../adr/0068-inbox-fullness.md)
+  shares just the limit check. The [runtime](../../src/messaging_runtime.rs)
+  retains its lifecycle, dispatch and selected cleanup rules.
+- The Rust Project, standard library [VecDeque::len](https://doc.rust-lang.org/std/collections/struct.VecDeque.html#method.len)
+  and [VecDeque::try_reserve_exact](https://doc.rust-lang.org/std/collections/struct.VecDeque.html#method.try_reserve_exact),
+  accessed 2026-12-20. Use the stored element count. Reservation can
+  provide more storage than requested, so allocator capacity cannot
+  define a mission's slot limit. No external implementation was copied.
+
 ## SRC-RFF-COMPOSITION-ADMISSION
 
 - Rust Flight Framework at `98001adfe6929fb1fa915a738d83698706c71ff8`,

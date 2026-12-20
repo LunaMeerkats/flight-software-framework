@@ -216,6 +216,11 @@ impl SequenceComparison {
                 Ok(outstanding),
                 "inbox {inbox}, trace {sequence:?}"
             );
+            assert_eq!(
+                self.bus.is_inbox_full(application_id),
+                Ok(outstanding == capacity),
+                "inbox {inbox}, trace {sequence:?}"
+            );
         }
     }
 
