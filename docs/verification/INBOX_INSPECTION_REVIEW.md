@@ -136,6 +136,30 @@ These checks cover serial callers with fixed routes. Fullness can
 change before publication. The query makes no reservation and cannot
 predict self-publication after dequeue. Review was by Codex alone.
 
+### Implementation and Windows verification
+
+Codex accepted the complete diff and tree
+`486142a9efe5c70d73c288dbbedf4750e02a3b66`. The staged patch matched
+`git diff --no-ext-diff --full-index --binary` from the input to
+`f92d23c746eafd88b6ccc7a8cf8d5a58430b2845` byte for byte with SHA256
+`f72d4111cbfab5bb53d1e9c627d8c1b05a35a46b9a4c4ceaa73f2acc330ecadd`.
+The reviewed Rust fingerprints matched and
+`git show --format= --check --diff-merges=first-parent HEAD` passed.
+Across 191 Markdown documents, 1,427 relative paths, 178 fragments and
+426 exact test references resolved. All 14 changed documents passed
+rendered text, heading, code block, link, table and nesting inspection.
+This covered content and structure only.
+
+An ordinary push advanced origin/main to the implementation.
+[Run 50629147299](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50629147299)
+passed both Windows jobs. Logs confirmed the exact checkout, all 475
+local test names and warnings-denied rustdoc in each job. Job
+156223748576 passed 11 steps on Rust/Cargo 1.98.0. Job 156223748832
+passed 20 steps on Rust/Cargo 1.100.1, rustfmt 1.11.0 and Clippy 0.1.100.
+Stable also passed 14 adapter and five sample tests separately and
+matched all 222 sample lines from the input. Both jobs used runner
+2.338.2 and image 20261213.340.1. The Python checks were local.
+
 ## Relay backpressure — 2026-12-18
 
 Codex reviewed RFF-LIB-REQ-036 revision 2 under

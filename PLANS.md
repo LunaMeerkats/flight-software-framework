@@ -36,3 +36,7 @@ Both independent consumers and all 18 paired invocations passed. An
 isolated copy using allocator capacity failed the new limit test as
 expected. The [review](docs/verification/INBOX_INSPECTION_REVIEW.md#inbox-fullness--2026-12-21)
 records the evidence and limits.
+Codex accepted the complete diff. Implementation
+`f92d23c746eafd88b6ccc7a8cf8d5a58430b2845` passed both Windows jobs in
+run 50629147299. This completes the shared limit check. The evidence
+commit receives separate document, diff and hosted checks.
