@@ -26,8 +26,10 @@ transfer still clears the slot after both accept.
 
 ## Work in progress
 
-Local consumer verification is complete. Hosted results require the
-exact pushed revision.
+Implementation `ae6a4433f1e5cad079f19e8bd8479581259ff7ee` passed both
+jobs in [Windows run 50806923491](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50806923491).
+The consumer change is complete. The nightly report records the
+separate documentation run.
 
 ## Highest risks and uncertainties
 

@@ -31,3 +31,7 @@ tests passed in the independent package. Treating stopped as terminal
 failed the intended assertion in an isolated copy. The
 [review](docs/verification/WORK_OUTPUT_FANOUT_REVIEW.md#terminal-failures--2026-12-22)
 records the exact source, evidence and limits.
+
+Codex accepted the reviewed implementation at
+`ae6a4433f1e5cad079f19e8bd8479581259ff7ee`. Both Windows jobs in
+run 50806923491 passed all 478 tests. This completes the consumer change.

@@ -188,3 +188,24 @@ the corresponding host turns. No new waiver, dependency, library code,
 tool or workflow change. The caller must bound any results it retains.
 This review covers one host policy. It establishes neither processing
 acknowledgement nor recovery of a failed application.
+
+### Publication and review
+
+Codex reviewed the complete change against the input above. All 75 Rust
+files passed the physical and comment width audit. All 1,435 relative
+paths, 180 fragments and 429 referenced test names resolved. Rendered
+text, headings, tables, links and code matched the ten changed Markdown
+documents. The staged and committed full-index binary diffs matched at
+SHA256 `e4151fbb0f88be1dba6e184d946b33472e23c7706282d1d053c38d962901687a`.
+Committed whitespace and test source identity passed.
+
+Implementation `ae6a4433f1e5cad079f19e8bd8479581259ff7ee`, tree
+`d9bd9ac1e696f65a3426cdd5fef69f90137cbcc6`, passed
+[Windows run 50806923491](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50806923491).
+Both logs show the exact checkout, all 478 local test names and
+warnings-denied rustdoc. Rust/Cargo 1.98.0 job 156794959933 passed 11
+steps. Stable job 156794959583 passed 20 steps on Rust/Cargo 1.100.1,
+rustfmt 1.11.0 and Clippy 0.1.100. Its separate 14 adapter and five sample
+tests passed. All 222 sample output lines matched input run 50629383703.
+Python checks remain local. This was a Codex review without a separate
+reviewer. The documentation commit receives its own hosted checks.
