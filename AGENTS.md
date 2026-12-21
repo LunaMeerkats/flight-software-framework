@@ -120,8 +120,9 @@ translate NASA C source.
   work/dispatch on downstream capacity; it adds no ordinary-work service context.
 - `tests/work_fanout.rs`: public-only ordinary-work output consumer with one
   application-owned non-Copy record, one host fan-out slot and two fixed
-  acceptance flags. Its independent-package guide checks identical source;
-  acceptance survives later selected cleanup and proves enqueue only.
+  acceptance flags. A separate turn returns incomplete output only when
+  every unaccepted target has failed. Its guide checks identical independent source.
+  Acceptance survives later selected cleanup and proves enqueue only.
 - `tests/work_identity.rs`: public-only diagnostic consumer and context-identity
   integration evidence across every ordinary-work entry path. Its guide verifies
   identical tests in an independent Cargo package without another example target.

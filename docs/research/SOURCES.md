@@ -1,5 +1,17 @@
 # Research sources and provenance
 
+## SRC-RFF-FANOUT-FAILURE
+
+- Rust Flight Framework, `7955b66c740e14ae0166f9a947487cbfcfa7f008`,
+  inspected 2026-12-21. The [consumer](../../tests/work_fanout.rs)
+  gates producer work until both subscribers accept. The
+  [messaging owner](../../src/messaging_runtime.rs) reports Unavailable
+  for stopped and failed subscribers. Only the former can restart under
+  the [lifecycle transitions](../../src/lifecycle.rs). The
+  [ADR-0061 amendment](../adr/0061-work-output-fanout.md) uses that
+  distinction in an optional host turn and preserves enqueue history.
+  This decision relies entirely on local contracts.
+
 ## SRC-RFF-INBOX-FULLNESS
 
 - Rust Flight Framework at `0c520d4f90f35f4eabc823ced604441de0109d86`,

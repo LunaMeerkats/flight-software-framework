@@ -1,5 +1,11 @@
 # Roadmap
 
+The 2026-12-22 [two-subscriber host](WORK_OUTPUT_FANOUT.md#end-an-incomplete-fan-out-after-failure)
+can return incomplete output once every remaining destination has failed.
+RFF-LIB-REQ-034 revision 2 amends [ADR-0061](adr/0061-work-output-fanout.md)
+without changing normal transfers. The [review](verification/WORK_OUTPUT_FANOUT_REVIEW.md#terminal-failures--2026-12-22)
+covers peer progress, cleanup and subsequent production.
+
 The 2026-12-21 [inbox fullness query](INBOX_INSPECTION.md#check-for-a-full-inbox)
 implements RFF-LIB-REQ-037 under [ADR-0068](adr/0068-inbox-fullness.md).
 Command intake and relay dispatch share the enqueue limit check. Both

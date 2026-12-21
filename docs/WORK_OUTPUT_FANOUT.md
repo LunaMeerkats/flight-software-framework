@@ -46,7 +46,7 @@ unaccepted target while the healthy peer remains selectable.
 If a subscriber accepts and is then stopped before dispatch, stop can clear that
 copy. Its flag remains accepted, and the retained record is never reoffered to
 that subscriber after restart. Both flags can eventually be true even though one
-subscriber never processed the record. Clearing the host slot therefore means
+subscriber never processed the record. Normal transfer completion means
 all intended inboxes accepted once, not all callbacks completed successfully.
 Choose a different, explicitly bounded acknowledgement/loss policy if processing
 must be tracked; resetting these flags would silently change the replay policy.
@@ -55,6 +55,33 @@ Typed topology errors leave the record and flags available for diagnosis. The
 fixed topology is a construction invariant; the error test deliberately violates
 it. Do not reinterpret a topology error as ordinary capacity deferral or repair
 target identities automatically. IDs remain local to their owner.
+
+## End an incomplete fan-out after failure
+
+A stopped subscriber can restart. A subscriber in `Failed` cannot. Both
+return `Unavailable`, so a retry loop based on that status alone can
+block the producer forever.
+
+When the host is ready to handle an incomplete record, call
+`mission.take_failed_fanout()` as a separate turn. It checks at most
+two lifecycle states, skipping accepted targets.
+
+| Result | Host action |
+| --- | --- |
+| `Ok(None)` | The slot is empty or a remaining subscriber can still accept. Continue normal transfers, draining or restart as appropriate. |
+| `Ok(Some(pending))` | Every remaining subscriber has failed. Handle the returned record and flags as an incomplete result. The host slot is now free. |
+| `Err(error)` | Investigate the failed lookup. The original record and flags remain in place. |
+
+For example, if the first subscriber fails and the second is full,
+drain the second inbox and retry that subscriber. After it accepts,
+the explicit take returns the original record with flags
+`[false, true]`. Even if stop clears the second copy, its flag stays
+true. If both fail before acceptance, both flags stay false.
+
+The take sends nothing. It neither repairs the failed subscriber nor
+removes it from future fan-outs. Each new record starts with two false
+flags. Handle each returned result before taking another, or provide
+bounded storage and a full-slot policy outside this consumer.
 
 ## Verify the identical consumer independently
 

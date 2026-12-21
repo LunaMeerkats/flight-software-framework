@@ -1243,6 +1243,17 @@ of effects outside the pending agenda. Broader cancellation remains undecided.
 
 ### RFF-LIB-REQ-034 — Ordinary-work output with selected fan-out retry
 
+Revision 2 (2026-12-22) preserves revision 1 for normal transfers. A separate
+explicit host turn may remove an incomplete record only when every target
+that has yet to accept is terminally Failed. It shall return the original
+record and both unchanged flags once, without publishing or dispatching.
+An empty slot returns no record. Any outstanding nonfailed target defers
+removal. A lifecycle lookup error shall propagate without consuming state.
+
+Verify either failed subscriber, both failed, full and stopped deferral,
+unknown identity, peer cleanup and later production. Retain the revision 1
+tests and independent package checks. The host owns each returned result.
+
 Revision 1 (2026-12-13). A public-only consumer shall compose ordinary work,
 application-owned output handoff and targeted publication to exactly two fixed
 subscribers. Work shall stage one non-Copy record containing the configuration

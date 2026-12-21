@@ -9,10 +9,10 @@ use std::error::Error;
 use std::fmt;
 
 use rust_flight_framework::{
-    Application, ApplicationId, ApplicationMessageContext, ApplicationWorkContext,
-    ConfigurationTable, DeliveryStatus, LifecycleError, LifecycleRegistry, Message,
-    MessageCreateError, MessageDispatchOutcome, MessagingApplication, MessagingRuntime,
-    PublishToError, Runtime, RuntimeInboxConfig,
+    Application, ApplicationId, ApplicationMessageContext, ApplicationState,
+    ApplicationWorkContext, ConfigurationTable, DeliveryStatus, LifecycleError, LifecycleRegistry,
+    Message, MessageCreateError, MessageDispatchError, MessageDispatchOutcome,
+    MessagingApplication, MessagingRuntime, PublishToError, Runtime, RuntimeInboxConfig,
 };
 
 const RECORD_BYTES: usize = 9;
@@ -60,6 +60,7 @@ struct MissionApplication {
     message_calls: usize,
 }
 
+#[derive(Debug, Eq, PartialEq)]
 struct PendingFanout {
     record: Record,
     accepted: [bool; 2],
@@ -278,6 +279,23 @@ impl Mission {
         Ok(TransferTurn::Attempted(status))
     }
 
+    // Unavailable alone also covers stopped subscribers that can restart.
+    // Return the original record and enqueue history for explicit handling.
+    fn take_failed_fanout(&mut self) -> Result<Option<PendingFanout>, LifecycleError> {
+        let Some(pending) = &self.pending else {
+            return Ok(None);
+        };
+        for (index, id) in self.targets.iter().enumerate() {
+            if pending.accepted[index] {
+                continue;
+            }
+            if self.runtime.state(*id)? != ApplicationState::Failed {
+                return Ok(None);
+            }
+        }
+        Ok(self.pending.take())
+    }
+
     fn dispatch_turn(&mut self, target: Target) -> Result<DispatchTurn, Box<dyn Error>> {
         let id = self.targets[target.index()];
         if self.runtime.application(id)?.has_output() {
@@ -365,6 +383,26 @@ fn dispatch(mission: &mut Mission, target: Target) {
         mission.dispatch_turn(target).unwrap(),
         DispatchTurn::Attempted(MessageDispatchOutcome::Dispatched)
     );
+}
+
+fn fail_subscriber(mission: &mut Mission, target: Target) {
+    let id = mission.targets[target.index()];
+    let malformed = Message::try_new((), &[7]).unwrap();
+    assert_eq!(
+        mission.runtime.publish_to(id, &malformed),
+        Ok(DeliveryStatus::Delivered)
+    );
+    let failure = mission.runtime.dispatch_one(id).unwrap_err();
+    assert_eq!(failure.discarded_deliveries(), 0);
+    assert_eq!(
+        failure.into_operation_error(),
+        MessageDispatchError::Application {
+            application_id: id,
+            source: ApplicationError::RecordLength(1),
+        }
+    );
+    assert_eq!(mission.runtime.state(id), Ok(ApplicationState::Failed));
+    assert_eq!(mission.runtime.pending(id), Ok(0));
 }
 
 #[test]
@@ -520,6 +558,12 @@ fn typed_publication_errors_retain_the_record_and_existing_acceptance() {
             }
         ))
     );
+    assert_eq!(
+        mission.take_failed_fanout(),
+        Err(LifecycleError::UnknownApplication {
+            application_id: unknown,
+        })
+    );
     assert_pending(&mission, record(1, 10), [true, false]);
     assert_eq!(mission.runtime.pending(mission.producer), Ok(0));
     assert_eq!(mission.runtime.pending(mission.targets[0]), Ok(1));
@@ -635,5 +679,104 @@ fn handoff_never_overwrites_an_occupied_host_record_and_later_production_resumes
             .unwrap()
             .work_calls,
         3
+    );
+}
+
+#[test]
+fn failed_target_returns_the_frozen_record_once_without_replaying_the_peer() {
+    let mut mission = Mission::new().unwrap();
+    assert_eq!(mission.take_failed_fanout(), Ok(None));
+    mission.produce_turn().unwrap();
+    mission.handoff_turn().unwrap();
+    transfer(&mut mission, Target::First, DeliveryStatus::Delivered);
+    fail_subscriber(&mut mission, Target::Second);
+    transfer(&mut mission, Target::Second, DeliveryStatus::Unavailable);
+    assert_pending(&mission, record(1, 10), [true, false]);
+    assert_eq!(
+        mission.produce_turn().unwrap(),
+        ProductionTurn::HostOccupied
+    );
+    assert_eq!(mission.runtime.replace_configuration(&[42]), Ok(2));
+
+    dispatch(&mut mission, Target::First);
+    assert_eq!(mission.take_output(Target::First), Ok(Some(record(1, 10))));
+    assert_eq!(
+        mission.take_failed_fanout(),
+        Ok(Some(PendingFanout {
+            record: record(1, 10),
+            accepted: [true, false],
+        }))
+    );
+    assert_eq!(mission.take_failed_fanout(), Ok(None));
+    assert_eq!(mission.runtime.pending(mission.targets[0]), Ok(0));
+    assert_eq!(mission.produce_turn().unwrap(), ProductionTurn::Worked);
+    assert_eq!(mission.handoff_turn(), Ok(HandoffTurn::Taken));
+    assert_pending(&mission, record(2, 42), [false; 2]);
+    transfer(&mut mission, Target::First, DeliveryStatus::Delivered);
+    dispatch(&mut mission, Target::First);
+    assert_eq!(mission.take_output(Target::First), Ok(Some(record(2, 42))));
+    assert_eq!(
+        mission.take_failed_fanout(),
+        Ok(Some(PendingFanout {
+            record: record(2, 42),
+            accepted: [true, false],
+        }))
+    );
+}
+
+#[test]
+fn failed_first_target_cannot_skip_a_full_or_stopped_peer() {
+    let mut mission = Mission::new().unwrap();
+    mission.produce_turn().unwrap();
+    mission.handoff_turn().unwrap();
+    fail_subscriber(&mut mission, Target::First);
+    let peer = mission.targets[1];
+    enqueue(&mut mission, Target::Second, 99, 5);
+    transfer(&mut mission, Target::Second, DeliveryStatus::InboxFull);
+    assert_eq!(mission.take_failed_fanout(), Ok(None));
+    assert_pending(&mission, record(1, 10), [false; 2]);
+    assert_eq!(
+        mission.runtime.stop(peer).unwrap().discarded_deliveries(),
+        1
+    );
+    transfer(&mut mission, Target::Second, DeliveryStatus::Unavailable);
+    assert_eq!(mission.take_failed_fanout(), Ok(None));
+    assert_pending(&mission, record(1, 10), [false; 2]);
+
+    mission.runtime.restart(peer).unwrap();
+    assert_eq!(mission.take_failed_fanout(), Ok(None));
+    transfer(&mut mission, Target::Second, DeliveryStatus::Delivered);
+    assert_eq!(
+        mission.runtime.stop(peer).unwrap().discarded_deliveries(),
+        1
+    );
+    assert_eq!(
+        mission.take_failed_fanout(),
+        Ok(Some(PendingFanout {
+            record: record(1, 10),
+            accepted: [false, true],
+        }))
+    );
+    assert_eq!(mission.runtime.pending(peer), Ok(0));
+    assert_eq!(mission.runtime.application(peer).unwrap().message_calls, 0);
+}
+
+#[test]
+fn both_subscribers_can_fail_before_either_accepts() {
+    let mut mission = Mission::new().unwrap();
+    mission.produce_turn().unwrap();
+    mission.handoff_turn().unwrap();
+    fail_subscriber(&mut mission, Target::First);
+    fail_subscriber(&mut mission, Target::Second);
+    assert_eq!(
+        mission.take_failed_fanout(),
+        Ok(Some(PendingFanout {
+            record: record(1, 10),
+            accepted: [false; 2],
+        }))
+    );
+    assert_eq!(
+        mission.transfer_turn(Target::First),
+        Ok(TransferTurn::Empty)
     );
 }

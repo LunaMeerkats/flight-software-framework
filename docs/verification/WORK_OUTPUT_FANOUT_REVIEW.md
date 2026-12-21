@@ -123,3 +123,68 @@ This verifies the fixed serial consumer, not general adoption, processing
 acknowledgements, transactionality, persistence or deadlines. Stop-cleared accepted
 copies deliberately remain lost. Dynamic topology and a different loss policy
 need new bounds/contracts; no release, stability or operational claim is made.
+
+## Terminal failures — 2026-12-22
+
+RFF-LIB-REQ-034 revision 2 amends [ADR-0061](../adr/0061-work-output-fanout.md).
+Codex reviewed the fixed serial consumer on clean input main
+`7955b66c740e14ae0166f9a947487cbfcfa7f008`, matching live origin.
+[Input run 50629383703](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50629383703)
+passed both Windows jobs. Each log shows that checkout and 475 workspace tests.
+
+### What the tests establish
+
+A one-byte message makes the selected subscriber reject the payload.
+The test checks the concrete length error and identity, zero additional
+discards, empty inbox and Failed state. Normal transfer retains the record
+on Unavailable. The explicit take checks outstanding targets in order,
+stopping at the first nonfailed target or lookup error before any move.
+Both accepted flags cannot coexist in a pending slot after normal transfer.
+
+The [trace](TRACEABILITY.md#stage-5-incomplete-fan-out--2026-12-22) covers
+both target orders, both failed, typed lookup failure and a second record
+after configuration replacement. Stopping a peer can discard its accepted
+copy without changing its flag. In a temporary separate test target,
+changing the guard to defer only for Running compiled but failed the
+stopped-peer assertion at line 743. Eight other tests passed. Removed
+that mutant and confirmed the original consumer bytes again.
+
+### Local and independent verification
+
+Local Rust/Cargo 1.98.0 and Python 3.14.5 passed these commands before
+and after the change, with `RUSTDOCFLAGS=-D warnings` for documentation.
+
+```text
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets --all-features
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
+cargo doc --locked --workspace --all-features --no-deps
+git diff --check
+python -m unittest discover -s tools/tests -v
+python tools/code_quality.py --output target/code-quality --check
+```
+
+All 475 original test names remain among 478 passes. All 18 tool tests
+passed. The focused `cargo test --locked --test work_fanout` passed nine
+tests after correcting the new fixture to inspect the owner's error wrapper.
+The [independent recipe](../WORK_OUTPUT_FANOUT.md#verify-the-identical-consumer-independently)
+passed exactly as listed in
+`C:/Users/drrsm/AppData/Local/Temp/rff-work-fanout-93279c39f7084d9dbf92477450ae4bd6`.
+Locked offline check, warnings-denied Clippy and tests passed there
+(nine consumer tests and one generated smoke test). Metadata showed
+one edition-2024 workspace member and only the framework path dependency.
+Both test files matched byte for byte at 26,305 bytes, SHA256
+`1c32abdde2d2f1189b14ca17468a4f67c5f709c1d0bec15eccc7b41b73c28b4d`.
+
+### Review limits
+
+The local quality report covers 75 files, 1,815 named functions and 291
+closures with zero expression candidates or violations. The consumer's
+maximum cognitive estimate rose from five to six in the new take method.
+Its loop has two fixed positions. The two new token advisories (409 and
+339) and extended error history (417) keep sequential assertions beside
+the corresponding host turns. No new waiver, dependency, library code,
+tool or workflow change. The caller must bound any results it retains.
+This review covers one host policy. It establishes neither processing
+acknowledgement nor recovery of a failed application.

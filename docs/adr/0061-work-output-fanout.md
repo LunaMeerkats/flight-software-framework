@@ -4,6 +4,21 @@
 - Date: 2026-12-13
 - Scope: Fixed two-subscriber public-API consumer; no library behavior change
 
+## Amendment for terminal failures — 2026-12-22
+
+RFF-LIB-REQ-034 revision 2 adds an explicit way to end an incomplete
+fan-out. Under the [lifecycle rules](../../src/lifecycle.rs), a Failed
+subscriber cannot restart. Retrying forever blocks new work. Treating
+Unavailable as permanent would also abandon a stopped subscriber. Ending
+on the first failure would skip a healthy peer that has yet to accept.
+
+Keep the transfer turn below intact. In a separate turn, inspect only
+unaccepted subscribers and move the pending record and flags to the caller
+if all of those subscribers have failed. Preserve the slot on lookup error
+or deferral. This also handles two failures without inventing an acceptance.
+The caller must handle each incomplete result within its own resource
+limits. Revisit if Failed becomes recoverable or target identities change.
+
 ## Context
 
 The ordinary-work output example fixes one subscriber and warns that replaying

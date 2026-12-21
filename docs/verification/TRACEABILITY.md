@@ -113,6 +113,19 @@ All ten original histories remain unchanged.
 | Normal semantic rejection and completion | `complete_semantic_invalid_files_retain_normal_rejection_results` checks exact schema/range outcomes, both Running states and fresh next revision; `file_driver_reports_acceptance_rejection_observation_and_shutdown` checks three exact transcripts, active snapshots, both stops and one flush. |
 | Output errors preserve earlier effects | `result_write_errors_preserve_activation_effects_without_stop_or_flush` checks both accepted/rejected configuration, consumed result and retained Running states; `flush_errors_are_returned_after_both_normal_stops` checks the original Interrupted error, one flush and both Stopped states. |
 
+## Stage 5 incomplete fan-out — 2026-12-22
+
+RFF-LIB-REQ-034 revision 2 retains the six original histories below.
+The [focused review](WORK_OUTPUT_FANOUT_REVIEW.md#terminal-failures--2026-12-22)
+covers the separate host turn and independent consumer.
+
+| Contract | Public-only verification |
+| --- | --- |
+| Return the original record once and resume production | `failed_target_returns_the_frozen_record_once_without_replaying_the_peer` checks the producer gate, peer drain, both configuration revisions and fresh flags. |
+| Preserve outstanding peer opportunities and prior acceptance | `failed_first_target_cannot_skip_a_full_or_stopped_peer` checks full, stopped and restarted states, then stop cleanup without processing. |
+| Return both flags false without an offer | `both_subscribers_can_fail_before_either_accepts` checks two failed callbacks and the empty transfer slot. |
+| Preserve the record on lookup error | `typed_publication_errors_retain_the_record_and_existing_acceptance` also checks the unknown position on the new turn. |
+
 ## Stage 5 ordinary-work output fan-out — 2026-12-13
 
 RFF-LIB-REQ-034 / [ADR-0061](../adr/0061-work-output-fanout.md) composes work,

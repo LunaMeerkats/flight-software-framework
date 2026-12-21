@@ -2,59 +2,52 @@
 
 ## Current milestone
 
-Stage 5 practical-library development. [RFF-LIB-REQ-037](REQUIREMENTS.md#rff-lib-req-037--inspect-inbox-fullness)
-and [ADR-0068](adr/0068-inbox-fullness.md) give two consumers a shared
-check for a full inbox.
+Stage 5 practical-library development. RFF-LIB-REQ-034 revision 2 and
+[ADR-0061](adr/0061-work-output-fanout.md) let a serial host take an
+incomplete fan-out after terminal subscriber failure.
 
 ## Verified baseline
 
-Input main `0c520d4f90f35f4eabc823ced604441de0109d86` matched origin/main.
-[Windows run 50492112463](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50492112463)
-passed all 471 input tests on both toolchains. Local locked checks now
-pass 475 including those 471. Formatting, all-target checking, Clippy,
-warnings-denied rustdoc, 18 Python tests and pinned quality pass with
-Rust/Cargo 1.98.0 and Python 3.14.5. The
-[review](verification/INBOX_INSPECTION_REVIEW.md#inbox-fullness--2026-12-21)
-covers the independent packages and both finite history tests.
-Implementation `f92d23c746eafd88b6ccc7a8cf8d5a58430b2845` passed both
-jobs in [Windows run 50629147299](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50629147299).
-Each job matched all 475 local tests. Stable reproduced the 222 host
-sample lines. The Python checks run locally.
+Input main `7955b66c740e14ae0166f9a947487cbfcfa7f008` matched origin.
+[Windows run 50629383703](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50629383703)
+passed 475 tests per job. Local locked checks passed all 478 tests,
+formatting, checking, Clippy, warnings-denied rustdoc, 18 Python tests
+and pinned quality. The [review](verification/WORK_OUTPUT_FANOUT_REVIEW.md#terminal-failures--2026-12-22)
+records independent package and fault evidence.
 
 ## Current architecture
 
 One unpublished package owns synchronous lifecycle and work, bounded messaging,
 clocks, finite and periodic schedules, events and validated configuration.
-MessageBus and MessagingRuntime expose `is_inbox_full(id)` through the
-same limit check as enqueue. The [recorder relay](INBOX_INSPECTION.md)
-checks state before forwarding. The [command driver](COMPOSING_APPLICATIONS.md#try-your-own-commands)
-waits before taking its next argument. Both handle publication outcomes.
+The [two-subscriber consumer](WORK_OUTPUT_FANOUT.md) keeps one host
+record and two enqueue flags. A separate turn returns that record and
+both flags only when all outstanding subscribers have failed. Normal
+transfer still clears the slot after both accept.
 
 ## Work in progress
 
-The shared limit check is complete. The nightly report records separate
-Windows results for the documentation commit.
+Local consumer verification is complete. Hosted results require the
+exact pushed revision.
 
 ## Highest risks and uncertainties
 
-A free slot can disappear before a send. Stopped or failed applications
-reject delivery even when empty. Blocking on a full self-addressed inbox
-can prevent the very dispatch that would free space.
+A stopped or full peer can still stall production. Enqueue history
+survives later cleanup and cannot prove processing. A failed subscriber
+remains a target for subsequent records.
 
 ## Important unresolved decisions
 
-Multi-subscriber progress and the disposition of retained records depend
-on host policy. Release, platform and security decisions remain separate.
+Hosts must bound any incomplete results they retain. No framework retry
+or recovery service is implied. Release, platform and security decisions
+remain separate.
 
 ## Most likely next task
 
-Assess the [two-subscriber work consumer](WORK_OUTPUT_FANOUT.md) when one
-target fails before accepting a retained record. Distinguish temporary
-backpressure from terminal failure and preserve the other target's
-acceptance history.
+Check the [command session](COMMAND_SESSION.md) for the same distinction
+between a stopped subscriber and a terminally failed one while a reply
+is outstanding. Verify existing cancellation behavior before changing it.
 
 ## Latest run
 
-2026-12-21. Codex verified inbox fullness across both owners and consumers.
-All three composition transcripts are unchanged. No dependency, lint or
-workflow changes.
+2026-12-22. Codex verified both failure orders, two failed
+subscribers, peer cleanup and later production. The library API is unchanged.
