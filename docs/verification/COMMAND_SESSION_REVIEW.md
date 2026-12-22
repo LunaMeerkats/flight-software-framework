@@ -76,6 +76,25 @@ Malformed and truncated tails preserved seven lines. Exhaustion kept
 failed before stdout. File mode retains its exit policy. Enqueue
 history cannot establish processing, delivery or recovery.
 
+### Published verification
+
+Codex accepted the complete source and documentation diff at
+`234102279e0170649952d01adf1004133f96d0f0`. The reviewed tree
+`5149610eef9188b13b5fb4424e88e8340b1905ee` and patch matched the
+commit. Staged and committed whitespace checks passed. The local audit
+found no Rust width violations or changes to the three expectations.
+A draft encoding error broke four fragments. After correction all
+1,447 paths, 187 fragments and 431 test references resolved. Rendered
+text and structural checks passed for seven changed documents.
+
+[Run 51064448369](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/51064448369)
+logged that checkout in both Windows jobs. Job 157668819666 passed
+11 steps on Rust 1.98.0. Job 157668820175 passed 20 on stable 1.100.1
+with rustfmt 1.11.0 and Clippy 0.1.100. Both passed the same 480 test
+names as the local suite and warnings-denied rustdoc. Stable also
+passed 14 separate adapter tests, five sample tests and the host
+sample. Python checks and the independent binary ran locally.
+
 ## Actual file input follow-up — 2026-12-09
 
 RFF-LIB-REQ-014 revision 8 / ADR-0058 connects the existing reader/session to an

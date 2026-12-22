@@ -25,7 +25,10 @@ enqueue flags. A pending result gates producer dispatch.
 
 ## Work in progress
 
-Local verification is complete. Hosted verification follows publication.
+The command-session review is complete at
+`234102279e0170649952d01adf1004133f96d0f0`. Both jobs passed in
+[Windows run 51064448369](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/51064448369).
+The nightly report records the separate documentation run.
 
 ## Highest risks and uncertainties
 
