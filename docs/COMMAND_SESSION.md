@@ -88,6 +88,32 @@ reply in that slot, and the host writes the line outside callbacks. A command
 result can record inbox acceptance. A populated reply slot records the selected
 subscriber's callback, and writing its line is a separate fallible host effect.
 
+## Decide whether to retry or cancel
+
+Suppose operation 1 reports `ReplyAccepted([true, false])`. The second
+inbox could be full, stopped or failed. The flags record enqueue history.
+Check `session.owner.state(session.subscribers[1])` before deciding what
+to do about the missing copy. The serial host controls the next turn.
+
+- For a running subscriber, drain any staged output and dispatch the
+  older reply. Check the dispatch result before retrying. A malformed
+  older reply can cause the subscriber to fail.
+- For a stopped subscriber, restart it successfully before retrying.
+  `Retry(1)` targets only the missing copy. Even if a stop cleared the
+  first subscriber's copy before processing, retry still skips it.
+- A failed subscriber cannot restart in this runtime. To abandon the
+  remaining attempt, enqueue `Cancel(1)` and check for `Cancelled` when
+  the producer handles it. Finish any occupied result first. A queued
+  cancellation alone leaves the operation pending.
+
+If operation 2 returned `Busy(1)`, resubmit that same request and ID
+after cancellation. If the healthy peer has room, it can receive the new
+reply. The failed subscriber remains a destination, so the operation
+will again need an explicit decision.
+
+The [example tests](../examples/command_session.rs) exercise these host
+choices. File mode still exits on its first error.
+
 ## Follow the fixed scenario
 
 The driver first sends operation 1/value 3 to both subscribers, then drains only

@@ -1,5 +1,19 @@
 # Verification traceability
 
+## Stage 5 pending command replies — 2026-12-23
+
+RFF-LIB-REQ-014 revision 1 has two additional histories in the
+[command example](../../examples/command_session.rs).
+
+- `failed_subscriber_keeps_reply_pending_until_matching_cancel_dispatches`
+  checks failure during partial acceptance, retry, gated cancellation,
+  same-ID resubmission and a stale control.
+- `retry_after_subscriber_restart_skips_a_peer_copy_cleared_by_stop`
+  checks restart, retained enqueue history and completion without replay.
+
+The [review](COMMAND_SESSION_REVIEW.md#pending-replies--2026-12-23)
+records independent execution and the isolated regression probe.
+
 ## Stage 5 inbox fullness — 2026-12-21
 
 RFF-LIB-REQ-037 revision 1 / [ADR-0068](../adr/0068-inbox-fullness.md).

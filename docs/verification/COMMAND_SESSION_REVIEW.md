@@ -4,6 +4,78 @@ Date: 2026-11-05 Australia/Sydney
 Scope: RFF-LIB-REQ-014 revision 1 and ADR-0039
 Status: Verified implementation checkpoint; complete Codex review and exact hosted pass
 
+## Pending replies — 2026-12-23
+
+Codex reviewed RFF-LIB-REQ-014 revision 1 and ADR-0039 against clean
+main `982d756de8301c3d80b8445c3de97dc22eebca1d` matching origin.
+Both Windows jobs in [run 50807309960](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50807309960)
+passed. The [local contracts](../research/SOURCES.md#src-rff-pending-replies)
+already support explicit abandonment. The only Rust changes are two
+tests and a helper in the example. Existing requirements, production
+code, dependencies, lints and workflow remain unchanged.
+
+The first history injects a zero-ID reply before New. The full second
+inbox rejects the new copy, then its malformed head fails dispatch with
+InvalidFrame and zero discarded tail. The first subscriber drains its
+copy once. Retry preserves the flags. The next request gets Busy and
+its result gates the matching Cancel. Only after dispatching Cancel can
+the host resubmit the same request successfully to the healthy peer.
+The second history stops the first subscriber and clears the second's
+accepted copy by stopping it. Restarting both in turn permits completion
+without replaying the cleared copy. Both tests use explicit slot takes.
+
+In an isolated consumer copy, clearing pending state after any
+Unavailable response while preserving returned flags failed exactly
+these two tests. New ran instead of returning Busy and Retry returned
+NoMatch. All 35 older histories passed that mutation.
+
+### Local and independent checks
+
+On Windows with Rust and Cargo 1.98.0, rustfmt 1.9.0, Clippy 0.1.98,
+Python 3.14.5 and `RUSTDOCFLAGS=-D warnings`, these passed before and
+after the Rust change.
+
+```text
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets --all-features
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
+cargo doc --locked --workspace --all-features --no-deps
+git diff --check
+python -m unittest discover -s tools/tests -v
+python tools/code_quality.py --output target/code-quality --check
+```
+
+All 478 input tests remain among 480 passing tests. The 18 tool tests
+and pinned report passed locally. Metadata hashes matched. The report
+covers 75 files, 1,818 named functions and 291 closures with no gate
+violations or expression candidates. The example remains the leading
+hotspot with maximum cognitive estimate 10. Two new token advisories
+(408 and 309) reflect explicit chronological assertions. The tests span
+50 and 32 lines with no control nesting. The 24-line helper isolates
+the occupied-result sequence. No new waiver.
+
+`cargo test --locked --example command_session` passed 37 tests.
+`cargo run --locked --example command_session` and its
+`-- "$commandInput"` form passed. All commands in the
+[independent recipe](../COMMAND_SESSION.md#verify-the-identical-independent-binary)
+passed at
+`C:/Users/drrsm/AppData/Local/Temp/rff-command-session-bcb77b1e9e3143368295b97b4414ce96`.
+Metadata showed one independent edition 2024 binary with only the
+dependency-free framework by path. The same 37 tests passed. Both
+sources matched at 98,624 bytes, Git blob
+`16459fe8ff24a776d37e11509e349fcf5588585a`, SHA256
+`0976e3e37521e63f8ffd5655d8d7ed3ff8a80a8809be1bcff75de5de44393dc8`.
+
+Both default outputs matched the original 65 lines byte for byte.
+Direct executable comparisons matched exit status, stdout and stderr
+for the [file review](COMMAND_FILE_REVIEW.md#identical-independent-binary-and-actual-files)
+cases. Valid, empty and maximum produced 13, 3 and 1,278 lines.
+Malformed and truncated tails preserved seven lines. Exhaustion kept
+1,277 lines without completion. Missing input and extra arguments
+failed before stdout. File mode retains its exit policy. Enqueue
+history cannot establish processing, delivery or recovery.
+
 ## Actual file input follow-up — 2026-12-09
 
 RFF-LIB-REQ-014 revision 8 / ADR-0058 connects the existing reader/session to an

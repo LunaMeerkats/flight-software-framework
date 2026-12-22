@@ -1,5 +1,11 @@
 # Roadmap
 
+The 2026-12-23 [command-session guidance](COMMAND_SESSION.md#decide-whether-to-retry-or-cancel)
+covers pending replies across subscriber failure and restart. Two new
+histories verify the existing RFF-LIB-REQ-014 revision 1 policy.
+The [review](verification/COMMAND_SESSION_REVIEW.md#pending-replies--2026-12-23)
+records the limits of cancellation and retry.
+
 The 2026-12-22 [two-subscriber host](WORK_OUTPUT_FANOUT.md#end-an-incomplete-fan-out-after-failure)
 can return incomplete output once every remaining destination has failed.
 RFF-LIB-REQ-034 revision 2 amends [ADR-0061](adr/0061-work-output-fanout.md)

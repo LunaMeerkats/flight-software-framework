@@ -1,5 +1,16 @@
 # Research sources and provenance
 
+## SRC-RFF-PENDING-REPLIES
+
+- Rust Flight Framework, `982d756de8301c3d80b8445c3de97dc22eebca1d`,
+  inspected 2026-12-22. The [producer](../../examples/command_session.rs)
+  retains acceptance flags and the operation ID. [Callback publication](../../src/application_messaging.rs)
+  requires Running. Only Stopped can [restart](../../src/lifecycle.rs).
+  Retain the [correlated cancellation decision](../adr/0037-correlated-operation-cancellation.md)
+  in the [session](../adr/0039-runnable-command-session.md). Automatic
+  abandonment on Unavailable would discard a restartable operation.
+  These are local contracts. No upstream behavior is assumed.
+
 ## SRC-RFF-FANOUT-FAILURE
 
 - Rust Flight Framework, `7955b66c740e14ae0166f9a947487cbfcfa7f008`,

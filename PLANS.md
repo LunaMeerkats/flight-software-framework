@@ -2,36 +2,32 @@
 
 ## Objective
 
-Let the fixed two-subscriber host finish an incomplete fan-out explicitly
-when no remaining target can accept. A terminal callback failure otherwise
-holds up every subsequent producer turn. Keep normal transfer unchanged.
+Verify RFF-LIB-REQ-014 revision 1 across subscriber failure while a
+command reply is pending. Failure and a successful stop can both prevent
+enqueue. Only the stopped subscriber can restart. Keep the existing
+correlated Retry and Cancel policy and both executable modes.
 
 ## Acceptance and verification
 
-- Define RFF-LIB-REQ-034 revision 2 before editing the consumer. Record
-  the choice beside ADR-0061. Use the public lifecycle query in one
-  separate turn and return the captured record with both acceptance flags.
-- Exercise either failed target, both failures, full and stopped peers,
-  lookup errors, selected cleanup, no replay and subsequent production.
-  Keep all prior histories and the existing library contracts.
-- Run the locked baseline, quality checks, focused tests and independent
-  guide recipe. Check source identity, links, rendered documents, diff,
-  committed whitespace and both exact Windows jobs.
+- Exercise failure after a full inbox rejects a reply. Check the original
+  error, retained operation, result gate, matching cancellation, absence
+  of peer replay and progress with the same busy request.
+- Contrast a stopped target with that failure. Restart and retry only the
+  missing destination even if stop cleared the previously accepted copy.
+- Add histories to the standalone command example and explain the host
+  decision in its guide. Run the locked baseline, quality report, identical
+  independent consumer and actual file cases. Review source, rendered
+  documents, links, diffs and both hosted jobs at the published revision.
 
 ## Stopping point
 
-Stop with the consumer and its evidence. The caller owns each incomplete
-result. Accumulating results would need a separate bound. Removing this
-optional turn and its tests restores revision 1 without a migration.
+Keep the change to tests, guidance and evidence. Remove the new cases
+and guidance together if the policy changes. No runtime migration or
+automatic abandonment. The serial host must still decide when to cancel.
 
 ## Status
 
-Local checks passed 478 tests including every input test. All nine focused
-tests passed in the independent package. Treating stopped as terminal
-failed the intended assertion in an isolated copy. The
-[review](docs/verification/WORK_OUTPUT_FANOUT_REVIEW.md#terminal-failures--2026-12-22)
-records the exact source, evidence and limits.
-
-Codex accepted the reviewed implementation at
-`ae6a4433f1e5cad079f19e8bd8479581259ff7ee`. Both Windows jobs in
-run 50806923491 passed all 478 tests. This completes the consumer change.
+The [focused review](docs/verification/COMMAND_SESSION_REVIEW.md#pending-replies--2026-12-23)
+records 480 passing tests, 37 identical independent histories and matching
+outputs. Automatically dropping pending state on Unavailable failed only
+the two new tests in an isolated copy.

@@ -2,54 +2,49 @@
 
 ## Current milestone
 
-Stage 5 practical-library development. RFF-LIB-REQ-034 revision 2 and
-[ADR-0061](adr/0061-work-output-fanout.md) let a serial host take an
-incomplete fan-out after terminal subscriber failure.
+Stage 5 practical-library development. Two new command-session histories
+verify RFF-LIB-REQ-014 revision 1 and [ADR-0039](adr/0039-runnable-command-session.md)
+when a subscriber becomes unavailable during a pending reply.
 
 ## Verified baseline
 
-Input main `7955b66c740e14ae0166f9a947487cbfcfa7f008` matched origin.
-[Windows run 50629383703](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50629383703)
-passed 475 tests per job. Local locked checks passed all 478 tests,
-formatting, checking, Clippy, warnings-denied rustdoc, 18 Python tests
-and pinned quality. The [review](verification/WORK_OUTPUT_FANOUT_REVIEW.md#terminal-failures--2026-12-22)
-records independent package and fault evidence.
+Input main `982d756de8301c3d80b8445c3de97dc22eebca1d` matched origin.
+[Windows run 50807309960](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50807309960)
+passed both jobs. Locked local checks passed all 480 tests, formatting,
+checking, Clippy, warnings-denied rustdoc, 18 Python tests and pinned
+quality. The [review](verification/COMMAND_SESSION_REVIEW.md#pending-replies--2026-12-23)
+records identical independent execution and regression sensitivity.
 
 ## Current architecture
 
 One unpublished package owns synchronous lifecycle and work, bounded messaging,
 clocks, finite and periodic schedules, events and validated configuration.
-The [two-subscriber consumer](WORK_OUTPUT_FANOUT.md) keeps one host
-record and two enqueue flags. A separate turn returns that record and
-both flags only when all outstanding subscribers have failed. Normal
-transfer still clears the slot after both accept.
+The [command host](COMMAND_SESSION.md#decide-whether-to-retry-or-cancel)
+selects Retry or Cancel. The producer retains one operation and two
+enqueue flags. A pending result gates producer dispatch.
 
 ## Work in progress
 
-Implementation `ae6a4433f1e5cad079f19e8bd8479581259ff7ee` passed both
-jobs in [Windows run 50806923491](https://github.com/LunaMeerkats/flight-software-framework/actions/runs/50806923491).
-The consumer change is complete. The nightly report records the
-separate documentation run.
+Local verification is complete. Hosted verification follows publication.
 
 ## Highest risks and uncertainties
 
-A stopped or full peer can still stall production. Enqueue history
-survives later cleanup and cannot prove processing. A failed subscriber
-remains a target for subsequent records.
+A failed subscriber stays in the routing set. Later operations can each
+require cancellation. A cleared accepted reply can go unprocessed.
+The file driver exits on errors.
 
 ## Important unresolved decisions
 
-Hosts must bound any incomplete results they retain. No framework retry
-or recovery service is implied. Release, platform and security decisions
-remain separate.
+Changing membership or requiring processing acknowledgements would need
+a separate policy. Release, platform and security decisions remain separate.
 
 ## Most likely next task
 
-Check the [command session](COMMAND_SESSION.md) for the same distinction
-between a stopped subscriber and a terminally failed one while a reply
-is outstanding. Verify existing cancellation behavior before changing it.
+Check whether a host can identify the pending operation and outstanding
+destinations after draining the last result and restarting the producer.
+Assess the existing shared application lookup before adding an API.
 
 ## Latest run
 
-2026-12-22. Codex verified both failure orders, two failed
-subscribers, peer cleanup and later production. The library API is unchanged.
+2026-12-23. Codex verified cancellation after failure and retry after
+restart without changing the library or executable behavior.

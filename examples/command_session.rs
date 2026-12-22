@@ -2556,6 +2556,117 @@ mod tests {
     }
 
     #[test]
+    fn failed_subscriber_keeps_reply_pending_until_matching_cancel_dispatches() {
+        let slots = HostSlots::default();
+        let mut session = Session::new(&slots).unwrap();
+        let [peer, target] = session.subscribers;
+        // Fill the target before New, then fail it with that malformed head.
+        let malformed = Message::try_new(Topic::Reply, &[0, 5]).unwrap();
+        assert_eq!(
+            session.owner.publish_to(target, &malformed),
+            Ok(DeliveryStatus::Delivered)
+        );
+        let pending = session.new_command(40).unwrap();
+        let partial = CommandEffect::ReplyAccepted([true, false]);
+        assert_eq!(invoke(&mut session, pending), partial);
+        let error = session.subscriber_turn(Subscriber::Second).unwrap_err();
+        assert_eq!(
+            error.operation_error(),
+            &MessageDispatchError::Application {
+                application_id: target,
+                source: SessionError::InvalidFrame,
+            }
+        );
+        assert_eq!(error.discarded_deliveries(), 0);
+        assert_eq!(session.owner.state(target), Ok(ApplicationState::Failed));
+        assert_eq!(slots.outputs[1].get(), None);
+        assert_eq!(
+            drain(&mut session, Subscriber::First),
+            Reply {
+                id: id(pending),
+                value: 40
+            }
+        );
+        assert_eq!(invoke(&mut session, Command::Retry(id(pending))), partial);
+        assert_eq!(session.owner.pending(peer), Ok(0));
+
+        let next = session.new_command(7).unwrap();
+        cancel_behind_busy_result(&mut session, id(pending), next);
+        assert_eq!(invoke(&mut session, next), partial);
+        assert_eq!(
+            invoke(&mut session, Command::Cancel(id(pending))),
+            CommandEffect::NoMatch
+        );
+        assert_eq!(
+            drain(&mut session, Subscriber::First),
+            Reply {
+                id: id(next),
+                value: 7
+            }
+        );
+        assert_eq!(session.owner.pending(target), Ok(0));
+    }
+
+    fn cancel_behind_busy_result(session: &mut Session<'_>, pending: OperationId, next: Command) {
+        assert_eq!(session.enqueue(next), Ok(DeliveryStatus::Delivered));
+        let dispatched = Ok(HostTurn::Dispatch(MessageDispatchOutcome::Dispatched));
+        assert_eq!(session.producer_turn(), dispatched);
+        let cancel = Command::Cancel(pending);
+        assert_eq!(session.enqueue(cancel), Ok(DeliveryStatus::Delivered));
+        assert_eq!(session.producer_turn(), Ok(HostTurn::SlotOccupied));
+        assert_eq!(session.owner.pending(session.producer), Ok(1));
+        assert_eq!(
+            session.slots.result.take(),
+            Some(CommandResult {
+                command: next,
+                effect: CommandEffect::Busy(pending)
+            })
+        );
+        assert_eq!(session.producer_turn(), dispatched);
+        assert_eq!(
+            session.slots.result.take(),
+            Some(CommandResult {
+                command: cancel,
+                effect: CommandEffect::Cancelled
+            })
+        );
+    }
+
+    #[test]
+    fn retry_after_subscriber_restart_skips_a_peer_copy_cleared_by_stop() {
+        let slots = HostSlots::default();
+        let mut session = Session::new(&slots).unwrap();
+        let [target, peer] = session.subscribers;
+        assert_eq!(
+            session.owner.stop(target).unwrap().discarded_deliveries(),
+            0
+        );
+        let pending = session.new_command(40).unwrap();
+        let partial = CommandEffect::ReplyAccepted([false, true]);
+        assert_eq!(invoke(&mut session, pending), partial);
+        assert_eq!(session.owner.stop(peer).unwrap().discarded_deliveries(), 1);
+        session.owner.restart(peer).unwrap();
+        let retry = Command::Retry(id(pending));
+        assert_eq!(invoke(&mut session, retry), partial);
+        assert_eq!(session.owner.pending(peer), Ok(0));
+        session.owner.restart(target).unwrap();
+        assert_eq!(
+            invoke(&mut session, retry),
+            CommandEffect::ReplyAccepted([true; 2])
+        );
+        assert_eq!(invoke(&mut session, retry), CommandEffect::NoMatch);
+        assert_eq!(session.owner.pending(peer), Ok(0));
+        assert_eq!(
+            drain(&mut session, Subscriber::First),
+            Reply {
+                id: id(pending),
+                value: 40
+            }
+        );
+        assert_eq!(session.owner.pending(target), Ok(0));
+    }
+
+    #[test]
     fn restart_retains_result_operation_and_issuer_while_clearing_queued_command() {
         let slots = HostSlots::default();
         let mut session = Session::new(&slots).unwrap();
